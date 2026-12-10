@@ -298,7 +298,7 @@ For \(\deg F_1 = m - \kappa\) in the range \(1 \le \kappa \le \deg F_1 - H_{\max
 \subsection{Organization of the Paper}
 \label{sec:organization}
 
-After fixing notation and standing conventions in Section~\ref{sec:notation}, we build the local characteristic-\(2\) engine in Section~\ref{sec:local-engine} (Frobenius-split phases, sub-box \(\Phi^\infty\) collapse, three-step cubic annihilation, and \(T\)-dual pullback invariance) and establish the multi-fibre van der Corput inequality, greedy bin packing, and arbitrary-power good-fibre bounds in Section~\ref{sec:vdc-packing}. Section~\ref{sec:exp2-assembly} combines these ingredients in the \(2 \times 2\) quadrant \(L^2\) assembly to prove Theorem~\ref{thm:main-exp2}. We then prove Theorem~\ref{thm:2s-chowla} and Corollary~\ref{cor:rademacher} on derivative-bounded cosets in Section~\ref{sec:even-cosets}, treat the Liouville function (Theorem~\ref{thm:main-liouville}) in Section~\ref{sec:liouville}, and derive the four applications for \(\mu\) (Theorem~\ref{thm:main-applications}) in Section~\ref{sec:applications}. The concluding Section~\ref{sec:concluding} discusses open problems and records the correspondence with the Lean~4.36 formalization.
+After fixing notation and standing conventions in Section~\ref{sec:notation}, we build the local characteristic-\(2\) engine in Section~\ref{sec:local-engine} (Frobenius-split phases, sub-box \(\Phi^\infty\) collapse, three-step cubic annihilation, and \(T\)-dual pullback invariance) and establish the multi-fibre van der Corput inequality, greedy bin packing, and arbitrary-power good-fibre bounds in Section~\ref{sec:vdc-packing}. Section~\ref{sec:exp2-assembly} combines these ingredients in the \(2 \times 2\) quadrant \(L^2\) assembly to prove Theorem~\ref{thm:main-exp2}. We then prove Theorem~\ref{thm:2s-chowla} and Corollary~\ref{cor:rademacher} on derivative-bounded cosets in Section~\ref{sec:even-cosets}, treat the Liouville function (Theorem~\ref{thm:main-liouville}) in Section~\ref{sec:liouville}, and derive the four applications for \(\mu\) (Theorem~\ref{thm:main-applications}) in Section~\ref{sec:applications}. The concluding Section~\ref{sec:concluding} discusses open problems and records the correspondence with the Lean~4.36 formalization. The accompanying Lean~4.36 formalization is publicly available on GitHub at \url{https://github.com/CappuChira/fq-char2-full-chowla-collapse} and archived on Zenodo at \url{https://doi.org/10.5281/zenodo.24787714}.
 
 % ============================================================================
 \section{Notation and Conventions}
@@ -408,24 +408,50 @@ for an infinity phase \(\Phi^\infty_{F_1}(F_0) \in \Ftwo\); on the odd branch, \
 \end{theorem}
 
 \begin{proof}
-Set \(U = F_0\), \(M = F_1\), \(p = U'\), and \(r_1 = M'\). By the characteristic-\(2\) Berlekamp--Dal\'en trace identity (with \(c_n = \binom{n}{2} + \binom{n}{3} + \binom{n}{4} \bmod 2\)),
+Set $U = F_0$, $M = F_1$, $p = U'$, and $r_1 = M'$, and define the closed-point
+residue $\Res_P(\omega) := \sum_{P(\alpha)=0} \Res_{T=\alpha}(\omega) \in \Fq$
+over the roots of $P$ in $\overline{\Fq}$. Since $F' = M^2$ and $\gcd(F, M) = 1$,
+evaluating the characteristic-$2$ Berlekamp--Dal\'en symmetric root sum via Lagrange
+interpolation across the roots of $F$ (with $c_n = \binom{n}{2} + \binom{n}{3} + \binom{n}{4} \bmod 2$) gives
 \[
- \Tr_{\Fq/\Ftwo}(\aAS(F))
- =\Tr_{\Fq/\Ftwo}\!\left(c_n+[T^{-1}]\frac{N}{F M^2}\right),\qquad
- N=T(p^2+T r_1^2)(U p+T M r_1)+T U p M r_1,
+  \Tr_{\Fq/\Ftwo}(\aAS(F))
+  = \Tr_{\Fq/\Ftwo}\!\left(
+      c_n + \sum_{Q \mid F} \Res_Q\!\left(\frac{N}{F M^2}\,dT\right)
+    \right),
 \]
-where \([T^{-1}]\) extracts the residue at infinity. Since \(F = U^2 + T M^2\) and \(\gcd(F, M) = 1\), we may replace \(1/F\) by \(1/U^2\) modulo \(M^2\) when evaluating residues at the prime divisors of~\(M\). The resulting sum agrees with the displayed local residue formula up to the differential
-\[
- \left(\left(\frac{Tp}{U}\right)^2+\frac{Tp}{U}\right)\frac{M'}M\,dT,
-\]
-whose residue at every \(P^e \parallel M\) is \(e\) times an Artin--Schreier difference and therefore has vanishing absolute trace. At a simple prime \(P \parallel M\), taking \(M\) as a local parameter at each root of~\(P\) and writing \(t, b, d\) for the reductions of \(T, B, D\) and \(x = A + \sigma_P^2 B \bmod P\), the double-pole residue is given by \(V'/d^4\) with \(V = T B^2(B^4 + T D^4)/U\). Combining this with the simple-pole term and using \(\Tr(z^2) = \Tr(z)\) in~\(E_P\) gives
-\[
- \frac{b^3}{d^2x}+\frac{\sigma_P^2 b}{x}
- +\frac{\sigma_P^2 b^4+\sigma_P^6 d^4}{d^2x^2},
-\]
-which differs from \((b + \sigma_P d)^3/(d^2 x)\) by the Artin--Schreier differences of \(\sigma_P b^2/(d x)\) and \(\sigma_P^3 d/x\), proving~\eqref{eq:pure-cube}.
+where $N = T(p^2 + T r_1^2)(U p + T M r_1) + T U p M r_1$.
+Applying the residue theorem on $\mathbb{P}^1$ to $\omega = \frac{N}{F M^2}\,dT$
+(whose poles lie at the roots of $F$, the prime divisors of $M$, and $\infty$,
+with $\Res_\infty(\omega) = -[T^{-1}]\frac{N}{F M^2} = [T^{-1}]\frac{N}{F M^2}$
+in characteristic~$2$) splits the root sum over $Q \mid F$ into $[T^{-1}]\frac{N}{F M^2}$
+plus $\sum_{P^e \parallel M} \Res_P(\omega)$.
 
-The infinity contribution in~\eqref{eq:single-loc} is the absolute trace of \(c_n + [T^{-1}] N/(F M^2)\). On the odd branch, inspecting leading terms shows that this coefficient equals \(m \bmod 2\), independent of~\(F_0\); on the even branch, invariance under shifts of degree at most \(2d_1 - m\) follows from the Laurent computation in Subsection~\ref{sec:subbox-phi}. Multiplying two instances of~\eqref{eq:single-loc} then yields~\eqref{eq:crt-loc}.
+Since $F = U^2 + T M^2$, we have $\frac{N}{F M^2} - \frac{N}{U^2 M^2} = \frac{T N}{F U^2}$,
+which is regular at every prime divisor of $M$. Moreover, using $p = B^2$ and $r_1 = D^2$,
+$\frac{N}{U^2 M^2}\,dT$ differs from the displayed local differential by
+\[
+  \left(\left(\frac{T p}{U}\right)^2 + \frac{T p}{U}\right)\frac{M'}{M}\,dT,
+\]
+whose closed-point residue at $P^e \parallel M$ is $e$ times the $\Fq$-trace of an
+Artin--Schreier difference in $E_P$ and hence has vanishing $\Ftwo$-trace.
+At a simple prime $P \parallel M$, changing variables to the local parameter $s = M(T)$
+gives $dT = ds / M'(T)$ with $M'(T) = D(T)^2$ and $M''(T) \equiv 0$; thus the double-pole
+residue at each root of $P$ equals $(\partial_T V)/D^4$ for $V = T B^2(B^4 + T D^4)/U$.
+Writing $t = \sigma_P^4, b, d \in E_P$ for the reductions of $T, B, D$ and
+$x = A + \sigma_P^2 B \bmod P$ (so $U \equiv x^2 \bmod P$), summing the double-pole and
+simple-pole residues yields
+\[
+  \left(\frac{b^3}{d^2 x}\right)^2
+  + \left(\frac{\sigma_P^2 b}{x}\right)^4
+  + \left(\frac{\sigma_P^2 b^4 + \sigma_P^6 d^4}{d^2 x^2}\right)^2
+  \in E_P.
+\]
+Applying $\Tr_{E_P/\Ftwo}(z^2) = \Tr_{E_P/\Ftwo}(z)$ gives
+$\frac{b^3}{d^2 x} + \frac{\sigma_P^2 b}{x} + \frac{\sigma_P^2 b^4 + \sigma_P^6 d^4}{d^2 x^2}$,
+which differs from $(b + \sigma_P d)^3/(d^2 x)$ by the Artin--Schreier differences of
+$\sigma_P b^2/(d x)$ and $\sigma_P^3 d/x$, proving~\eqref{eq:pure-cube}.
+
+The infinity contribution in~\eqref{eq:single-loc} is the absolute trace of $c_n + [T^{-1}]\frac{N}{F M^2}$. On the odd branch, inspecting leading terms shows that the coefficient $[T^{-1}]\frac{N}{F M^2}$ equals $m \bmod 2$, independent of~$F_0$; on the even branch, invariance under shifts of degree at most $2d_1 - m$ follows from the Laurent computation in Subsection~\ref{sec:subbox-phi}. Multiplying two instances of~\eqref{eq:single-loc} then yields~\eqref{eq:crt-loc}.
 \end{proof}
 
 \subsection{\texorpdfstring{Laurent-Residue Formula and Sub-Box Constancy of $\Phi^\infty$}{Laurent-Residue Formula and Sub-Box Constancy of Phi-infinity}}
@@ -1125,7 +1151,7 @@ The estimates proved here admit several natural extensions:
 \subsection{Formal Verification}
 \label{sec:formalization}
 
-Lean~4 formalizations of the main theorems of this paper are available in the companion repository \href{https://github.com/CappuChira/fq-char2-full-chowla-collapse/tree/14025b636c5397ba9719350473e1b0e2361b17de}{fq-char2-full-chowla-collapse} (Lean~4.36.0, Mathlib commit \texttt{fc4f59e5}). The axiom-check file in the repository runs \texttt{\#print axioms} on each main theorem; the output contains only the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, and \texttt{sorry} is not used. Table~\ref{tab:lean-map} lists the correspondence between the results in the text and the formalization modules.
+Lean~4 formalizations of the main theorems of this paper are available on GitHub at \url{https://github.com/CappuChira/fq-char2-full-chowla-collapse} (pinned verification snapshot at commit \href{https://github.com/CappuChira/fq-char2-full-chowla-collapse/tree/14025b636c5397ba9719350473e1b0e2361b17de}{\texttt{14025b63}}; Lean~4.36.0, Mathlib commit \texttt{fc4f59e5}) and archived on Zenodo under concept DOI \url{https://doi.org/10.5281/zenodo.24787714}. The axiom-check file in the repository runs \texttt{\#print axioms} on each main theorem; the output contains only the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, and \texttt{sorry} is not used. Table~\ref{tab:lean-map} lists the correspondence between the results in the text and the formalization modules.
 
 The next example gives the two estimates in Theorem~\ref{thm:main-exp2}(i) at $q=2$, with proofs omitted: the first declaration bounds the average of absolute fibre sums, and the second bounds the absolute value of the full-space sum.
 \begin{leancode}

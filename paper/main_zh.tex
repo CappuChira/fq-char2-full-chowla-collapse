@@ -337,7 +337,7 @@ F(T) \;=\; F_0(T)^2 + T\, F_1(T)^2, \qquad F'(T) \;=\; F_1(T)^2.
 \subsection{论文结构}
 \label{sec:organization}
 
-第~\ref{sec:notation} 节统一记号约定并列出符号表；随后第~\ref{sec:local-engine} 节建立特征~$2$ 局部引擎（Frobenius 拆分相位、子盒 \(\Phi^\infty\) 常值化、三步立方消去与 \(T\)-对偶局部不变性），第~\ref{sec:vdc-packing} 节证明多纤维 van der Corput 不等式、贪心装箱及好纤维任意幂次衰减。第~\ref{sec:exp2-assembly} 节通过 \(2 \times 2\) 象限 \(L^2\) 组装完成定理~\ref{thm:main-exp2} 的证明。此后，第~\ref{sec:even-cosets} 节证明导数受限陪集上的定理~\ref{thm:2s-chowla} 与推论~\ref{cor:rademacher}，第~\ref{sec:liouville} 节处理 Liouville 函数（定理~\ref{thm:main-liouville}），第~\ref{sec:applications} 节给出 \(\mu\) 的四项定量应用（定理~\ref{thm:main-applications}）。最后，第~\ref{sec:concluding} 节讨论若干开放问题并记录与 Lean~4.36 形式化的对应关系。
+第~\ref{sec:notation} 节统一记号约定并列出符号表；随后第~\ref{sec:local-engine} 节建立特征~$2$ 局部引擎（Frobenius 拆分相位、子盒 \(\Phi^\infty\) 常值化、三步立方消去与 \(T\)-对偶局部不变性），第~\ref{sec:vdc-packing} 节证明多纤维 van der Corput 不等式、贪心装箱及好纤维任意幂次衰减。第~\ref{sec:exp2-assembly} 节通过 \(2 \times 2\) 象限 \(L^2\) 组装完成定理~\ref{thm:main-exp2} 的证明。此后，第~\ref{sec:even-cosets} 节证明导数受限陪集上的定理~\ref{thm:2s-chowla} 与推论~\ref{cor:rademacher}，第~\ref{sec:liouville} 节处理 Liouville 函数（定理~\ref{thm:main-liouville}），第~\ref{sec:applications} 节给出 \(\mu\) 的四项定量应用（定理~\ref{thm:main-applications}）。最后，第~\ref{sec:concluding} 节讨论若干开放问题并记录与 Lean~4.36 形式化的对应关系。配套 Lean~4.36 形式化代码公开托管于 GitHub（\url{https://github.com/CappuChira/fq-char2-full-chowla-collapse}）并归档于 Zenodo（\url{https://doi.org/10.5281/zenodo.24787714}）。
 
 % ============================================================================
 \section{符号与约定}
@@ -451,24 +451,36 @@ F_0 \;=\; A^2 + T B^2, \qquad F_1 \;=\; C^2 + T D^2, \qquad F \;=\; A^4 + T^2 B^
 \end{theorem}
 
 \begin{proof}
-置 \(U = F_0\)、\(M = F_1\)、\(p = U'\) 与 \(r_1 = M'\)。由特征~$2$ 下的 Berlekamp--Dal\'en 迹恒等式（其中 \(c_n = \binom{n}{2} + \binom{n}{3} + \binom{n}{4} \bmod 2\)），
+置 $U = F_0$、$M = F_1$、$p = U'$ 与 $r_1 = M'$，并对闭点 $P$ 定义留数
+$\Res_P(\omega) := \sum_{P(\alpha)=0} \Res_{T=\alpha}(\omega) \in \Fq$（遍历 $P$ 在 $\overline{\Fq}$ 中的全部根）。
+因 $F' = M^2$ 且 $\gcd(F, M) = 1$，在 $F$ 的全部根上用 Lagrange 插值计算特征~$2$ 下的 Berlekamp--Dal\'en 对称根和（其中 $c_n = \binom{n}{2} + \binom{n}{3} + \binom{n}{4} \bmod 2$），得
 \[
- \Tr_{\Fq/\Ftwo}(\aAS(F))
- =\Tr_{\Fq/\Ftwo}\!\left(c_n+[T^{-1}]\frac{N}{F M^2}\right),\qquad
- N=T(p^2+T r_1^2)(U p+T M r_1)+T U p M r_1,
+  \Tr_{\Fq/\Ftwo}(\aAS(F))
+  = \Tr_{\Fq/\Ftwo}\!\left(
+      c_n + \sum_{Q \mid F} \Res_Q\!\left(\frac{N}{F M^2}\,dT\right)
+    \right),
 \]
-其中 \([T^{-1}]\) 表示无穷远处的留数。由于 \(F = U^2 + T M^2\) 且 \(\gcd(F, M) = 1\)，计算 \(M\) 各素因子处的留数时可将 \(1/F\) 模 \(M^2\) 替换为 \(1/U^2\)，所得两项与所列局部留数式仅相差微分
-\[
- \left(\left(\frac{Tp}{U}\right)^2+\frac{Tp}{U}\right)\frac{M'}M\,dT.
-\]
-该微分在每个 \(P^e \parallel M\) 处的留数为 \(e\) 倍的 Artin--Schreier 差，故绝对迹恒为零。在单素因子 \(P \parallel M\) 处，以 \(M\) 作为 \(P\) 各根处的局部参数，并记 \(t, b, d\) 为 \(T, B, D\) 的模 \(P\) 像、\(x = A + \sigma_P^2 B \bmod P\)，则二重极点项的留数由 \(V'/d^4\)（\(V = T B^2(B^4 + T D^4)/U\)）给出。将其与单极点项合并并利用 \(E_P\) 中的迹恒等式 \(\Tr(z^2) = \Tr(z)\)，得
-\[
- \frac{b^3}{d^2x}+\frac{\sigma_P^2 b}{x}
- +\frac{\sigma_P^2 b^4+\sigma_P^6 d^4}{d^2x^2},
-\]
-它与 \((b + \sigma_P d)^3/(d^2 x)\) 之差恰为 \(\sigma_P b^2/(d x)\) 与 \(\sigma_P^3 d/x\) 的 Artin--Schreier 差之和，这就证得了~\eqref{eq:pure-cube}。
+其中 $N = T(p^2 + T r_1^2)(U p + T M r_1) + T U p M r_1$。
+对微分 $\omega = \frac{N}{F M^2}\,dT$ 在 $\mathbb{P}^1$ 上应用留数定理（其极点仅位于 $F$ 的根、$M$ 的素因子以及无穷远点 $\infty$，且特征~$2$ 下 $\Res_\infty(\omega) = -[T^{-1}]\frac{N}{F M^2} = [T^{-1}]\frac{N}{F M^2}$），即将对 $Q \mid F$ 的根留数和拆分为 $[T^{-1}]\frac{N}{F M^2}$ 与 $\sum_{P^e \parallel M} \Res_P(\omega)$ 之和。
 
-式~\eqref{eq:single-loc} 中的无穷远贡献为 \(c_n + [T^{-1}] N/(F M^2)\) 的绝对迹。奇次数支由首项直接读出该系数等于 \(m \bmod 2\)，与 \(F_0\) 无关；偶次数支在移位次数不超过 \(2d_1 - m\) 时的不变性，将由下一小节的 Laurent 展开给出。将两条单点公式相乘即得~\eqref{eq:crt-loc}。
+由 $F = U^2 + T M^2$ 可得 $\frac{N}{F M^2} - \frac{N}{U^2 M^2} = \frac{T N}{F U^2}$，它在 $M$ 的每个素因子处均正则。进一步利用 $p = B^2$ 与 $r_1 = D^2$，微分 $\frac{N}{U^2 M^2}\,dT$ 与定理所列局部微分之差恰为
+\[
+  \left(\left(\frac{T p}{U}\right)^2 + \frac{T p}{U}\right)\frac{M'}{M}\,dT,
+\]
+它在 $P^e \parallel M$ 处的闭点留数为 $e$ 倍的 $E_P$ 中 Artin--Schreier 差的 $\Fq$-迹，从而 $\Ftwo$-绝对迹恒为零。
+在单素因子 $P \parallel M$ 处，换元取局部参数 $s = M(T)$，则 $dT = ds / M'(T)$，且由 $M'(T) = D(T)^2$ 及特征~$2$ 下 $M''(T) \equiv 0$，二重极点项在 $P$ 各根处的留数等于 $(\partial_T V)/D^4$，其中 $V = T B^2(B^4 + T D^4)/U$。
+记 $t = \sigma_P^4, b, d \in E_P$ 分别为 $T, B, D$ 的模 $P$ 像，并置 $x = A + \sigma_P^2 B \bmod P$（故 $U \equiv x^2 \bmod P$），将二重极点与单极点留数相加即得
+\[
+  \left(\frac{b^3}{d^2 x}\right)^2
+  + \left(\frac{\sigma_P^2 b}{x}\right)^4
+  + \left(\frac{\sigma_P^2 b^4 + \sigma_P^6 d^4}{d^2 x^2}\right)^2
+  \in E_P.
+\]
+反复应用 $\Tr_{E_P/\Ftwo}(z^2) = \Tr_{E_P/\Ftwo}(z)$，化为
+$\frac{b^3}{d^2 x} + \frac{\sigma_P^2 b}{x} + \frac{\sigma_P^2 b^4 + \sigma_P^6 d^4}{d^2 x^2}$，
+它与 $(b + \sigma_P d)^3/(d^2 x)$ 之差恰为 $\sigma_P b^2/(d x)$ 与 $\sigma_P^3 d/x$ 的 Artin--Schreier 差之和，这就证得了~\eqref{eq:pure-cube}。
+
+式~\eqref{eq:single-loc} 中的无穷远贡献为 $c_n + [T^{-1}]\frac{N}{F M^2}$ 的绝对迹。奇次数支由首项直接读出系数 $[T^{-1}]\frac{N}{F M^2}$ 等于 $m \bmod 2$，与 $F_0$ 无关；偶次数支在移位次数不超过 $2d_1 - m$ 时的不变性，将由下一小节的 Laurent 展开给出。将两条单点公式相乘即得~\eqref{eq:crt-loc}。
 \end{proof}
 
 \subsection{\texorpdfstring{Laurent 留数公式与 $\Phi^\infty$ 的子盒常值化}{Laurent 留数公式与 Phi-infinity 的子盒常值化}}
@@ -1138,7 +1150,7 @@ I_{\bfh}(A, B; H_0, H_1) \;:=\; \E_{F_1 \in B + V_{H_1}} \left|\E_{F_0 \in A + V
 \subsection{形式化验证}
 \label{sec:formalization}
 
-本文主要定理的 Lean~4 形式化见伴随仓库 \href{https://github.com/CappuChira/fq-char2-full-chowla-collapse/tree/14025b636c5397ba9719350473e1b0e2361b17de}{fq-char2-full-chowla-collapse}（Lean~4.36.0，Mathlib commit \texttt{fc4f59e5}）。仓库中的公理检查文件对各主定理执行 \texttt{\#print axioms}，输出仅含 Lean 的三条标准公理 \texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}，未使用 \texttt{sorry}。表~\ref{tab:lean-map} 列出正文结论与形式化模块的对应关系。
+本文主要定理的 Lean~4 形式化代码托管于 GitHub 仓库 \url{https://github.com/CappuChira/fq-char2-full-chowla-collapse}（核验快照对应 commit \href{https://github.com/CappuChira/fq-char2-full-chowla-collapse/tree/14025b636c5397ba9719350473e1b0e2361b17de}{\texttt{14025b63}}；Lean~4.36.0，Mathlib commit \texttt{fc4f59e5}），并长期归档于 Zenodo（概念 DOI：\url{https://doi.org/10.5281/zenodo.24787714}）。仓库中的公理检查文件对各主定理执行 \texttt{\#print axioms}，输出仅含 Lean 的三条标准公理 \texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}，未使用 \texttt{sorry}。表~\ref{tab:lean-map} 列出正文结论与形式化模块的对应关系。
 
 下面给出定理~\ref{thm:main-exp2}(i) 在 $q=2$ 时的两条形式化声明，略去证明。第一条控制纤维绝对和的平均，第二条控制全空间和的绝对值。
 \begin{leancode}
