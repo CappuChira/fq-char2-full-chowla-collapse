@@ -1668,3 +1668,25 @@ axioms above.
 #print axioms Char2Chowla.Part30c.thm_exp2_finite_complexity_configs_ZMod2
 #print axioms Char2Chowla.Part30c.thm_exp2_shifted_prod_poly_sarnak_all_deg_ZMod2
 #print axioms Char2Chowla.Part30c.thm_exp2_poly_sarnak_all_deg_ZMod2
+
+-- Part 31: Elementary Dilation-Collapse Power Saving on Single Irreducible & >1/2-Rough Composite Fibres over F_{2^r}[X] (20 headline theorems)
+#print axioms Char2Chowla.Part31.sum_mul_pow_eight_le
+#print axioms Char2Chowla.Part31.card_even_fibres_le
+#print axioms Char2Chowla.Part31.card_reciprocal_sum_zero_le
+#print axioms Char2Chowla.Part31.sum_reciprocal_char_pow_eight_le
+#print axioms Char2Chowla.Part31.dilation_collision_M2_le
+#print axioms Char2Chowla.Part31.thm_localPhiSimpleK_cofactor_nondeg_weighted_pow8
+#print axioms Char2Chowla.Part31.thm_localPhiSimpleK_cofactor_weighted_bound
+#print axioms Char2Chowla.Part31.thm_localPhiSimpleK_nondeg_weighted_pow8
+#print axioms Char2Chowla.Part31.thm_localPhiSimpleK_weighted_bound
+#print axioms Char2Chowla.Part31.cor_localPhiSimpleK_row_L1_bound
+#print axioms Char2Chowla.Part31.muK_single_irred_eq_oddInfSign_mul_chiLocal1K
+#print axioms Char2Chowla.Part31.thm_single_irred_oddFibreSumK_power_saving
+#print axioms Char2Chowla.Part31.cor_single_irred_oddFibreSum_ZMod2
+#print axioms Char2Chowla.Part31.cor_single_irred_oddFibreSum_GaloisField
+#print axioms Char2Chowla.Part31.roughSavingExp_ge_quarter
+#print axioms Char2Chowla.Part31.roughSavingExp_eq_tail
+#print axioms Char2Chowla.Part31.muK_rough_composite_factorization
+#print axioms Char2Chowla.Part31.thm_rough_composite_oddFibreSumK_power_saving
+#print axioms Char2Chowla.Part31.cor_rough_composite_oddFibreSum_ZMod2
+#print axioms Char2Chowla.Part31.cor_rough_composite_oddFibreSum_GaloisField

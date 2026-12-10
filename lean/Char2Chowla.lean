@@ -133,3 +133,4 @@ import Char2Chowla.Part29dQuadrantExp2AssemblyFq
 import Char2Chowla.Part30aGlobalWalshU2Fq
 import Char2Chowla.Part30bUniformMovingShiftFq
 import Char2Chowla.Part30cExp2BDHAndGowersUs
+import Char2Chowla.Part31SingleIrredDilationFq
