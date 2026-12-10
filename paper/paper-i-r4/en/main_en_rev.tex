@@ -1,0 +1,1219 @@
+\documentclass[11pt,reqno]{amsart}
+
+\ifdefined\XeTeXrevision\else\ifdefined\luatexversion\else\usepackage[utf8]{inputenc}\fi\fi
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{fancyvrb}
+\usepackage{newunicodechar}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{∃}{\ensuremath{\exists}}
+\newunicodechar{∀}{\ensuremath{\forall}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{∑}{\ensuremath{\Sigma}}
+\newunicodechar{∏}{\ensuremath{\Pi}}
+\newunicodechar{∧}{\ensuremath{\wedge}}
+\DefineVerbatimEnvironment{leancode}{Verbatim}{fontsize=\small,frame=single,framesep=2mm}
+\setlength{\emergencystretch}{2em}
+\usepackage{xurl}
+\usepackage[unicode,hidelinks,pdfauthor={H. Y. Wang and Changlong Du},pdfcreator={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}{Remark}[section]
+
+\numberwithin{equation}{section}
+
+\newcommand{\Fq}{\mathbb{F}_q}
+\newcommand{\Ftwo}{\mathbb{F}_2}
+\newcommand{\Ffour}{\mathbb{F}_4}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\Disc}{\operatorname{Disc}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\bfh}{\mathbf{h}}
+\newcommand{\bfeps}{\boldsymbol{\varepsilon}}
+\newcommand{\Ssqf}{S_{\mathrm{sqf}}}
+\newcommand{\Dsm}{D_{\mathrm{sm}}}
+\newcommand{\Dlcm}{D_{\mathrm{lcm}}}
+\newcommand{\dANF}{d_{\mathrm{ANF}}}
+\newcommand{\aAS}{\alpha_{\mathrm{AS}}}
+\newcommand{\Gram}{\mathrm{Gram}_{L^2}}
+\newcommand{\YFN}{Y_{\mathrm{FN}}}
+
+\title[Chowla correlations over function fields of characteristic $2$]{Chowla Correlations of the M\"obius and Liouville Functions in $\mathbb{F}_q[T]$ over Finite Fields of Characteristic $2$}
+
+\author[H.~Y.~Wang]{H.~Y.~Wang}
+\address{Northeast Agricultural University (NEAU)}
+\email{mianyuanchaofanhenhaochi@neau.edu.cn}
+
+\author[C.~Du]{Changlong Du}
+\address{Independent Researcher \textup{(ORCID: \texttt{0000-0002-2506-2270})}}
+\email{duchanglong666@gmail.com}
+
+\subjclass[2020]{11T55, 11N37, 11T06, 11L07, 11T23}
+\keywords{Chowla conjecture, M\"obius function, Liouville function, function fields, characteristic two, Frobenius splitting, Witt vectors, Walsh--Hadamard transform, Dickson theorem, Gowers uniformity, Lean~4}
+
+\begin{document}
+\hypersetup{pdftitle={Chowla Correlations of the Möbius and Liouville Functions in F\_q[T] over Finite Fields of Characteristic 2}}
+\special{pdf:docinfo << /Producer () >>}
+
+\begin{abstract}
+For every fixed power $q$ of $2$ and every tuple of distinct shifts $h_1,\dots,h_L\in\Fq[T]$, we prove
+\[
+\frac{1}{q^n}\sum_{F_1}
+\left|\sum_{F_0}\prod_{j=1}^L \mu(F_0^2+TF_1^2+h_j)\right|
+\ll_{q,\bfh}\frac{(\log n)^2}{n^2},
+\]
+where the two sums range over the Frobenius coordinates of monic degree-$n$ polynomials. This gives the same rate for the ordinary Chowla average, including over $\Ftwo[T]$. For $n=2m+1$ we also obtain a bound $O_{q,\bfh}((\log m)/m)$ for the normalized absolute fibre sums averaged over irreducible $F_1$ of degree $m$.
+
+The trace formula for $\mu$ gives a local cubic phase. Three differences in a Frobenius-norm kernel cancel that phase at good primes. A $T$-duality identity then gives a Gram estimate after the two Frobenius coordinates are interchanged. Together these yield the stated fibre bound without $\ell$-adic cohomology. Square-divisor expansion and a dilated progression estimate give fibrewise Liouville cancellation of order $O_{\bfh}(1/n)$ over $\Ftwo[T]$ for arbitrary fixed distinct shifts. We also prove exponential even-order cancellation on derivative-bounded cosets, with consequences for even moments and antipodal sign patterns, and give quantitative applications to phase correlations, short intervals, progressions, and Gowers norms. The scope of the accompanying Lean~4 formalization is given in Section~\ref{sec:formalization}.
+\end{abstract}
+
+\maketitle
+
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+\subsection{Setting}
+\label{sec:setting}
+
+Let \(q = 2^r\) (\(r \ge 1\)) be any power of two---in particular \emph{including the minimal binary field \(q = 2\)}---and let \(\M_n(\Fq) \subset \Fq[T]\) be the set of monic polynomials of degree~\(n\) (\(|\M_n(\Fq)| = q^n\)). Let \(\mu \colon \Fq[T] \to \{-1, 0, 1\}\) denote the polynomial M\"obius function, given by \(\mu(F) = (-1)^{\omega(F)}\) when \(F\) is nonzero and squarefree with \(\omega(F)\) distinct monic irreducible factors and \(\mu(F) = 0\) otherwise, and let \(\lambda \colon \Fq[T] \to \{-1, 0, 1\}\) denote the completely multiplicative Liouville function, given by \(\lambda(F) = (-1)^{\Omega(F)}\) for \(F \neq 0\) (with \(\Omega(F)\) counting monic irreducible factors with multiplicity) and \(\lambda(0) = 0\).
+
+For any fixed integer \(L \ge 1\) and any pairwise distinct shifts \(\bfh = (h_1, \dots, h_L) \in \Fq[T]^L\), the fixed-\(q\) unweighted function-field Chowla conjecture predicts that
+\begin{equation}
+\label{eq:chowla-def}
+\frac{1}{q^n} \sum_{F \in \M_n(\Fq)} \prod_{j=1}^{L} \mu(F + h_j) \;\longrightarrow\; 0 \qquad (n \to \infty),
+\end{equation}
+with the analogous statement for \(\lambda\).
+
+Over finite fields of characteristic~\(2\), every polynomial \(F \in \Fq[T]\) admits a unique \emph{Frobenius splitting}
+\begin{equation}
+\label{eq:frob-split}
+F(T) \;=\; F_0(T)^2 + T\, F_1(T)^2, \qquad F'(T) \;=\; F_1(T)^2,
+\end{equation}
+obtained by separating even and odd powers of~\(T\). Because \(\Fq\) is perfect, \(F\) is squarefree if and only if \(\gcd(F, F') = 1\), which in terms of~\eqref{eq:frob-split} is simply
+\[
+\mu^2(F) = 1 \iff \gcd(F_0, F_1) = 1.
+\]
+The quadratic reciprocity arguments commonly used in odd characteristic do not apply in characteristic~\(2\); our arguments are built on the decomposition~\eqref{eq:frob-split}.
+
+\subsection{Main Theorems}
+\label{sec:main-theorems}
+
+The first estimate below controls cancellation within the fibres of $F\mapsto F_1$, where $F_1^2=F'$. Equivalently, it bounds the signed correlation uniformly after multiplication by any weight $w(F_1)$ with $|w|\le1$. Taking $w$ to be the sign of the inner sum recovers the fibrewise $L^1$ estimate. This distinction is also useful for prime derivative fibres. The density of irreducible $F_1$ of degree $m$ is of order $1/m$, so restriction by density alone would lose a factor of order $m$. The separate prime-fibre argument in Theorem~\ref{thm:main-exp2}(ii) uses the same Gram bound to obtain $O_{q,\bfh}((\log m)/m)$.
+
+\begin{theorem}[M\"obius correlations in characteristic $2$]
+\label{thm:main-exp2}
+Let \(q = 2^r\) \textup{(}\(r \ge 1\), including \(q = 2\)\textup{)}, let \(L \ge 1\), and let \(\bfh = (h_1, \dots, h_L) \in \Fq[T]^L\) be any pairwise distinct \(L\)-tuple of polynomial shifts \textup{(}pure squares, odd \(T\)-shifts, or arbitrary mixed shifts\textup{)}. Write \(f_{\bfh}(F) := \prod_{j=1}^L \mu(F + h_j)\) and \(f_{\bfh, n}(x) := f_{\bfh}(T^n + x)\) on \(V_n := \{u \in \Fq[T] : \deg u < n\}\). Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Full-space Chowla and fibrewise \(L^1\) cancellation at exponent~\(2\):} For every integer \(n \ge 2\) \textup{(}both even \(n = 2m\) and odd \(n = 2m+1\)\textup{)},
+\begin{equation}
+\label{eq:main-exp2}
+\frac{1}{q^n} \sum_{F_1} \left|\sum_{F_0} f_{\bfh}\bigl(F_0^2 + T F_1^2\bigr)\right| \;\ll_{q,\bfh}\; \frac{(\log n)^2}{n^2},
+\qquad
+\left|\frac{1}{q^n} \sum_{F \in \M_n(\Fq)} f_{\bfh}(F)\right| \;\ll_{q,\bfh}\; \frac{(\log n)^2}{n^2},
+\end{equation}
+where for \(n = 2m\) the outer sum runs over \(F_1 \in V_m\) and the inner sum over \(F_0 \in \M_m(\Fq)\), while for \(n = 2m+1\) the outer sum runs over \(F_1 \in \M_m(\Fq)\) and the inner sum over \(F_0 \in V_{m+1}\). In norm \(X = q^n\), the rate is \(O_{q,\bfh}((\log\log_q X)^2/(\log_q X)^2)\).
+\item \emph{Prime-fibre \(L^1\) cancellation:} For odd degrees \(n = 2m+1\) (\(m \ge 2\)), let \(\cI_m(\Fq) \subset \M_m(\Fq)\) denote the set of monic irreducibles of degree~\(m\) and \(I_q(m) := |\cI_m(\Fq)|\). Averaging over prime derivative fibres yields nontrivial cancellation:
+\begin{equation}
+\label{eq:main-prime-fibre}
+\frac{1}{I_q(m)} \sum_{P \in \cI_m(\Fq)} \frac{1}{q^{m+1}} \left|\sum_{F_0 \in V_{m+1}} f_{\bfh}\bigl(F_0^2 + T P^2\bigr)\right| \;\ll_{q,\bfh}\; \frac{\log m}{m}.
+\end{equation}
+\item \emph{Uniform quadratic-ANF Sarnak, global Walsh \(L^\infty\), and the Gowers \(U^2\) norm:} Uniformly over all Boolean phases \(\Phi \colon \Fq[T] \to \Ftwo\) of algebraic normal form degree \(\dANF(\Phi) \le 2\) \textup{(}including all global additive characters \(\gamma \colon \Fq[T] \to \Ftwo\)\textup{)} and all \(n \ge 2\),
+\begin{equation}
+\label{eq:main-quad-walsh}
+\begin{aligned}
+&\frac{1}{q^n} \sum_{F_1} \left|\sum_{F_0} f_{\bfh}\bigl(F_0^2 + T F_1^2\bigr)(-1)^{\Phi(F_0^2 + T F_1^2)}\right| \;\ll_{q,\bfh}\; \frac{(\log n)^2}{n^2}, \\
+&\sup_{\gamma : \Fq[T] \to \Ftwo\text{ add.}} \left|\widehat{f_{\bfh,n}}(\gamma)\right| \;\ll_{q,\bfh}\; \frac{(\log n)^2}{n^2},
+\end{aligned}
+\end{equation}
+and consequently by discrete Walsh--Fourier Parseval on \(V_n\),
+\begin{equation}
+\label{eq:main-u2}
+\bigl\|f_{\bfh,n}\bigr\|_{U^2(V_n)} \;\ll_{q,\bfh}\; \frac{\log n}{n}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+Specializing Theorem~\ref{thm:main-exp2}(i) gives binary Chowla (\(L = 2\)) and arbitrary \(2^d\)-point hypercube correlations; for the finer fixed-codimension slices \(\cS_{m, d_1}(\Fq) := \{F = F_0^2 + T F_1^2 \in \M_{2m}(\Fq) : \deg F_1 = d_1\}\), the multi-fibre van der Corput estimate of Section~\ref{sec:vdc-packing} also gives a uniform exponent-\(1\) bound (Proposition~\ref{prop:top-slice-exp1}):
+\begin{equation}
+\label{eq:top-slice-exp1}
+\frac{1}{|\cS_{m, m-\kappa}(\Fq)|} \sum_{\deg F_1 = m - \kappa} \left|\sum_{F_0 \in \M_m(\Fq)} f_{\bfh}(F_0^2 + T F_1^2)\right| \;\ll_{q,\bfh}\; \frac{\kappa}{m}
+\qquad \bigl(1 \le \kappa \le m/(20L)\bigr).
+\end{equation}
+
+
+For the Liouville function \(\lambda\) over \(\Ftwo[T]\), the same method (Section~\ref{sec:liouville}) gives Chowla estimates for arbitrary order and arbitrary shifts, with rate \(O(1/n)\), together with one-point consequences.
+
+\begin{theorem}[Correlations of the Liouville function over {$\Ftwo[T]$}]
+\label{thm:main-liouville}
+Work over \(\Ftwo[T]\), and set \(\lambda_n(x) := \lambda(T^n + x)\) on \(V_n\).
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Arbitrary-shift Liouville Chowla:} For every \(L \ge 1\), every pairwise distinct \(\bfh = (h_1, \dots, h_L) \in \Ftwo[T]^L\), and every \(n \ge 1\),
+\begin{equation}
+\label{eq:main-liouville-chowla}
+\frac{1}{2^n} \sum_{F_1} \left|\sum_{F_0} \prod_{j=1}^L \lambda\bigl(F_0^2 + T F_1^2 + h_j\bigr)\right| \;\ll_{\bfh}\; \frac{1}{n},
+\qquad
+\left|\frac{1}{2^n} \sum_{F \in \M_n(\Ftwo)} \prod_{j=1}^L \lambda(F + h_j)\right| \;\ll_{\bfh}\; \frac{1}{n}.
+\end{equation}
+The $F_0,F_1$ ranges in both parities are as in Theorem~\ref{thm:main-exp2}(i).
+\item \emph{One-point \(\lambda\) Sarnak, BDH, and all-order Gowers uniformity:} Uniformly for all \(n \ge 0\) and \(\dANF \ge 1\),
+\[
+\sup_{\dANF(\Phi) \le \dANF} \left|\frac{1}{2^n} \sum_{F \in \M_n(\Ftwo)} \lambda(F)(-1)^{\Phi(F)}\right| \;\ll\; \frac{2^{\dANF}}{n+1},
+\qquad
+\sup_{\gamma : \Ftwo[T]\to\Ftwo\text{ add.}} \left|\widehat{\lambda_n}(\gamma)\right| \;\ll\; \frac{1}{n+1}.
+\]
+For every \(R \ge 1\), every \(a \in \Ftwo[T]\), and every monic modulus \(M \in \M_R(\Ftwo)\), we have the pointwise progression estimate \(\bigl|2^{-n}\sum_{F \in \M_n(\Ftwo),\, F \equiv a \bmod M} \lambda(F)\bigr| \ll (n+1)^{-1}\) \textup{(}normalized by the full-space factor \(2^{-n}\)\textup{)}; for \(1 \le R < n\), the normalized uncentered Barban--Davenport--Halberstam variance satisfies
+\[
+\cB_\lambda(n, R) \;:=\; \frac{1}{2^{2n}} \sum_{M \in \M_R(\Ftwo)} \sum_{a \in V_R} \left(\sum_{\substack{F \in \M_n(\Ftwo) \\ F \equiv a \bmod M}} \lambda(F)\right)^{\!2} \;\ll\; 2^{R-n} + \frac{\sqrt{R+1}}{n+1}.
+\]
+Finally, \(\|\lambda_n\|_{U^2(V_n)} \ll (n+1)^{-1/2}\), for every \(n \ge 64\) we have \(\|\lambda_n\|_{U^3(V_n)}^8 \ll (\log_2 n + 1)^8 n^{-2}\) and \(\|\lambda_n\|_{U^s(V_n)}^{2^s(2^s-2s-1)} \ll_s n^{-2}\) \textup{(}\(s \ge 4\)\textup{)}, and inside Frobenius boxes \(V_{H_0} \times V_{H_1}\) with \(H_0, H_1 \ge \deg d\), divisibility by \(d^2\) has exact density \(2^{-2\deg d}\).
+\end{enumerate}
+\end{theorem}
+
+Over \(\Ftwo[T]\), the same method also gives the following four estimates for \(\mu\).
+
+\begin{theorem}[Quantitative applications for $\mu$ over {$\Ftwo[T]$}]
+\label{thm:main-applications}
+Fix \(L \ge 1\), pairwise distinct \(\bfh \in \Ftwo[T]^L\), and \(f_{\bfh}(F) = \prod_{j=1}^L \mu(F + h_j)\) over \(A_2 = \Ftwo[T]\).
+\begin{enumerate}[label=\textup{(\Alph*)}]
+\item \emph{Isotropic and anisotropic short intervals:} For odd \(n = 2m+1\), \(0 \le \Delta \le n/6\), and \(F_* = A^2 + T B^2 \in \M_n(\Ftwo)\),
+\[
+\E_{F_1 \in B + V_{\lfloor (n-\Delta)/2 \rfloor}} \left|\E_{F_0 \in A + V_{\lceil (n-\Delta)/2 \rceil}} f_{\bfh}(F_0^2 + T F_1^2)\right| \;\ll_{\bfh}\; \frac{\Delta + 1}{n};
+\]
+uniformly for \(\deg A \le m\), \(B \in \M_m(\Ftwo)\), and \((1/2 + \delta)m \le H_1 \le m\) \textup{(}\(0 < \delta < 1/2\)\textup{)}, the anisotropic Frobenius-box mean over \((A + V_{m+1}) \times (B + V_{H_1})\) is \(O_{\bfh, \delta}(n^{-1})\).
+\item \emph{Bounded-ANF Sarnak and additive polynomial phases:} For all \(n, \dANF \ge 1\), letting \(W_{\bfh}(n, \dANF)\) denote the outer \(F_1\)-average of the supremum over \(\dANF(\Phi) \le \dANF\) of the fibrewise absolute average of \(f_{\bfh}(F)(-1)^{\Phi(F)}\), we have \(W_{\bfh}(n, \dANF) \ll_{\bfh} 2^{\dANF}/n\); in particular, uniformly over polynomials \(P \in A_2[Z]\) of degree \(\le b\) and additive \(\ell \colon A_2 \to \Ftwo\),
+\[
+\left|\E_{F \in \M_n(\Ftwo)} f_{\bfh}(F)\,(-1)^{\ell(P(F))}\right| \;\ll_{\bfh}\; \frac{b + 1}{n}.
+\]
+\item \emph{Pointwise arithmetic progressions and level-$1$ BDH:} For every \(n \ge 1\), every monic modulus \(M = S^2 M_{\mathrm{sf}} \in \M_R(\Ftwo)\) \textup{(}\(M_{\mathrm{sf}}\) squarefree, conductor \(J := S M_{\mathrm{sf}}\)\textup{)} with \(3\deg J \le \lfloor n/2 \rfloor\) and \(3\deg S \le \lfloor n/2 \rfloor\), and every \(a \in A_2\), the fibrewise \(L^1\) average (normalized by \(2^{n-\deg M}\)) along \(F \equiv a \bmod M\) is \(O_{\bfh}((\deg J + 1)/n)\). Furthermore, for all \(1 \le R < n\), the full-modulus BDH second moment satisfies
+\[
+\cB_{\bfh}(n, R) \;:=\; \frac{1}{2^{2n}} \sum_{M \in \M_R(\Ftwo)} \sum_{a \in V_R} \left(\sum_{\substack{F \in \M_n(\Ftwo) \\ F \equiv a \bmod M}} f_{\bfh}(F)\right)^{\!2} \;\ll_{\bfh}\; 2^{R-n} + \frac{1}{n},
+\]
+achieving level~\(1\) \textup{(}\(R \le n - \lceil \log_2 n \rceil\)\textup{)} in the degree scale.
+\item \emph{All-order Gowers uniformity and polynomial-coefficient generalized von Neumann:} For every fixed \(s \ge 2\) and \(n \ge 1\), \(\|f_{\bfh, n}\|_{U^s(V_n)} \ll_{\bfh, s} n^{-1/2^{s-1}}\). Consequently, for every fixed \(s \ge 1\) and any finite-complexity linear polynomial-coefficient system \(\{\Psi_{i,n}(y)\}_{0 \le i < t}\) of complexity~\(\le s\) over \(V_n^{d_{\mathrm{var}}}\),
+\[
+\left|\E_{y \in V_n^{d_{\mathrm{var}}}} \prod_{i < t} \mu\bigl(\Psi_{i, n}(y)\bigr)\right| \;\ll_{\Psi, s}\; n^{-1/2^s}.
+\]
+Here $t\ge1$, $\Psi_{i,n}(y)=T^{n+D_\Psi}+b_i+\ell_i(y)$ with fixed polynomial biases and linear coefficients, and $D_\Psi$ is the sum of the maximal bias degree and maximal coefficient degree plus $2$. Complexity at most $s$ means there are $s+1$ polynomial vectors $v_k$ with $\ell_0(v_k)\ne0$ for every $k$, and for each $i\ne0$ some $k$ satisfies $\ell_i(v_k)=0$.
+\end{enumerate}
+\end{theorem}
+
+On smaller derivative-bounded coset families \(\cF_{m, d}(\Fq) := \{F = F_0^2 + T F_1^2 \in \M_{2m}(\Fq) : \deg F_1 \le d\}\) and its odd dual \(\cF_{m, d}^{\mathrm{odd}}(\Fq) := \{F = F_0^2 + T F_1^2 \in \M_{2m+1}(\Fq) : \deg F_0 \le d\}\), Witt--Hensel quadratic collapse plus Dickson's quadratic character-sum bound yields \emph{exponential} saving in~$m$ for all even correlation orders \(2s\). Set \(C_s := \max(2, \sqrt{6s} - 1)\).
+
+\begin{theorem}[Exponential saving on derivative-bounded even-order $2s$-cosets]
+\label{thm:2s-chowla}
+Let \(q = 2^r\) \textup{(}\(r \ge 1\), including \(q = 2\)\textup{)}, \(s \ge 1\), and let \(\bfh = (h_1, \dots, h_{2s}) \in \Fq[T]^{2s}\) be pairwise distinct. Let \(\cA \subseteq \cF_{m, d}(\Fq)\) be any subset whose membership depends only on \((F_1, F_0 \bmod F_1)\).
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every fixed \(\theta \in (\frac{1}{2}, 1)\) and \(d = \lfloor \theta m \rfloor\), writing \(\delta(\theta) := \min(\theta - \frac{1}{2}, \frac{1-\theta}{2}) > 0\),
+\[
+\frac{1}{|\cF_{m, d}(\Fq)|} \left|\sum_{F \in \cA} \prod_{j=1}^{2s} \mu(F + h_j^2)\right| \;\ll_{q,\bfh,s,\theta}\; m^{C_s}\, q^{-\delta(\theta) m}.
+\]
+\item For \(H_{\max}(\bfh) := \max_j \deg h_j\) and every codimension \(1 \le \kappa \le \frac{m - H_{\max}(\bfh)}{2}\) \textup{(}\(d_1 = m - \kappa\); the density of this slice in \(\M_{2m}(\Fq)\) is \((q-1)q^{-\kappa}\)\textup{)}, the correlation summed over $\cA\cap\cS_{m,m-\kappa}(\Fq)$ and normalized by $|\cS_{m,m-\kappa}(\Fq)|$ is \(O_{q,\bfh,s}(m^2 q^{-(m/2-\kappa)} + m^{\sqrt{6s}-1} q^{-\kappa/2})\); on \(1 \le \kappa \le m/3\) both terms simplify jointly to \(O_{q,\bfh,s}(m^{C_s} q^{-\kappa/2})\).
+\item \emph{Odd-shift dual:} For pairwise distinct \(\tilde{\bfh} \in \Fq[T]^{2s}\) and shifts \(h_j^{\mathrm{odd}} := T \tilde{h}_j^2\), the bounds of~\textup{(i)} and~\textup{(ii)} hold verbatim on \(\cF_{m, d}^{\mathrm{odd}}(\Fq)\) for any subset \(\cA^{\mathrm{odd}} \subseteq \cF_{m, d}^{\mathrm{odd}}(\Fq)\) determined by the odd coset data \((F_0, F_1 \bmod F_0)\).
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[All even Rademacher moments and antipodal sign-pattern equidistribution]
+\label{cor:rademacher}
+Let \(q = 2^r\), let \(\bfh \in \Fq[T]^L\) \textup{(}\(L \ge 1\)\textup{)} be pairwise distinct, fix \(\theta \in (\frac{1}{2}, 1)\) and \(d = \lfloor \theta m \rfloor\), and put \(\cF_{m, d}^{\mathrm{adm}}(\Fq) := \{F \in \cF_{m, d}(\Fq) : \mu^2(F + h_j^2) = 1\ \forall j\}\). Then \(|\cF_{m,d}^{\mathrm{adm}}(\Fq)| / |\cF_{m,d}(\Fq)| = c_q(\bfh) + O_{q,L}((d+1)^L q^{-d})\) with \(c_q(\bfh) := \prod_P (1 - \nu_{\bfh}(P) q^{-2\deg P}) > 0\) \textup{(}here \(\nu_{\bfh}(P)\) is the number of distinct residue classes of \(h_1, \dots, h_L\) modulo \(P\); the Euler product is strictly positive even when \(L \ge q\)\textup{)}. Setting \(S_L(F) := \sum_{j=1}^L \mu(F + h_j^2)\) and letting \(\varepsilon_1, \dots, \varepsilon_L \in \{\pm 1\}\) be i.i.d.\ fair Rademacher variables, for every \(r_0 \ge 1\) and every \(\bfeps \in \{\pm 1\}^L\) \textup{(}with \(L \ge 2\)\textup{)},
+\[
+\E_{F \in \cF_{m, d}^{\mathrm{adm}}}\bigl[S_L(F)^{2r_0}\bigr]
+\;=\; \E\!\left[\left(\sum_{j=1}^L \varepsilon_j\right)^{2r_0}\right] + O_{q,\bfh,r_0,\theta}\!\bigl(m^{C_{\min(r_0,\lfloor L/2 \rfloor)}} q^{-\delta(\theta) m}\bigr),
+\]
+and every antipodal pair \(\{\bfeps, -\bfeps\}\) has limit density exactly \(2^{-(L-1)}\) with error
+\[
+O_{q,\bfh,\theta}(m^{C_{\lfloor L/2 \rfloor}} q^{-\delta(\theta) m}).
+\]
+\end{corollary}
+
+\subsection{Previous Work}
+\label{sec:prior-art}
+
+Unconditional results on the function-field Chowla conjecture fall roughly into two asymptotic regimes. In the large-\(q\) limit (\(n\) fixed, \(q \to \infty\)), Carmon and Rudnick~\cite{CarmonRudnick2014} resolved the odd-characteristic case, and Carmon~\cite{Carmon2015} treated the characteristic-\(2\) large-\(q\) case via Berlekamp's characteristic-\(2\) discriminant~\cite{Berlekamp1976} and Weil bounds; Bank, Bary-Soroker and Rosenzweig~\cite{BankBarySorokerRosenzweig2015} obtained short-interval and progression prime equidistribution in the large-\(q\) limit. Large-\(q\) methods give no information on decay as \(n \to \infty\) for fixed~\(q\) (especially \(q = 2\)).
+
+In the fixed-\(q\) limit, Sawin and Shusterman~\cite{SawinShusterman2022} established \(k\)-point Chowla over \(\Fq[T]\) in odd characteristic for \(q > p^2 k^2 e^2\) (and twin primes for \(q > 685{,}090\, p^2\)) via \(\ell\)-adic cohomology and perverse sheaves; Sawin~\cite{SawinShusterman2024Acta} obtained cancellation approaching square-root cancellation in squarefree progressions for sufficiently large fixed~\(q\); Meilin~\cite{ArXiv240202480} proved M\"obius--polynomial orthogonality requiring \(p > 2m\) (here \(m\) is the degree of the polynomial); and Bienvenu and L\^e~\cite{BienvenuLe2019} proved at fixed~\(q\) that \(\mu\) does not correlate with linear phases (with exponential saving), while their result for quadratic phases requires characteristic \(p > 2\). Another route, without characteristic restriction, considers \emph{logarithmically weighted} averages: Klurman, Mangerel and Ter\"av\"ainen~\cite{KlurmanMangerelTeravainen2023LogChowla} proved two-point logarithmic Chowla over arbitrary \(\Fq[T]\). In function fields, recent preprints treat truncated M\"obius sums~\cite{Chatterjee2026TruncatedMobius} and short sums~\cite{FouvryShparlinskiXi2026}. For \(q\) a power of \(2\), Chen~\cite{Chen2026ShortIntervalsChar2} handled the case \(\{f + h : \deg h \le 2\}\) (with \(\deg f' \le 1\)) left open in the Bank--Bary-Soroker--Rosenzweig count of prime polynomials in short intervals, using an explicit formula for the parity of the number of irreducible factors; the follow-up preprint~\cite{Chen2026Char2MobiusChowla} computes M\"obius sums and Chowla correlation sums on the same class of intervals, and gives examples of intervals on which two-point correlation sums with constant shifts do not cancel. These two works concern short intervals of fixed degree with errors measured in \(q\) (of large-\(q\) type), whereas the present paper treats full-space averages for fixed~\(q\) and \(n \to \infty\); neither set of results contains the other, and they do not contradict each other.
+
+Here $q=2^r$ is fixed, including $q=2$, and the shifts may be an arbitrary fixed tuple of distinct polynomials. The derivative-fibre $L^1$ estimate controls restrictions and weights in the derivative coordinate, while the separate Gram argument gives the sharper estimate on prime fibres. The proof uses the characteristic-$2$ trace phase, norm-kernel differencing, and $T$-duality. For the signed full-space linear-phase average with $L=1$, the exponential bound of Bienvenu--L\^e is stronger than our polynomial bound.
+
+\subsection{Outline of the Proof}
+\label{sec:overview}
+
+The proof consists of the following five steps.
+
+\smallskip
+\noindent\textbf{1. Frobenius-split local phase and pure characteristic-$2$ residue collapse (Section~\ref{sec:local-engine}).}
+Over any characteristic-\(2\) finite field \(\Fq\), Stickelberger--Dal\'en--Swan--Berlekamp relates \(\mu(F)\) for squarefree \(F = F_0^2 + T F_1^2\) to the \(\Tr_{\Fq/\Ftwo}\)-class of a \(2\)-adic Witt discriminant (or, equivalently inside characteristic~\(2\), the Lagrange--Newton trace formula). Localizing via a second Frobenius split \(F_0 = A^2 + T B^2\), \(F_1 = C^2 + T D^2\) factors \(\prod_j \mu(F + h_j)\) into an infinity-place phase \(\Phi^\infty\) plus simple-prime local characters \(\chi_P(a, b) = (-1)^{\Tr((b + \sigma D)^3 / (D^2(a + \sigma^2 b)))}\) on \((\Fq[T]/P)^2\) (extended by \(0\) at poles). By the Laurent-residue formula, on balanced Frobenius sub-boxes \(U_{\mathrm{bot}} = V_\alpha \times V_\beta\) of small codimension \(c \le 2\kappa - 1\), \(\Phi^\infty\) is constant.
+
+\smallskip
+\noindent\textbf{2. Three-step Frobenius-norm cubic annihilation (Sections~\ref{sec:local-engine}--\ref{sec:vdc-packing}).}
+In characteristic~\(2\), \(3! = 6 \equiv 0\). Whenever three shifts \(\delta_1, \delta_2, \delta_3\) lie in the local Frobenius-norm kernel \(\YFN(P) := \{(\delta_A, \delta_B) \in U_{\mathrm{bot}} : P \mid (\delta_A^2 + T\delta_B^2)\}\), all eight shifted points share the same pole coordinate \(a + \sigma^2 b \bmod P\), and the cubic numerator vanishes identically under \(\Delta_{\delta_1}\Delta_{\delta_2}\Delta_{\delta_3}\). Iterating this along a greedy partition \(B_1, \dots, B_t\) of the large simple primes of \(\mathrm{lcm}_i(F_1 + v^{(i)})\) into \(t \le 4L\) bins (each of degree \(\le m_{\mathrm{box}} - j_0\)), followed by one final \(\YFN(Q_*)\) completion step using the target \(Q_*\) obtained by the three-case selection and the local Walsh bounds of Lemma~\ref{lem:3step-cubic-annihilation}(ii), drives good rows down to \(O_{q,\bfh,A}(m^{-A})\) and good column pairs to \(O_{q,\bfh}(m^{-4})\). Moreover, on any Frobenius sub-box, any Boolean phase \(\Phi\) of ANF degree \(\le 2\) drops to a constant \(\pm 1\) under \(3t + 2 \ge 2\) differences, so the same argument also gives Theorem~\ref{thm:main-exp2}(iii).
+
+\smallskip
+\noindent\textbf{3. \(T\)-duality and the \(2 \times 2\) block \(L^2\) estimate (Section~\ref{sec:exp2-assembly}).}
+The single-step exponent-\(1\) limit \(O(n^{-1})\) comes from discarding fibres with a top-degree prime \(P \mid M_i\) of degree \(\approx m_{\mathrm{box}}\). To reach \((\log n)^2 / n^2\), we exclude bad prime bands, squarefull tails, and Rankin tails into small sets \(E_1 \subset S_1\) (rows) and \(E_0 \subset S_0\) (columns) of densities \(\varrho_1, \varrho_0 = O_{q,\bfh}(\log m / m)\). Splitting the \(S_1 \times S_0\) matrix into four quadrants bounds the \(L^1\) fibre mean by
+\[
+(\text{good rows}: O(m^{-3})) \;+\; \varrho_1\varrho_0 \;+\; \sqrt{\varrho_1 \cdot \mathrm{Gram}_{L^2}(S_0 \setminus E_0)}.
+\]
+To bound \(\mathrm{Gram}_{L^2}\), we swap the order of summation and interchange the roles of \(F_0\) and \(F_1\) via the characteristic-\(2\) \(T\)-duality identities \(\mu(G^2 + T H^2) = -\mu(T G^2 + (T H)^2)\) when \(T \nmid G\), and \(\mu(T^2 G'^2 + T H^2) = -\mu(H^2 + T G'^2)\) when \(T \mid G\) and \(T \nmid H\). If \(T\) divides both \(G\) and \(H\), then \(T^2 \mid G^2 + TH^2\) and the term vanishes; to handle this we first split the row space into sub-boxes according to the constant term of \(F_1\), so that on each sub-box either the whole contribution vanishes or one of the two identities applies pointwise. Both linear pullbacks preserve \(\YFN(P)\), preserve \(3\)-step cubic annihilation, and induce linear bijections on \((\Fq[T]/P)^2\), giving \(\mathrm{Gram}_{L^2} = O_{q,\bfh}(m^{-4})\). Thus \(\varrho_1 \varrho_0 = O((\log m)^2/m^2)\) and \(\sqrt{\varrho_1 \cdot \mathrm{Gram}_{L^2}} = O(\sqrt{\log m}/m^{5/2})\) give~\eqref{eq:main-exp2}, and Cauchy--Schwarz against \(I_q(m) \gg q^m / m\) gives~\eqref{eq:main-prime-fibre}.
+
+\smallskip
+\noindent\textbf{4. Square-dilation invariance for \(\lambda\) (Section~\ref{sec:liouville}).}
+Expanding \(\prod_{i=1}^L \lambda(F + h_i)\) via \(\lambda(F) = \sum_{d^2 \mid F} \mu(F/d^2)\) produces CRT-compatible square-divisor tuples \(\mathbf{d} = (d_1, \dots, d_L)\) with \(\Dlcm = \operatorname{lcm}_i d_i\), degree budget \(\sum_i \deg d_i \le \deg \Dlcm + B(\bfh)\), and dilated arguments \((\Dlcm/d_i)^2 G + (r + h_i)/d_i^2\). At a good prime the dilation changes the local coordinates by a unit shear and adds a quadratic phase on each fixed pole fibre. Three differences in the corresponding norm kernel remove this additional phase. Summing the dilated progression bound over compatible tuples gives the Chowla estimate~\eqref{eq:main-liouville-chowla} for \(\lambda\).
+
+\smallskip
+\noindent\textbf{5. Derivative-bounded \(2s\)-cosets and quantitative applications (Sections~\ref{sec:even-cosets} and~\ref{sec:applications}).}
+For $\deg F_1=m-\kappa$ in the range $1\le\kappa\le\deg F_1-H_{\max}(\bfh)$ of Theorem~\ref{thm:collapse}, the infinity phase is common to the even number of square shifts and cancels. The remaining phase is quadratic. Dickson's bound and the kernel-moment lemma give cancellation on these cosets, while the lower-degree fibres of the cumulative family are bounded by counting. This gives Theorem~\ref{thm:2s-chowla} and Corollary~\ref{cor:rademacher}. Combining the multi-fibre van der Corput estimate with affine box transport, modulus splitting \(M = S^2 M_{\mathrm{sf}}\), and Gowers--Cauchy--Schwarz yields Theorem~\ref{thm:main-applications}.
+
+\subsection{Organization of the Paper}
+\label{sec:organization}
+
+Section~\ref{sec:notation} fixes conventions and gives a notation table. Section~\ref{sec:local-engine} develops the Frobenius-split local phase, sub-box \(\Phi^\infty\) collapse, \(3\)-step cubic annihilation, and \(T\)-dual pullback invariance. Section~\ref{sec:vdc-packing} proves the multi-fibre relative-Gowers VdC inequality, the three-case selection and greedy bin packing, and the arbitrary-power decay bounds. Section~\ref{sec:exp2-assembly} carries out the \(2 \times 2\) quadrant \(L^2\) assembly to prove Theorem~\ref{thm:main-exp2}. Section~\ref{sec:even-cosets} proves Theorem~\ref{thm:2s-chowla} and Corollary~\ref{cor:rademacher}. Section~\ref{sec:liouville} proves Theorem~\ref{thm:main-liouville} for \(\lambda\). Section~\ref{sec:applications} proves the four applications in Theorem~\ref{thm:main-applications}. Section~\ref{sec:concluding} lists open problems and the correspondence with the Lean~4.36 formalization.
+
+% ============================================================================
+\section{Notation and Conventions}
+\label{sec:notation}
+
+This section fixes the notation used throughout the paper.
+
+\subsection{Standing Conventions}
+\label{sec:conventions}
+
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{Field and indeterminate.} Throughout the paper, \(\Fq\) denotes exclusively a finite field of characteristic~\(2\) with \(q = 2^r\) (\(r \ge 1\), including \(q = 2\)). The polynomial indeterminate is always~\(T\) (writing \(\Fq[T]\), \(\Ftwo[T]\)). We set \(\psi_q(z) := (-1)^{\Tr_{\Fq/\Ftwo}(z)}\).
+\item \emph{Degrees, boxes, and expectations.} We use natural degree \(\deg F \in \Z_{\ge 0}\) with \(\deg 0 = 0\) in degree hypotheses, while \(V_b := \{u \in \Fq[T] : \deg u < b\}\) always contains~\(0\) (for \(b = 0\), \(V_0 = \{0\}\) and \(|V_b| = q^b\)). Uniform probability averages over finite nonempty sets \(S\) are denoted \(\E_{x \in S}[\cdot] := |S|^{-1} \sum_{x \in S}(\cdot)\), and \(\mathbf{1}_E\) or \(\mathbf{1}[\mathcal{P}] \in \{0, 1\}\) denotes an indicator.
+\item \emph{Asymptotic notation.} We write \(f = O_A(g)\) or \(f \ll_A g\) to mean \(|f| \le C(A) g\) with \(C(A) > 0\) depending \emph{only} on the subscripted parameters~\(A\).
+\item \emph{Notational conventions.} To avoid symbol collisions: \(\kappa\) is reserved for slice codimension; \(\Ssqf\) denotes the squarefull part of \(F_1\); \(H_0, H_1\) denote Frobenius-box widths and \(H_{\max}(\bfh)\) the maximal shift degree; \(\dANF\) denotes Boolean ANF degree; \(M\) (\(R = \deg M\)) denotes an AP/BDH modulus with \(M = S^2 M_{\mathrm{sf}}\) and conductor \(J = S M_{\mathrm{sf}}\); \(\Dlcm = \operatorname{lcm}_i d_i\) (\(k_{\mathrm{lcm}} = \deg \Dlcm\)) denotes a compatible square-divisor lcm; \(k_{\mathrm{st}}\) denotes the number of VdC differencing steps; \(Q_*\) denotes the target completion modulus; \(R_{\mathrm{bad}}\) denotes the modulus absorbing bad primes and squarefull parts (\(d_{\mathrm{bad}} := \deg R_{\mathrm{bad}}\)), and \(B_1, \dots, B_t\) the bins produced by greedy bin packing; \(L_v \le L\) is the number of distinct fibre shifts, and in Sections~\ref{sec:local-engine}--\ref{sec:vdc-packing} the indices \(i, i'\) label the groups of fibre shifts; the bad-row and bad-column densities are denoted \(\varrho_1, \varrho_0\), to distinguish them from the differencing directions \(\delta_j\); and \(\cI_m(\Fq)\) (\(I_q(m) = |\cI_m(\Fq)|\)) denotes the set of monic irreducibles of degree~\(m\). The following symbols are used only locally, with meaning fixed by context: \(A, B\) are the second Frobenius-split coordinates in Section~\ref{sec:local-engine}, while in Theorem~\ref{thm:main-liouville} and Sections~\ref{sec:liouville} and~\ref{sec:applications} we write \(A_2 := \Ftwo[T]\), and in Subsection~\ref{sec:app-short-int} \(A, B\) are the Frobenius components of the centre of a short interval; \(\psi_q, \psi_P\) take values in \(\{\pm 1\}\), whereas local traces with values in \(\Ftwo\) are denoted \(\vartheta\); the witness \(r = r_0^2 + T r_1^2\) of Section~\ref{sec:liouville} is unrelated to the \(r\) in \(q = 2^r\) (in that section \(q = 2\)); in Corollary~\ref{cor:rademacher}, \(r_0\) is the moment order; \(\Delta(\bfh)\) is the product of shift differences, and \(\Delta_\delta\) is the difference operator.
+\end{itemize}
+
+\subsection{Notation Table}
+\label{sec:notation-table}
+
+Table~\ref{tab:notation} lists the main symbols used repeatedly in Sections~\ref{sec:local-engine}--\ref{sec:concluding}.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
+\caption{Notation.}
+\label{tab:notation}
+\begin{tabular}{@{}lp{8.6cm}l@{}}
+\toprule
+Symbol & Meaning / Convention & Ref. \\
+\midrule
+\(\Fq\), \(q = 2^r\) & Characteristic-\(2\) finite field (\(r \ge 1\)); \(\psi_q(z) = (-1)^{\Tr_{\Fq/\Ftwo}(z)}\) & \S\ref{sec:setting} \\
+\(T\) & Polynomial indeterminate in \(\Fq[T]\) & \S\ref{sec:conventions} \\
+\(\M_n(\Fq)\), \(V_b\), \(\cI_m(\Fq)\) & Monic degree-\(n\) polynomials (\(q^n\)); polynomials of degree \(< b\) (\(q^b\)); monic irreducibles of degree \(m\) (\(I_q(m) = |\cI_m(\Fq)|\)) & \S\ref{sec:setting}, Thm.~\ref{thm:main-exp2} \\
+\(\mu(F)\), \(\lambda(F)\) & M\"obius \(\mu(F) = \mathbf{1}[\text{sqfree}](-1)^{\omega(F)}\) and Liouville \(\lambda(F) = (-1)^{\Omega(F)}\) (\(\mu(0)=\lambda(0)=0\)) & \S\ref{sec:setting} \\
+\(F = F_0^2 + T F_1^2\) & Unique characteristic-\(2\) Frobenius splitting (\(F' = F_1^2\)); squarefree \(\iff \gcd(F_0, F_1) = 1\) & \eqref{eq:frob-split} \\
+\(F_0 = A^2 + T B^2\), \(F_1 = C^2 + T D^2\) & Second Frobenius splitting; \(F_1 = c_0 M_1 \Ssqf\) with \(M_1\) squarefree, \(\Ssqf\) squarefull & \S\ref{sec:local-engine} \\
+\(\aAS(F)\), \(\Phi^\infty_{F_1, R}(Q)\) & Artin--Schreier class in \(\Fq/\wp(\Fq)\) and infinity-place Boolean phase & \S\ref{sec:local-engine} \\
+\(\chi_P^{(L)}\), \(\chi_B\) & Zero-extended local character modulo simple prime \(P\) (or squarefree \(B\)) on \(E_P^2\) (\(E_P = \Fq[T]/(P)\), \(q_P = q^{\deg P}\)) & \S\ref{sec:local-engine} \\
+\(U_{\mathrm{bot}} = V_\alpha \times V_\beta\) & Balanced Frobenius sub-box (\(\alpha - \beta \in \{0, 1\}\), \(m_{\mathrm{box}} = \alpha + \beta\)) & \S\ref{sec:local-engine} \\
+\(\YFN(B)\) & Frobenius-norm subgroup \(\{(\delta_A, \delta_B) \in U_{\mathrm{bot}} : B \mid (\delta_A^2 + T\delta_B^2)\}\) & \S\ref{sec:local-engine} \\
+\(k_{\mathrm{st}}\), \(B_1, \dots, B_t\), \(Q_*\), \(j_0, j_{\mathrm{top}}\) & VdC step count (\(k_{\mathrm{st}} = 3t+1\), \(t \ge 0\)), greedy bins, three-case completion modulus, and logarithmic cutoffs & \S\ref{sec:vdc-packing} \\
+\(E_1, E_0\), \(\varrho_1, \varrho_0\), \(\Gram\) & Bad row/column sets, densities \(\varrho_i = |E_i|/|S_i|\), and normalized Gram \(L^2\) average & \S\ref{sec:exp2-assembly} \\
+\(\cF_{m,d}(\Fq)\), \(\cS_{m,d_1}(\Fq)\), \(\kappa\) & Derivative-bounded \(2s\)-family, fixed-degree derivative slice, and slice codimension \(\kappa = m - d_1\) & \S\ref{sec:main-theorems}, \S\ref{sec:even-cosets} \\
+\(H_{\max}(\bfh)\), \(\Delta(\bfh)\) & Max shift degree \(\max_j \deg h_j\) and pairwise difference product \(\prod_{i<j}(h_i + h_j)\) & \S\ref{sec:main-theorems}, \S\ref{sec:witt-collapse} \\
+\(\Dlcm\), \(k_{\mathrm{lcm}} = \deg \Dlcm\) & Compatible square-divisor lcm \(\operatorname{lcm}_i d_i\) and its degree & \S\ref{sec:liouville} \\
+\(H_0, H_1\), \(\dANF\), \(\|g\|_{U^s}\) & Frobenius-box widths, Boolean ANF degree, and order-\(s\) Gowers norm on \(V_n\) & \S\ref{sec:main-theorems}, \S\ref{sec:applications} \\
+\(M = S^2 M_{\mathrm{sf}}\), \(R = \deg M\), \(J\) & Monic AP/BDH modulus, its degree, and conductor \(J = S M_{\mathrm{sf}}\) & \S\ref{sec:main-theorems}, \S\ref{sec:applications} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Frobenius Splitting, Local Trace Phase, and Three-Step Annihilation}
+\label{sec:local-engine}
+
+This section collects the algebraic tools used throughout the paper: Frobenius splitting, the Stickelberger--Dal\'en--Swan--Berlekamp trace phase (in its $2$-adic Witt and characteristic-$2$ residue formulations), the Laurent-residue formula at the infinite place, three-step Frobenius-norm cubic annihilation, and local invariance under $T$-duality.
+
+\subsection{Frobenius Splitting and the Local Trace Phase}
+\label{sec:frob-and-phase}
+
+Write every $F \in \Fq[T]$ uniquely as $F(T) = F_0(T)^2 + T\, F_1(T)^2$. Since $(P^2)' = 0$ in characteristic~$2$, we have $F'(T) = F_1(T)^2$ and hence $\gcd(F, F') = \gcd(F_0, F_1)^2$. Because $\Fq$ is perfect, $F$ is squarefree if and only if $\gcd(F_0, F_1) = 1$. Factor any nonzero derivative component uniquely as
+\[
+F_1 \;=\; c_0 M_1 \Ssqf, \qquad c_0 \in \Fq^\times,\qquad M_1 := \prod_{P \parallel F_1} P,\qquad \Ssqf := \prod_{\substack{P^e \parallel F_1 \\ e \ge 2}} P^e,
+\]
+where $M_1$ is monic squarefree, $\Ssqf$ is monic squarefull, and $\gcd(M_1, \Ssqf) = 1$.
+
+Let $W := W(\Fq)$ be the ring of $2$-typical Witt vectors over $\Fq$ and $W_3 := W/8W$. For any monic squarefree $F \in \M_n(\Fq)$ and any monic lift $\widetilde{F} \in W[T]$ of degree~$n$, the $2$-adic Stickelberger--Dal\'en--Swan--Berlekamp formula~\cite{Stickelberger1897,Dalen1955,Swan1962,Berlekamp1976} reads
+\begin{equation}
+\label{eq:witt-disc}
+\Disc_T(\widetilde{F}) \;\equiv\; u^2\bigl(1 + 4\aAS(F)\bigr) \pmod{8}, \qquad \mu(F) \;=\; (-1)^{\deg F + \Tr_{\Fq/\Ftwo}(\aAS(F))},
+\end{equation}
+for some $u \in W^\times$ and a well-defined Artin--Schreier class $\aAS(F) \in \Fq / \wp(\Fq)$ ($\wp(z) := z^2 + z$). Equivalently, the absolute trace $\Tr_{\Fq/\Ftwo}(\aAS(F))$ can be computed purely inside characteristic~$2$ via the Lagrange--Newton residue sum without invoking $2$-typical Witt lifts.
+
+Performing a second Frobenius split
+\begin{equation}
+\label{eq:double-frob}
+F_0 \;=\; A^2 + T B^2, \qquad F_1 \;=\; C^2 + T D^2, \qquad F \;=\; A^4 + T^2 B^4 + T C^4 + T^3 D^4
+\end{equation}
+decouples the derivatives: $F_0' = B^2$ (independent of~$A$) and $F_1' = D^2$ (independent of~$C$). For any shift $h_j = u_j^2 + T v_j^2 \in \Fq[T]$, let $M_j := F_1 + v_j$, $A_j := A + u_{j,0}$, $B_j := B + u_{j,1}$, and write $E_P := \Fq[T]/(P)$ ($q_P := q^{\deg P}$), $\psi_P(z) := (-1)^{\Tr_{E_P/\Ftwo}(z)}$, and $\sigma_P := T^{1/4} \in E_P$ for any simple prime $P \parallel M_j$.
+
+\begin{theorem}[Double-Frobenius localization and pure-cube simple-prime phase]
+\label{thm:double-frob}
+Let $q=2^r$ with $r\ge1$ and let $F_1=c_0\prod_{P^e\parallel F_1}P^e$ have degree $d_1\ge1$. In the even case take $F_0\in\M_m(\Fq)$ and $d_1<m$. In the odd case take $F_1\in\M_m(\Fq)$ and $\deg F_0\le m$. For the two-point formula, take a nonzero shift $h_0=h_{00}^2+Th_{01}^2$ with $\gcd(F_0(F_0+h_0),F_1)=1$. In the even case also assume $\deg h_0\le 2d_1-m$, equivalently $1\le m-d_1\le d_1-\deg h_0$. In the odd case assume $\deg h_0<m$. Under these two-point assumptions the second-split coordinates $A,B$ of $F_0$ satisfy
+\begin{equation}
+\label{eq:crt-loc}
+\mu(F_0^2 + T F_1^2)\,\mu\bigl((F_0 + h_0)^2 + T F_1^2\bigr)
+\;=\; \prod_{P^e \parallel F_1} \chi_{P^e, F_1, h_0}\bigl(A \bmod P^e,\; B \bmod P^e\bigr),
+\end{equation}
+where each local factor is zero-extended whenever $P \mid F_0(F_0 + h_0)$ and otherwise equals $\chi_{P^e, F_1, h_0}(A, B) := (-1)^{\vartheta_{P^e, F_1}(A, B) + \vartheta_{P^e, F_1}(A + h_{00}, B + h_{01})}$, with
+\[
+\vartheta_{P^e, F_1}(A, B) \;=\; \Tr_{\Fq/\Ftwo}\!\left[\Res_P\!\left(\left(\frac{T B^2(B^4 + T D^4)}{(A^2 + T B^2) F_1^2} + \frac{T^3 D^6}{(A^2 + T B^2)^2 F_1}\right) dT\right)\right].
+\]
+In particular, at every simple prime $P \parallel F_1$ \textup{(}$e = 1$\textup{)},
+\begin{equation}
+\label{eq:pure-cube}
+\vartheta_{P, F_1}(A, B) \;=\; \Tr_{E_P/\Ftwo}\!\left(\frac{(B + \sigma_P D)^3}{D^2 (A + \sigma_P^2 B)}\right).
+\end{equation}
+The single-point formula requires only the even or odd degree conditions stated at the beginning of the theorem and $\gcd(F_0,F_1)=1$. With the local factors above and an infinity phase $\Phi^\infty_{F_1}(F_0)\in\Ftwo$, it reads
+\begin{equation}
+\label{eq:single-loc}
+\mu(F_0^2 + T F_1^2) \;=\; (-1)^{\deg F + \Phi^\infty_{F_1}(F_0)} \prod_{P^e \parallel F_1} (-1)^{\vartheta_{P^e, F_1}(A, B)}.
+\end{equation}
+On the odd branch $\Phi^\infty_{F_1}(F_0)=\Tr_{\Fq/\Ftwo}(m+c_{2m+1})$, where $c_n=\binom n2+\binom n3+\binom n4\bmod 2$.
+\end{theorem}
+
+\begin{proof}
+Put $U=F_0$, $M=F_1$, $p=U'$ and $r_1=M'$. The Berlekamp--Dal\'en trace identity (\path{berlekamp_dalen_global_trace} in Part27a2B, with $c_n=\binom n2+\binom n3+\binom n4\bmod 2$) gives
+
+\[
+ \Tr_{\Fq/\Ftwo}(\aAS(F))
+ =\Tr_{\Fq/\Ftwo}\!\left(c_n+[T^{-1}]\frac{N}{F M^2}\right),\qquad
+ N=T(p^2+T r_1^2)(U p+T M r_1)+T U p M r_1,
+\]
+
+where $[T^{-1}]$ is taken at infinity. Since $F=U^2+TM^2$ and $(F,M)=1$, the contribution at the primes of $M$ is computed by replacing $1/F$ by $1/U^2$ modulo $M^2$. The resulting two terms are those in the displayed local residue formula, up to
+\[
+ \left(\left(\frac{Tp}{U}\right)^2+\frac{Tp}{U}\right)\frac{M'}M\,dT.
+\]
+The absolute trace of each residue of this differential vanishes: at $P^e\parallel M$ it is the trace of $e$ times an Artin--Schreier difference. At a simple prime one can use $M$ as a local parameter at each root of $P$. Writing $t$ for the image of $T$, $b$ and $d$ for the images of $B$ and $D$, and $x=A+\sigma_P^2 B\bmod P$, the residue of the double-pole term uses $V'/d^4$ for $V=T B^2(B^4+TD^4)/U$. Adding the simple-pole term and using $\Tr(z^2)=\Tr(z)$ in the residue field gives
+\[
+ \frac{b^3}{d^2x}+\frac{\sigma_P^2 b}{x}
+ +\frac{\sigma_P^2 b^4+\sigma_P^6 d^4}{d^2x^2}.
+\]
+Its difference from $(b+\sigma_P d)^3/(d^2x)$ is the sum of the Artin--Schreier differences of $\sigma_P b^2/(dx)$ and $\sigma_P^3 d/x$.
+The infinity contribution in~\eqref{eq:single-loc} is the absolute trace of $c_n+[T^{-1}]N/(F M^2)$. For odd degree the coefficient is $m\bmod 2$ by the leading terms, so the phase is constant in $F_0$. For even degree its invariance under shifts of degree $\le 2d_1-m$ follows from the computation and degree comparison in the next subsection. The pair formula now follows by multiplying the two single-point formulas.
+\end{proof}
+
+\subsection{\texorpdfstring{Laurent-Residue Formula and Sub-Box Constancy of $\Phi^\infty$}{Laurent-Residue Formula and Sub-Box Constancy of Phi-infinity}}
+\label{sec:subbox-phi}
+
+Write $F_0=R+SQ$, where $S$ is the monic part of $F_1$, $\deg R<d_1$, and $Q\in\M_\kappa(\Fq)$. Let $B_0=\lfloor F_0 F_0'/F_1^2\rfloor$, with $\lfloor\cdot\rfloor$ denoting the polynomial part at infinity. For $d_1<m$, in $N/(F F_1^2)$ the terms $T^2F_1F_1'(F_0')^2$ and $T^2F_0F_0'(F_1')^2$ in the numerator have cancelling coefficients at degree $2m+2d_1-1$, and the term $T^3F_1(F_1')^3$ has smaller degree. The term $TF_0F_0'F_1F_1'$ contributes $(m\bmod 2)(d_1\bmod 2)$. Replacing $F$ by $F_0^2$ in the remaining term adds the correction $m\bmod 2$ to the coefficient. Taking the polynomial part of $F_0F_0'/F_1^2$ then gives
+\begin{equation}
+\label{eq:master-laurent}
+\Phi^\infty_{F_1}(F_0)=c_{m,d_1,r}
+ +\Tr_{\Fq/\Ftwo}\!\left([T^{-1}]\!\left(T B_0 \left(\frac{F_0'}{F_0}\right)^2\right)\right),
+\end{equation}
+where $c_{m,d_1,r}=\Tr_{\Fq/\Ftwo}(c_{2m}+m+md_1)$ with integers read in the field. Indeed, the Laurent remainder after taking the polynomial part has order at most $T^{-1}$, and $T(F_0'/F_0)^2$ has order at most $T^{-1}$.
+
+\begin{theorem}[Sub-box constancy of $\Phi^\infty$]
+\label{thm:doublefrob-phi}
+Let $F_0 = A^2 + T B^2 \in \M_m(\Fq)$, $F_1 \ne 0$ of degree $d_1$, and $\kappa := m - d_1 \ge 1$. Then
+\[
+\Phi^\infty(F_0, F_1) \;=\; c_{m, d_1, r} \;+\; \Tr_{\Fq/\Ftwo}\!\left([T^{-1}]\!\left(\left\lfloor \frac{AB}{F_1}\right\rfloor \frac{B^2}{A^2 + T B^2}\right)\right).
+\]
+Consequently, fixing $F_0$ modulo $V_b$, where $b=\max(0,m-2\kappa+1)$, gives balanced sub-boxes $x_0+(V_{\lceil b/2\rceil}\times V_{\lfloor b/2\rfloor})$ of codimension $c=m-b\le 2\kappa-1$ on which $\Phi^\infty$ is constant.
+\end{theorem}
+
+\begin{proof}
+Divide $AB=Q_{AB}F_1+R_{AB}$ and $B^2=Q_{BB}F_1+R_{BB}$, with each remainder zero or of degree $<d_1$. If $d_1=0$ both remainders are zero. Otherwise $R_{AB}^2+TR_{BB}^2$ has degree $<2d_1$ or is zero. In either case $B_0=Q_{AB}^2+TQ_{BB}^2$. The term $(TQ_{BB}F_0'/F_0)^2$ has no $T^{-1}$ coefficient, and $[T^{-1}](T G^2)=([T^{-1}]G)^2$, which gives the formula after taking the absolute trace. If $F_0$ varies by an element of $V_b$ for $b=\max(0,m-2\kappa+1)$, its split coordinates vary in $V_{\lceil b/2\rceil}\times V_{\lfloor b/2\rfloor}$. The resulting change in $AB$ has degree $<d_1$, so $Q_{AB}$ stays fixed. The change in $B^2/F_0$ has degree at infinity at most $-2\kappa-1$. Since $\deg Q_{AB}\le\kappa-1$, the displayed coefficient stays fixed. For $b=0$ the sub-boxes are singletons.
+\end{proof}
+
+\subsection{Three-Step Frobenius-Norm Cubic Phase Annihilation}
+\label{sec:3step-cubic}
+
+Fix a balanced sub-box $U_{\mathrm{bot}} = V_\alpha \times V_\beta$ ($\alpha - \beta \in \{0, 1\}$, $m_{\mathrm{box}} := \alpha + \beta$). For any monic squarefree $B \in \Fq[T]$ with $\deg B \le m_{\mathrm{box}} - 1$, define the \emph{Frobenius-norm kernel subgroup}
+\[
+\YFN(B) \;:=\; \bigl\{(\delta_A, \delta_B) \in U_{\mathrm{bot}} : B \mid (\delta_A^2 + T \delta_B^2)\bigr\}.
+\]
+Because $(a, b) \mapsto a^2 + T b^2$ is an isomorphism of additive groups from $U_{\mathrm{bot}}$ onto $V_{m_{\mathrm{box}}}$ (semilinear with respect to Frobenius: $(ca, cb) \mapsto c^2(a^2 + T b^2)$), $\YFN(B)$ is an $\Fq$-subspace of cardinality $|\YFN(B)| = q^{m_{\mathrm{box}} - \deg B}$.
+
+Given $L$ shifts $h_j = u_j^2 + T v_j^2$ grouped by their $L_v \le L$ distinct fibre shifts $v^{(1)}, \dots, v^{(L_v)}$ (setting $M_i := F_1 + v^{(i)}$ and $U_i := \{u_j : v_j = v^{(i)}\}$, $|U_i| = \ell_i$), let $B_{\mathrm{bad}}(\bfh) := T \prod_i \prod_{u \neq u' \in U_i} (u + u') \prod_{i < i'} (v^{(i)} + v^{(i')})$. A simple prime $P \parallel M_i$ with $P \nmid B_{\mathrm{bad}}(\bfh)$ is called a \emph{good simple prime}; for such~$P$, the reductions $S_i := \{\sqrt{u\bmod P}:u\in U_i\} \subset E_P$ are pairwise distinct of size $\ell_i$, and the local product character is
+\[
+\chi_{P, M_i}^{(U_i)}(a, b) \;:=\; \mathbf{1}\bigl[(a + \sigma_P^2 b) \notin S_i\bigr] \prod_{u = u_0^2 + T u_1^2 \in U_i} \psi_P\!\left(\frac{(b + u_1 + \sigma_P D_i)^3}{D_i^2 (a + u_0 + \sigma_P^2(b + u_1))}\right),
+\]
+where $M_i = C_i^2 + T D_i^2$. For any squarefree $B \mid \mathrm{lcm}_i M_i$ coprime to $B_{\mathrm{bad}}(\bfh)$, write $\chi_B(x) := \prod_{P \mid B} \chi_{P, M_{i(P)}}^{(U_{i(P)})}(x \bmod P)$ and denote the discrete difference operator by $(\Delta_\delta g)(x) := g(x)\, g(x + \delta)$.
+
+Below $\chi_B$ is used only for squarefree $B$ all of whose prime factors are good simple primes, with $\deg B\le m_{\mathrm{box}}-1$.
+
+Local Walsh transforms are unnormalized character sums; on $V_n$ we use the normalized average. A local factor is defined to be $0$ at a pole, with the displayed fractions evaluated only off the pole set.
+
+\begin{lemma}[Three-step Frobenius-norm cubic annihilation and local Walsh bound]
+\label{lem:3step-cubic-annihilation}
+Let $q = 2^r$ \textup{(}$r \ge 1$\textup{)} and $U_{\mathrm{bot}} = V_\alpha \times V_\beta$ with $\alpha - \beta \in \{0, 1\}$, $m_{\mathrm{box}} = \alpha + \beta$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every good simple prime $P \parallel M_i$ \textup{(}$\deg P \le m_{\mathrm{box}} - 1$\textup{)} and any three shifts $\delta_1, \delta_2, \delta_3 \in \YFN(P)$,
+\[
+\Delta_{\delta_1}\Delta_{\delta_2}\Delta_{\delta_3}\,\chi_{P, M_i}^{(U_i)}(a, b)
+\;=\; \mathbf{1}\bigl[(a + \sigma_P^2 b) \bmod P \notin S_i\bigr]
+\]
+identically on $E_P^2$. Consequently, for any $k_{\mathrm{st}} \ge 3$ shifts containing three elements of $\YFN(B)$,
+\[
+\frac{1}{|U_{\mathrm{bot}}|} \sum_{x \in x_0 + U_{\mathrm{bot}}} \bigl|1 - \Delta_{\boldsymbol{\delta}}\,\chi_B(x)\bigr|
+\;\le\; 2^{k_{\mathrm{st}} - 3} L \sum_{P \mid B} q^{-\deg P}.
+\]
+\item For any $k_{\mathrm{st}} \ge 1$ outer shifts $\delta_0, \dots, \delta_{k_{\mathrm{st}}-1} \in E_P^2$ and final shift $\delta_{k_{\mathrm{st}}} \in E_P^2$ with $\delta_{k_{\mathrm{st}}, 1} + \sigma_P^2 \delta_{k_{\mathrm{st}}, 2} = 0$ and $\delta_{k_{\mathrm{st}}, 2} \neq 0$, whenever the iterated symmetric difference $S_i^{(k_{\mathrm{st}})}$ \textup{(}$S_i^{(0)} := S_i,\quad S_i^{(j+1)} := S_i^{(j)} \triangle (S_i^{(j)} + (\delta_{j,1} + \sigma_P^2\delta_{j,2}))$\textup{)} is nonempty,
+\[
+\max_{\zeta \in E_P^2} \bigl|\widehat{\Delta_{\delta_0}\cdots\Delta_{\delta_{k_{\mathrm{st}}}}\chi_{P, M_i}^{(U_i)}}(\zeta)\bigr|
+\;\le\; 2\bigl|S_i^{(k_{\mathrm{st}})}\bigr|\, q_P
+\;\le\; 2^{k_{\mathrm{st}} + 1} \ell_i\, q_P.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), every $\delta_j = (\delta_{j,A}, \delta_{j,B}) \in \YFN(P)$ satisfies $\delta_{j,A} + \sigma_P^2 \delta_{j,B} \equiv 0 \pmod{P}$. Setting $x := a + \sigma_P^2 b \in E_P$ and $y := b + \sigma_P D_i \in E_P$, all eight shifts $(a,b) + \sum_{j=1}^3 \varepsilon_j \delta_j$ share the same coordinate $x$ and hence the same pole set and denominators $D_i^2(x + \eta_u)$, while in characteristic~$2$ the trilinear term cancels identically:
+\[
+\sum_{\varepsilon \in \{0,1\}^3} \bigl(y + \varepsilon_1 s_1 + \varepsilon_2 s_2 + \varepsilon_3 s_3\bigr)^3 \;=\; 6\, s_1 s_2 s_3 \;=\; 0.
+\]
+Thus $\Delta_{\delta_1}\Delta_{\delta_2}\Delta_{\delta_3}\chi_{P, M_i}^{(U_i)}$ equals $1$ whenever $x \notin S_i$ and $0$ otherwise. Including $k_{\mathrm{st}} - 3$ outer shifts produces at most $2^{k_{\mathrm{st}}-3}\ell_i$ excluded residue classes of $a^2 + T b^2 \bmod P$, each of proportion $q^{-\deg P}$ on $U_{\mathrm{bot}}$, and summing over $P \mid B$ gives~(i).
+
+For~(ii), set $R(x)=\sum_{\eta\in S_i^{(k_{\mathrm{st}})}}(x+\eta)^{-1}$ and write $s_0\ne 0$ for the last increment in $y$. Outside the excluded poles, the $y$-dependent terms in the trace are $s_0D_i^{-2}R(x)y^2+s_0^2D_i^{-2}R(x)y$. If the $y$ component of the frequency is $\xi$, orthogonality requires $\sqrt{s_0D_i^{-2}R(x)}+s_0^2D_i^{-2}R(x)=\xi$. Squaring gives a genuine quadratic equation in the nonconstant rational function $R(x)$. Clearing denominators gives a nonzero polynomial of degree at most $2|S_i^{(k_{\mathrm{st}})}|$. Each resulting $x$ contributes at most $q_P$, as claimed.
+\end{proof}
+
+\subsection{\texorpdfstring{$T$-Duality and Local Pullback Invariance}{T-Duality and Local Pullback Invariance}}
+\label{sec:tdual-local}
+
+In Section~\ref{sec:exp2-assembly}, bounding the Gram $L^2$ average requires swapping the roles of $F_0$ and $F_1$: we fix $G = F_0 + u_j$ and sum over $H = F_1$. Depending on whether $T \mid G$, there are two characteristic-$2$ $T$-duality identities:
+\begin{align}
+\label{eq:tdual-sharp}
+\text{\textbf{Type $\sharp$ ($T \nmid G$):}} \qquad &\mu(G^2 + T H^2) \;=\; -\mu\bigl((T H)^2 + T G^2\bigr), \\
+\label{eq:tdual-star}
+\text{\textbf{Type $*$ ($T \mid G$, $G = T G'$, $T \nmid H$):}} \qquad &\mu(T^2 G'^2 + T H^2) \;=\; -\mu\bigl(H^2 + T G'^2\bigr).
+\end{align}
+Indeed, in Type~$\sharp$, $T(G^2 + T H^2) = (T H)^2 + T G^2$ with $\gcd(T, G^2 + T H^2) = 1$, and in Type~$*$, $T \cdot (H^2 + T G'^2) = T^2 G'^2 + T H^2$ with $\gcd(T, H^2 + T G'^2) = 1$ (here we use $T \nmid H$). If $T \mid G$ and $T \mid H$, then $T^2 \mid G^2 + TH^2$, so the left-hand side vanishes while the right-hand side is in general nonzero; therefore Type~$*$ is used only when $T \nmid H$, and the terms with $T \mid G$ and $T \mid H$ are treated separately by sub-boxes in Subsection~\ref{sec:step2-gram} (these terms vanish).
+
+On an even-shift box $(A, B) \in U_{\mathrm{bot}}$ after scaling by $\gamma \in \Fq^\times$ (coming from leading-coefficient normalization), the two $T$-dual linear pullbacks are defined on $U_{\mathrm{bot}} = V_\alpha \times V_\beta$ by
+\[
+\tau_{\gamma, \sharp}(\delta_1, \delta_2) \;:=\; (\gamma T \delta_1,\, \gamma T \delta_2), \qquad
+\tau_{\gamma, *}(\delta_1, \delta_2) \;:=\; (\gamma T \delta_2,\, \gamma \delta_1),
+\]
+with corresponding Frobenius-norm scalings $\lambda_\sharp(\gamma) := \gamma^2 T^2$ and $\lambda_*(\gamma) := \gamma^2 T$, so that
+\[
+\bigl(\tau_{\gamma, \sharp}(\delta)\bigr)_1^2 + T\bigl(\tau_{\gamma, \sharp}(\delta)\bigr)_2^2 \;=\; \lambda_\sharp(\gamma)(\delta_1^2 + T\delta_2^2), \qquad
+\bigl(\tau_{\gamma, *}(\delta)\bigr)_1^2 + T\bigl(\tau_{\gamma, *}(\delta)\bigr)_2^2 \;=\; \lambda_*(\gamma)(\delta_1^2 + T\delta_2^2).
+\]
+
+\begin{proposition}[Direct and $T$-dual local pullback invariance]
+\label{prop:tdual-local-invariance}
+Let $P \in \Fq[T]$ be any monic irreducible with $P \neq T$ and $\deg P \le m_{\mathrm{box}} - 1$, and let $\gamma \in \Fq^\times$ and $\mathrm{tp} \in \{\sharp, *\}$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The linear map $\tau_{\gamma, \mathrm{tp}}$ preserves the norm-kernel congruence modulo $P$: $P\mid(\delta_1^2+T\delta_2^2)\iff P\mid\bigl(\tau_{\gamma,\mathrm{tp}}(\delta)_1^2+T\tau_{\gamma,\mathrm{tp}}(\delta)_2^2\bigr)$.
+\item Pullback preserves $3$-step cubic annihilation: for any $\delta_1, \delta_2, \delta_3 \in \YFN(P)$,
+\[
+\Delta_{\delta_1}\Delta_{\delta_2}\Delta_{\delta_3}\bigl(\chi_{P, M_i}^{(U_i)} \circ \tau_{\gamma, \mathrm{tp}}\bigr)(a, b)
+\;=\; \mathbf{1}\bigl[a_\tau + \sigma_P^2 b_\tau \notin S_i\bigr],
+\]
+where $(a_\tau, b_\tau) := \tau_{\gamma, \mathrm{tp}}(a, b) \bmod P$.
+\item $\tau_{\gamma, \mathrm{tp}}$ induces an $\Fq$-linear bijection on $E_P^2$; if the image shifts $\tau_{\gamma,\mathrm{tp}}(\delta_0),\dots,\tau_{\gamma,\mathrm{tp}}(\delta_{k_{\mathrm{st}}})$ satisfy all hypotheses of Lemma~\ref{lem:3step-cubic-annihilation}(ii), the pulled-back $2$D Walsh $L^\infty$ bound is unchanged:
+\[
+\max_{\zeta \in E_P^2} \bigl|\widehat{\Delta_{\delta_0}\cdots\Delta_{\delta_{k_{\mathrm{st}}}}(\chi_{P, M_i}^{(U_i)} \circ \tau_{\gamma, \mathrm{tp}})}(\zeta)\bigr|
+\;\le\; 2^{k_{\mathrm{st}} + 1} \ell_i\, q_P.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The norm scalars are units modulo $P$, proving~(i). Apply Lemma~\ref{lem:3step-cubic-annihilation}(i) to the reduced image shifts for~(ii). For~(iii), the dual transpose of the automorphism permutes the Walsh frequencies, so Lemma~\ref{lem:3step-cubic-annihilation}(ii) applies with its stated hypotheses.
+\end{proof}
+
+% ============================================================================
+\section{Multi-Fibre Relative-Gowers van der Corput, Greedy Packing, and Arbitrary-Power Decay}
+\label{sec:vdc-packing}
+
+We now convert the local three-step annihilation of Section~\ref{sec:local-engine} into a global sub-box bound supporting arbitrary polynomial power $O_{q,\bfh,A}(m^{-A})$ and uniform quadratic-ANF twists.
+
+\subsection{Multi-Fibre Relative-Gowers VdC for Quadratic ANF Phases}
+\label{sec:multifibre-vdc}
+
+Fix a balanced sub-box $x_0+U_{\mathrm{bot}}$, put $b=m_{\mathrm{box}}=\alpha+\beta$, and write $N(a,b')=a^2+T(b')^2$. For a direct fibre, write $M_i=F_1+v^{(i)}$ as in Section~\ref{sec:3step-cubic}. For a $T$-dual product, use the actual moduli $G$ or $G/T$ in~\eqref{eq:tdual-sharp}--\eqref{eq:tdual-star}, normalized to be monic. Work on a box on which these types are fixed and the infinity signs are constant. A box on which a factor vanishes identically contributes zero.
+
+An admissible split consists of monic polynomials $R_{\mathrm{bad}},B_1,\ldots,B_t,Q_*$ with $2\deg R_{\mathrm{bad}}+2\le b$. Absorb into $R_{\mathrm{bad}}$ the bad shift primes, the repeated prime powers, and the primes of degree at most $j_0$ that occur in the local factors, using a multiple of the period of each absorbed factor. In the dual setting also absorb $T$ and the primes shared across the two columns. The remaining primes are good simple primes. Each belongs to just one group of factors with the same derivative modulus and occurs in exactly one of the pairwise coprime squarefree polynomials $B_j,Q_*$, all coprime to $R_{\mathrm{bad}}$. Require $\deg B_j\le b-j_0$ and $\alpha\le\deg Q_*<b$, with $\deg Q_*\ge1$. Thus, up to a constant sign,
+\[
+ f(x)=(-1)^{\Phi(x)} f_{\mathrm{bad}}(x)\chi_{Q_*}(x)\prod_{j=1}^t\chi_{B_j}(x).
+\]
+Here $|f_{\mathrm{bad}}|\le1$ and $f_{\mathrm{bad}}$ depends only on the two coordinates modulo $R_{\mathrm{bad}}$. In the dual setting each local character is composed with its type's affine pullback. Away from $T$ this is a bijection on the residue pair, and its linear part multiplies $N$ by a unit modulo the prime.
+
+\begin{proposition}[Direct and $T$-dual multi-fibre relative-Gowers VdC]
+\label{prop:multifibre-vdc}
+For an admissible split, let $L_{\mathrm{eff}}$ be the number of M\"obius factors and assume $\dANF(\Phi)\le2$. Put $a=m_{\mathrm{box}}-\deg Q_*$, $\omega=\omega(Q_*)$, and $k_{\mathrm{st}}=3t+1$. Then
+\begin{equation}
+\label{eq:multifibre-vdc}
+\left|\E_{x\in x_0+U_{\mathrm{bot}}} f(x)\right|
+\le \left(E_{\mathrm{ind}}+\sqrt{q^{-a}+\omega q^{-j_0}+E_{\mathrm{stab}}+
+ ((2^{k_{\mathrm{st}}+1} L_{\mathrm{eff}})^\omega q^{-a})}\right)^{1/2^{k_{\mathrm{st}}}},
+\end{equation}
+\[
+\begin{aligned}
+ E_{\mathrm{ind}}&=2^{\max(0,k_{\mathrm{st}}-3)}L_{\mathrm{eff}}
+       \sum_{j=1}^t\sum_{P\mid B_j}q^{-\deg P},\\
+ E_{\mathrm{stab}}&=\omega\,2^{k_{\mathrm{st}}} L_{\mathrm{eff}}
+      \left(q^{-j_0}+q^{-(m_{\mathrm{box}}-2\deg R_{\mathrm{bad}})}
+        +\max_{1\le j\le t}q^{-(m_{\mathrm{box}}-\deg B_j)}\right).
+\end{aligned}
+\]
+The maximum over no bins is $0$.
+\end{proposition}
+
+\begin{proof}
+\emph{Absorbing $R_{\mathrm{bad}}$.} Write $R=R_{\mathrm{bad}}$ and $g=(-1)^\Phi\chi_{Q_*}\prod_j\chi_{B_j}$. On each coset of
+\[
+ H_R=R\bigl(V_{\alpha-\deg R}\times V_{\beta-\deg R}\bigr)
+\]
+in the box, $f_{\mathrm{bad}}$ is constant. Cauchy--Schwarz on the coset average gives $|\E f|^2\le \E_{\delta_0\in H_R}\E_x\Delta_{\delta_0}g(x)$. In particular zeros of $f_{\mathrm{bad}}$ cause no difficulty. Under $N$, $H_R$ corresponds to $R^2V_{b-2\deg R}$, and $\YFN(B)$ corresponds to $BV_{b-\deg B}$.
+
+\emph{Three differences per bin.} For each $B_j$ apply three further Cauchy--Schwarz steps along $\YFN(B_j)$. For a subgroup $H$ each step uses $|\E_x G(x)|^2\le \E_{\delta\in H}\E_x\Delta_\delta G(x)$, with Jensen's inequality for the average over earlier directions. This yields the power $2^{k_{\mathrm{st}}}$. The three directions assigned to $B_j$ kill its cubic phase by Lemma~\ref{lem:3step-cubic-annihilation}(i). The other $k_{\mathrm{st}}-3$ directions translate its remaining support indicator at most $2^{k_{\mathrm{st}}-3}$ times. Each forbidden class at $P\mid B_j$ has proportion $q^{-\deg P}$, since $N$ is uniform modulo $P$ and the affine pullback rescales and translates its reduction. Removing all these indicators by a union bound costs $E_{\mathrm{ind}}$.
+
+\emph{Final completion.} For fixed outer directions apply one more Cauchy--Schwarz step along $\YFN(Q_*)$, and then Cauchy--Schwarz in the average over the outer directions. This accounts for the square root in~\eqref{eq:multifibre-vdc}. The terminal direction $\delta_*$ is zero with probability $q^{-a}$. For $P\mid Q_*$ write $N(\delta_*)=Q_*w$, with $w$ uniform on $V_a$. Since $P\mid N(\delta_*)$, both coordinates are zero modulo $P$ exactly when its second coordinate is zero modulo $P$. This is equivalent to $P^2\mid N(\delta_*)$: differentiating the norm gives the square of its second coordinate, and $P$ is separable. Hence the exceptional \emph{nonzero} directions at $P$ require $0\ne w$ and $P\mid w$, with probability at most $q^{-\deg P}$. A dual pullback preserves this criterion because it is invertible and preserves the norm-zero line.
+
+For each remaining $P$, consider the first outer step at which the iterated pole set becomes empty. If the preceding nonempty set has size $s$, this happens only for translations in its stabilizer, which has size at most $s$ by evaluating a translation at one point of the set. After $j$ steps the size is at most $2^j L_{\mathrm{eff}}$. On a direction subgroup with norm image $DV_e$ where $P\nmid D$, every residue of the pole coordinate has probability at most $q^{-\min(e,\deg P)}\le q^{-e}+q^{-\deg P}$. This follows by reducing the norm and taking the unique square root in $E_P$. Here $(D,e)$ is $(R^2,b-2\deg R)$ or $(B_j,b-\deg B_j)$. The sum of the bounds $2^j L_{\mathrm{eff}}$ over $0\le j<k_{\mathrm{st}}$ is at most $2^{k_{\mathrm{st}}}L_{\mathrm{eff}}$. Summing over the completion primes gives $E_{\mathrm{stab}}$.
+
+For all other directions Lemma~\ref{lem:3step-cubic-annihilation}(ii) gives a local unnormalized Walsh bound $2^{k_{\mathrm{st}}+1}L_{\mathrm{eff}}q^{\deg P}$, also after the affine pullback. The reduction of the box into $(\Fq[T]/Q_*)^2$ is injective by $\deg Q_*\ge\alpha$. Its image is an affine additive subspace, whose indicator has normalized Fourier coefficients of total absolute mass $1$. Completing the sum on this image and multiplying the local bounds gives an unnormalized upper bound $(2^{k_{\mathrm{st}}+1}L_{\mathrm{eff}})^\omega q^{\deg Q_*}$. Division by $q^b$ yields the last term inside the square root. Finally, the $k_{\mathrm{st}}+1\ge2$ differences make the Boolean twist a constant sign for each tuple of directions. Combining the bounds proves~\eqref{eq:multifibre-vdc}.
+\end{proof}
+
+\subsection{Uniform Tail Estimates, Three-Case Selection, and Greedy Bin Packing}
+\label{sec:packing-tails}
+
+To obtain arbitrary polynomial decay $O_{q,\bfh,A}(m^{-A})$ from Proposition~\ref{prop:multifibre-vdc}, we need explicit uniform tail estimates and a Selberg-free decomposition of the large primes of $\mathrm{lcm}_i M_i$. Fix a logarithmic threshold $j_0 \ge 1$. For any polynomial $M \in \Fq[T]$, let $\mathcal{P}_{\le j_0}(M)$ denote the $j_0$-smooth part of $M$, $\Ssqf(M)$ its squarefull part, and $M^{> j_0} := \prod_{P \parallel M,\, \deg P > j_0} P$ its squarefree $j_0$-rough part.
+
+\begin{lemma}[Rankin, squarefull, prime-band, and cross-GCD tails]
+\label{lem:uniform-tails}
+Let $q = 2^r$ \textup{(}$r \ge 1$\textup{)}, $d \ge 1$, $j_0 \ge 1$, and shifts $v^{(1)}, \dots, v^{(L_v)} \in \Fq[T]$.
+In~(i)--(iii) assume $\deg v^{(i)}<d$. The two tail events count only $M\ne0$. In~(iv) assume the shifts have degree $<m$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Prime-band density:} For any $1 \le k_1 \le k_2 \le d$ and $M = F_1 + v^{(i)}$ with $F_1 \in \M_d(\Fq)$ \textup{(}or $F_1 \in V_d$\textup{)},
+\[
+\Pr\bigl[\exists\, P \mid M,\; k_1 \le \deg P \le k_2\bigr] \;\le\; \frac{k_2 - k_1 + 1}{k_1} \qquad (\text{when } \deg v^{(i)} < d).
+\]
+\item \emph{Squarefull tail:} For every $h_* \ge 1$, $\Pr[\deg \Ssqf(M) \ge h_*] \le (1-2^{-1/2})^{-2}q^{-h_*/2}$.
+\item \emph{Rankin $j_0$-smooth tail:} Writing $\Sigma_{j_0}(M)$ for the product of primes $\deg P \le j_0$ dividing~$M$ with multiplicity, $\Pr[\deg \Sigma_{j_0}(M) \ge D_0] \le \exp(4j_0\sqrt q)\, q^{-D_0 / (2 j_0)}$ for every $D_0 \ge 1$.
+\item \emph{Cross-pair GCD exceptional bound:} On $S_0 \times S_0$ ($S_0 = \M_m(\Fq)$ or $V_{m+1}$), the set of pairs $(y, y')$ sharing a large prime factor $\gcd(y + v^{(i)}, y' + v^{(i')})$ of degree $> j_0$ or $y = y'$ has density at most $q^{-\min(m, j_0)} \cdot L^2 (m + 1)^2$. In particular, taking $j_0 \ge 6 \log_q m$ makes the bad cross-pair density $O_{q, L}(m^{-4})$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For a prescribed divisor $D$ with $\deg D\le d$, divisibility has probability $q^{-\deg D}$ in $\M_d$ or $V_d$ after translation. Part~(i) follows by summing $I_q(k)q^{-k}\le 1/k$. For the nonzero squarefull tail write a monic squarefull polynomial of degree $e$ as $A^2B^3$. The count is at most $q^{e/2}\sum_{j\ge0}q^{-j/2}$ by grouping by $\deg B=j$. Summing its divisibility probability over $e\ge h_*$ yields \textup{(ii)}. For $M\ne0$ put $\alpha_0=1/(2j_0)$. The sum of $q^{\alpha_0\deg D}$ over the $j_0$-smooth monic divisors $D$ of $M$ majorizes $q^{\alpha_0\deg\Sigma_{j_0}(M)}$. Its expectation on the nonzero part is at most $\prod_{\deg P\le j_0}(1-q^{-(1-\alpha_0)\deg P})^{-1}$. Using $-\log(1-x)\le x/(1-x)$, $q^{\alpha_0\deg P}\le\sqrt q$ and $I_q(k)q^{-k}\le1/k$ bounds the logarithm of this product by $4j_0\sqrt q$. Markov's inequality gives~(iii). In~(iv), separate the zero shifted components and the diagonal, then sum $q^{-2\deg P}$ over $\deg P>j_0$ and the at most $L^2$ pairs of shifts. The degree restriction in~(iv) ensures that any such prime dividing a nonzero component has degree $\le m$.
+\end{proof}
+
+The argument of Section~\ref{sec:exp2-assembly} needs the following combinatorial lemma; it does not use the Selberg sieve.
+
+\begin{lemma}[Three-case selection and greedy bin packing]
+\label{lem:3case-selector}
+Fix integers $m \ge m_{\mathrm{box}} \ge 18$, $j_{\mathrm{top}} \ge 1$, $j_0 \le j_{\mathrm{top}}$ \textup{(}$j_{\mathrm{top}} \le m_{\mathrm{box}}$\textup{)}, and $M_{\mathrm{cnt}} \ge 1$. Let $\mathcal{S}$ be a finite set of monic irreducibles of degree $\le m$ satisfying:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\sum_{P \in \mathcal{S}} \deg P \ge \frac{m_{\mathrm{box}} + 1}{2}$ and $\sum_{P \in \mathcal{S}} \deg P \le M_{\mathrm{cnt}}\, m$;
+\item $\mathcal{S}$ avoids both $I_{\mathrm{top}} := [m_{\mathrm{box}} - j_{\mathrm{top}}, m]$ and $I_{\mathrm{mid}} := [\lfloor (m_{\mathrm{box}} - j_{\mathrm{top}})/2 \rfloor, \lfloor (m_{\mathrm{box}} + 1)/2 \rfloor]$.
+\end{enumerate}
+Then there exists a nonempty subset $\mathcal{T} \subseteq \mathcal{S}$ \textup{(}setting $Q_* := \prod_{P \in \mathcal{T}} P$\textup{)} such that
+\[
+\frac{m_{\mathrm{box}} + 1}{2} \;\le\; \deg Q_* \;<\; m_{\mathrm{box}}
+\]
+and one of three exhaustive cases holds:
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Case~2 ($\omega(Q_*) = 1$):} $\mathcal{T} = \{P\}$ with $\deg P \le m_{\mathrm{box}} - j_{\mathrm{top}}$;
+\item \textbf{Case~4 ($\omega(Q_*) = 2$):} $\mathcal{T} = \{P_1, P_2\}$ with $\deg Q_* \le m_{\mathrm{box}} - j_{\mathrm{top}}$;
+\item \textbf{Case~3 (composite window):} $\frac{m_{\mathrm{box}} + 1}{2} \le \deg Q_* \le \frac{5}{6} m_{\mathrm{box}} + 1$.
+\end{itemize}
+Moreover, whenever $(2 M_{\mathrm{cnt}} + 1)(m - m_{\mathrm{box}} + j_0) \le m$, greedily packing $\mathcal{S} \setminus \mathcal{T}$ into bins $B_1, \dots, B_t$ of capacity $W := m_{\mathrm{box}} - j_0$ uses at most $t \le 2 M_{\mathrm{cnt}}$ bins.
+\end{lemma}
+
+\begin{proof}
+If some $P \in \mathcal{S}$ has $\deg P \ge \frac{m_{\mathrm{box}} + 1}{2}$, exclusion of $I_{\mathrm{top}}$ forces $\deg P < m_{\mathrm{box}} - j_{\mathrm{top}}$ (Case~2). Otherwise every $P \in \mathcal{S}$ satisfies $\deg P \le \frac{m_{\mathrm{box}}}{2}$; excluding $I_{\mathrm{mid}}$ forces $\deg P < \lfloor (m_{\mathrm{box}} - j_{\mathrm{top}})/2 \rfloor$. If at least two primes $P_1, P_2 \in \mathcal{S}$ satisfy $\deg P_i > m_{\mathrm{box}}/3$, then $\mathcal{T} = \{P_1, P_2\}$ satisfies $\frac{2}{3} m_{\mathrm{box}} < \deg P_1 + \deg P_2 < m_{\mathrm{box}} - j_{\mathrm{top}}$ (Case~4). Finally, if at most one prime in $\mathcal{S}$ exceeds $m_{\mathrm{box}}/3$, iteratively accumulating primes from $\mathcal{S}$ (starting with that prime if present, followed by elements of degree $\le m_{\mathrm{box}}/3$) crosses $\frac{m_{\mathrm{box}} + 1}{2}$ before exceeding $\frac{5}{6} m_{\mathrm{box}} + 1$ (Case~3).
+
+For greedy bin packing, avoiding $I_{\mathrm{top}}$ ensures every $P \in \mathcal{S} \setminus \mathcal{T}$ has $\deg P \le m_{\mathrm{box}} - j_{\mathrm{top}} - 1 \le W$. In first-fit greedy packing, every pair of consecutive bins $B_k, B_{k+1}$ has $\deg B_k + \deg B_{k+1} > W = m_{\mathrm{box}} - j_0$. Suppose $t \ge 2 M_{\mathrm{cnt}} + 1$ and put $x := m - m_{\mathrm{box}} + j_0$. Pairing the first $2 M_{\mathrm{cnt}}$ bins gives
+\[
+\sum_{P \in \mathcal{S} \setminus \mathcal{T}} \deg P \;>\; M_{\mathrm{cnt}} (m_{\mathrm{box}} - j_0) \;=\; M_{\mathrm{cnt}} m - M_{\mathrm{cnt}} x.
+\]
+The hypothesis $(2M_{\mathrm{cnt}}+1)x \le m$ gives $2M_{\mathrm{cnt}} x \le m - x = m_{\mathrm{box}} - j_0 < m_{\mathrm{box}} + 1$, so the left-hand side exceeds $M_{\mathrm{cnt}} m - \frac{m_{\mathrm{box}}+1}{2}$. This contradicts $\sum_{P \in \mathcal{S} \setminus \mathcal{T}} \deg P \le M_{\mathrm{cnt}} m - \frac{m_{\mathrm{box}} + 1}{2}$. Hence $t \le 2 M_{\mathrm{cnt}}$.
+\end{proof}
+
+\subsection{\texorpdfstring{Arbitrary-Power Good-Fibre Decay and Top-Slice Exponent~$1$}{Arbitrary-Power Good-Fibre Decay and Top-Slice Exponent 1}}
+\label{sec:arb-power-bounds}
+
+\begin{proposition}[Arbitrary-power good-fibre decay and exponent-$1$ top slices]
+\label{prop:top-slice-exp1}
+Fix $q=2^r$ and $L$ distinct shifts.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For the good rows and good column pairs defined in Section~\ref{sec:even-odd-quadrant-setup}, the normalized row averages are $O_{q,\bfh,A}(m^{-A})$ for any fixed $A\ge1$, with the logarithmic cutoffs chosen in terms of $A$. The normalized good-column-pair inner sums are $O_{q,\bfh}(m^{-4})$. Both estimates hold uniformly with a Boolean twist of degree at most $2$.
+\item The even top-slice bound~\eqref{eq:top-slice-exp1} holds for $1\le\kappa\le m/(20L)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i) set $b=m_{\mathrm{box}}$. In the good boxes below, $b=m+O(\log m)$. The bad modulus has degree at most $b/6$. The remaining primes in any one modulus have total degree at least $5b/6-O(\log m)$. Indeed, the modulus has degree $m-O(\log m)=b-O(\log m)$, and at most $b/6$ degrees are absorbed, with at most one further degree lost upon division by $T$ in the dual case. This gives the threshold $(b+1)/2$ for large $m$. Every modulus has degree at most $m$. Apply Lemma~\ref{lem:3case-selector} with ambient degree $\max(m,b)$, $j_{\mathrm{top}}=K$ and $j_0=j\le K$. The bands below cover the bands of the lemma for every box, since no prime has degree $>m$. Its packing condition follows from $\max(m,b)-b+j=O(\log m)$, so $t\le2L_{\mathrm{eff}}$.
+
+Let $A_0=\max(A,4)$, $H=2^{12L+1}$ and $W=2HL_{\mathrm{eff}}$. For $j\ge\lceil (2HA_0+3)\log_q m\rceil$ and $K\ge j$, the indicator, divisor and stabilizer terms are $O_{q,L}(m^{-2HA_0})$: there are at most $L_{\mathrm{eff}}m$ prime factors, $b-2\deg R_{\mathrm{bad}}\ge2b/3$, and $b-\deg B_j\ge j$. In the one- and two-prime cases, $a\ge K$ and $W^\omega\le W^2$. In the composite window, $a\ge b/6-1$, while $\omega\le b/j$ and eventually $W^{1/j}\le q^{1/16}$. Hence $W^\omega q^{-a}\le q^{1-5b/48}$. Taking the square root and then the $2^{k_{\mathrm{st}}}$-th root in~\eqref{eq:multifibre-vdc} proves~(i).
+
+For~(ii), write $d=m-\kappa$ and fix a leading coefficient $c$ of $F_1$. For each $F_1$ of degree $d$, Theorem~\ref{thm:doublefrob-phi} partitions the monic $F_0$ family into boxes of width $b=m-2\kappa+1$ on which the infinity phase is constant. Rescale both Frobenius coordinates by $c^{-1}$ and the shifts by $c^{-2}$. This makes the derivative coordinate monic and carries each box to a box of the same width. Multiplication by the unit $c^{-2}$ leaves $\mu$ invariant. The normalized absolute fibre mean lies in $[0,1]$ and is bounded by the average of the absolute means on the boxes. Each box is controlled by~\eqref{eq:multifibre-vdc} for every admissible split.
+
+We give the averaging argument because the good-fibre estimate in part~(i) discards bands of logarithmic width, which by itself would cost $O((\log m)/m)$ in a single slice. Write $X=c^{-1}F_1$, so the shifted derivative moduli are $X+v$ for a fixed family of distinct $v$ obtained from the scaled shifts. For large $m$, every such modulus is monic of degree $d$. Choose $j_0,h_*\asymp_{q,L}\log m$ and a cutoff $D_0=\lfloor m/(24L)\rfloor$ for the small-prime part. The constants of $j_0,h_*$ may be taken sufficiently large. For bounded $m$ the trivial bound suffices.
+
+\smallskip
+\emph{Discarding the exceptional derivatives.}
+The squarefull and smooth tails in Lemma~\ref{lem:uniform-tails} cost $O_{q,\bfh}(m^{-2})$. Off these tails, the total degree of the modulus absorbing the shift primes, repeated powers and small primes is at most $b/6$. A prime of degree at least $b$ in any of the translates costs
+$O_L\bigl(\sum_{b\le e\le d}e^{-1}\bigr)=O_L(\kappa/m)$ by the prime-band estimate.
+
+Next exclude two primes of degrees at least $b-j_0$ in two distinct translates $X+v_1,X+v_2$. Write $X+v_i=A_iP_i$. Then $\deg A_i\le B=d-b+j_0$, and $\gcd(A_1,A_2)$ divides the fixed difference $v_1+v_2$. The two-linear-form Selberg estimate for these cofactor families, \path{regime2_density_bound_K} in Part27b2BSelbergAndRegime2Fq, gives a density $O_{q,v_1,v_2}((B+1)^2/(d-2B)^2)$ when $2B+8\le d$. Here $B=\kappa-1+j_0$, $d-2B\gg m$, and $(\kappa+j_0)^2/m^2\ll \kappa/m$. This is the sieve input used in the slice argument.
+
+Finally fix one translate $X+v_0$ and exclude two distinct primes in it with degrees $e_1,e_2>b/3$ and $e_1+e_2\ge b$. For each pair of degrees their density is at most $1/(e_1e_2)$: multiply $I_q(e_1)I_q(e_2)$ by the divisibility probability $q^{-e_1-e_2}$. There are $O(m)$ degree pairs for each total and at most $d+1-b=\kappa$ totals. This also costs $O_L(\kappa/m)$.
+
+\smallskip
+\emph{Completing on the remaining derivatives.}
+Use the eligible simple primes outside the absorbed modulus. In each translate their total degree is at least $d-b/6$, which exceeds $(b+1)/2$ for large $m$ since $\kappa\le m/(20L)$. If an eligible prime of degree at least $\lceil b/2\rceil$ exists, use a largest such prime as $Q_*$. Any other prime with degree $>b-j_0$ would force the excluded pair in distinct translates, or would give two primes in one translate of combined degree greater than $d$. Thus the remaining primes fit individually in bins of capacity $b-j_0$.
+
+If every eligible prime has degree below $\lceil b/2\rceil$, choose $Q_*$ in the fixed translate $X+v_0$. If it has two eligible primes of degree $>b/3$, take their product. The excluded same-translate case ensures that this product has degree $<b$. Otherwise start with the one prime of degree $>b/3$ if present, and accumulate the smaller primes until the degree first reaches $\lceil b/2\rceil$. This gives a product with degree at most $5b/6+1$. In both cases the individual bin cap follows from the absence of a prime of degree $\ge\lceil b/2\rceil$.
+
+The packing argument of Lemma~\ref{lem:3case-selector} now uses at most $2L$ bins, since their total degree together with $Q_*$ is at most $Lm$ and $(2L+1)(m-b+j_0)\le m$ for large $m$. In~\eqref{eq:multifibre-vdc}, all errors involving $j_0$ or $b-2\deg R_{\mathrm{bad}}$ give $O_{q,L}(m^{-2})$ after the roots, by the choice of cutoffs and $b-2\deg R_{\mathrm{bad}}\ge 2b/3$. For a product of one or two primes of gap $a=b-\deg Q_*$, the remaining bound is $O_{q,L}(q^{-a/2^{6L+2}})$, since the number of outer steps is at most $6L+1$. In the other case $a\ge b/6-1$ and $\omega(Q_*)\le b/j_0$, so the remaining bound decays exponentially in $b$.
+
+For each fixed $a$ the density of the one-prime event is $O_L(1/m)$. The two-prime event at gap $a$ has the same density bound, by summing $1/(e_1e_2)$ over the $O(m)$ degree pairs of total $b-a$ with both degrees $>b/3$. Summing against $q^{-a/2^{6L+2}}$ therefore costs $O_{q,L}(1/m)$. Including the exceptional derivatives yields $O_{q,\bfh}(\kappa/m)$. The $q-1$ leading-coefficient classes have equal size and can be averaged with their exact weights. This proves~\eqref{eq:top-slice-exp1}.
+\end{proof}
+
+% ============================================================================
+\section{\texorpdfstring{Proof of Theorem~\ref{thm:main-exp2}: Quadrant $L^2$ Assembly, Prime-Fibre Averages, and the Gowers $U^2$ Norm}{Proof of Theorem 1.1: Quadrant L2 Assembly, Prime-Fibre Averages, and the Gowers U2 Norm}}
+\label{sec:exp2-assembly}
+
+We now combine the arbitrary-power good-fibre decay of Section~\ref{sec:vdc-packing} with $T$-duality in a $2 \times 2$ quadrant $L^2$ framework to prove all three parts of Theorem~\ref{thm:main-exp2}.
+
+\subsection{\texorpdfstring{Abstract $2 \times 2$ Quadrant $L^1$ Splitting and Prime-Fibre Inequality}{Abstract 2x2 Quadrant L1 Splitting and Prime-Fibre Inequality}}
+\label{sec:quadrant-abstract}
+
+Let $S_1$ and $S_0$ be finite nonempty sets and let $M \colon S_1 \times S_0 \to [-1, 1]$ be any signed kernel (for our application, $M(x, y) := f_{\bfh}(F(x, y)) (-1)^{\Phi(F(x, y))}$). Fix exceptional sets $E_1 \subseteq S_1$ ("bad rows") and $E_0 \subseteq S_0$ ("bad columns"), with densities
+\[
+\varrho_1 \;:=\; \frac{|E_1|}{|S_1|}, \qquad \varrho_0 \;:=\; \frac{|E_0|}{|S_0|}.
+\]
+Define the normalized Gram $L^2$ average over the good columns $S_0 \setminus E_0$:
+\[
+\begin{aligned}
+\Gram(S_0 \setminus E_0)
+&\;:=\; \frac{1}{|S_1|\, |S_0|^2} \sum_{x \in S_1} \left(\sum_{y \in S_0 \setminus E_0} M(x, y)\right)^{\!2} \\
+&\;=\; \frac{1}{|S_0|^2} \sum_{y, y' \in S_0 \setminus E_0} \left(\frac{1}{|S_1|} \sum_{x \in S_1} M(x, y) M(x, y')\right).
+\end{aligned}
+\]
+
+\begin{lemma}[$2 \times 2$ quadrant $L^1$ inequality and prime-fibre $L^2$ bound]
+\label{lem:quadrant-abstract}
+For any nonempty finite sets $S_1, S_0$, subsets $E_1 \subseteq S_1$, $E_0 \subseteq S_0$, and kernel $M \colon S_1 \times S_0 \to [-1, 1]$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The full $L^1$ row-sum average satisfies
+\begin{equation}
+\label{eq:quadrant-l1}
+\frac{1}{|S_1|\, |S_0|} \sum_{x \in S_1} \left|\sum_{y \in S_0} M(x, y)\right|
+\;\le\; \frac{1}{|S_1|\, |S_0|} \sum_{x \in S_1 \setminus E_1} \left|\sum_{y \in S_0} M(x, y)\right|
+\;+\; \varrho_1 \varrho_0
+\;+\; \sqrt{\varrho_1 \cdot \Gram(S_0 \setminus E_0)}.
+\end{equation}
+\item For any nonempty subset $\mathcal{P} \subseteq S_1$ \textup{(}such as $\cI_m(\Fq) \subseteq \M_m(\Fq)$\textup{)},
+\begin{equation}
+\label{eq:prime-fibre-l2}
+\frac{1}{|\mathcal{P}|\, |S_0|} \sum_{x \in \mathcal{P}} \left|\sum_{y \in S_0} M(x, y)\right|
+\;\le\; \varrho_0 \;+\; \sqrt{\frac{|S_1|}{|\mathcal{P}|} \cdot \Gram(S_0 \setminus E_0)}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), split the outer sum over $x \in S_1$ into $x \in S_1 \setminus E_1$ and $x \in E_1$. For each $x \in E_1$, splitting the inner sum into $y \in E_0$ (bounded trivially by $|E_0|$) and $y \in S_0 \setminus E_0$ gives
+\[
+\frac{1}{|S_1|\, |S_0|} \sum_{x \in E_1} \left|\sum_{y \in S_0} M(x, y)\right|
+\;\le\; \varrho_1 \varrho_0 + \frac{1}{|S_1|\, |S_0|} \sum_{x \in S_1} \mathbf{1}_{x \in E_1} \left|\sum_{y \in S_0 \setminus E_0} M(x, y)\right|.
+\]
+Applying Cauchy--Schwarz in $x \in S_1$ to the second term yields $\sqrt{\varrho_1 \cdot \Gram(S_0 \setminus E_0)}$, proving~\eqref{eq:quadrant-l1}.
+
+For~(ii), similarly splitting the $y$-sum over $E_0$ and $S_0 \setminus E_0$ gives the trivial $\varrho_0$ bound on $E_0$, while Cauchy--Schwarz over $x \in \mathcal{P}$ followed by enlarging $\sum_{x \in \mathcal{P}}$ to $\sum_{x \in S_1}$ yields
+\[
+\begin{aligned}
+\frac{1}{|\mathcal{P}|\, |S_0|} \sum_{x \in \mathcal{P}} \left|\sum_{y \in S_0 \setminus E_0} M(x, y)\right|
+&\;\le\; \left(\frac{1}{|\mathcal{P}|\, |S_0|^2} \sum_{x \in \mathcal{P}} \left(\sum_{y \in S_0 \setminus E_0} M(x, y)\right)^{\!2}\right)^{\!1/2} \\
+&\;\le\; \sqrt{\frac{|S_1|}{|\mathcal{P}|} \cdot \Gram(S_0 \setminus E_0)},
+\end{aligned}
+\]
+proving~\eqref{eq:prime-fibre-l2}.
+\end{proof}
+
+\subsection{Setup for Even and Odd Degrees and Row/Column Exceptional Densities}
+\label{sec:even-odd-quadrant-setup}
+
+Fix $n\ge2$ and put $m=\lfloor n/2\rfloor$, absorbing bounded $m$ into the constants. For odd degrees take rows $S_1=\M_m(\Fq)$ and columns $S_0=V_{m+1}$; for even degrees take $S_1=V_m$ and $S_0=\M_m(\Fq)$. In both cases the kernel uses $F(x,y)=y^2+Tx^2$.
+
+Put $\kappa_0=\lceil4\log_q m\rceil$, $h_* = 4(\lceil\log_q m\rceil+1)$, and $D_0=\lfloor m/(32L)\rfloor$. Take the logarithmic cutoffs $j,K$ of Proposition~\ref{prop:top-slice-exp1}(i) with $K\ge j$. We use the common widened bands
+\[
+ I_{\mathrm{top}}=[m-2\kappa_0-K,m],\qquad
+ I_{\mathrm{mid}}=[\lfloor(m-2\kappa_0-K)/2\rfloor,\lfloor(m+2)/2\rfloor].
+\]
+A row is bad if it vanishes or has degree $<m-\kappa_0$, or if any polynomial $x+v_j$ has a prime in either band, squarefull part of degree $>h_*$, or $j$-smooth part of degree $>D_0$. For a column apply the same tests to $y+u_j$, with the degree-drop threshold $m+1-\kappa_0$ in odd total degree and no degree-drop test on the monic columns in even total degree. Write $E_1,E_0$ for the resulting bad sets.
+
+For good rows in odd degree, $\Phi^\infty$ is constant on the full inner box of dimension $m+1$. For good rows in even degree, fix the leading coefficient of the row and use Theorem~\ref{thm:doublefrob-phi} on balanced sub-boxes of dimension $m-2\kappa+1$, where $1\le\kappa\le\kappa_0$. The bad shift factors, repeated prime powers and smooth parts have total degree at most $\deg B_{\mathrm{bad}}+L(h_*+D_0)\le b/6$ for large $m$. The selected bands cover those of Lemma~\ref{lem:3case-selector} on every such box. After normalizing a nonmonic derivative by its leading coefficient, the degrees and these prime tests are unchanged. The good-row estimate follows from Proposition~\ref{prop:top-slice-exp1}(i).
+
+The degree drops have density $O(q^{-\kappa_0})$. Both bands have width $O_{q,\bfh,A}(\log m)$ and lie at degrees $\asymp m$, so Lemma~\ref{lem:uniform-tails}(i) gives density $O_{q,\bfh,A}((\log m)/m)$. The squarefull tail is $O_q(m^{-2})$ and the Rankin bound for $D_0\asymp_L m$, $j\asymp_{L,A}\log m$, is $O_{q,L,A,B}(m^{-B})$ for every fixed $B$. Taking $A=3$ in the assembly gives
+\begin{equation}
+\label{eq:delta-logm-m}
+\varrho_1=\frac{|E_1|}{|S_1|}\ll_{q,\bfh}\frac{\log m}{m},
+\qquad
+\varrho_0=\frac{|E_0|}{|S_0|}\ll_{q,\bfh}\frac{\log m}{m}.
+\end{equation}
+
+\subsection{\texorpdfstring{Step-2 $T$-Dual $\Gram$ Bound}{Step-2 T-Dual Gram Bound}}
+\label{sec:step2-gram}
+
+Expand the square in $\Gram(S_0\setminus E_0)$. Put $D_{\mathrm{cr}}=\lceil4\log_q m\rceil$ and call a pair of good columns good if
+\[
+ \deg\gcd(y+u_i,y'+u_j)\le D_{\mathrm{cr}}\qquad(1\le i,j\le L).
+\]
+For fixed $i,j$, sum over monic common divisors $D$ of degree $e>D_{\mathrm{cr}}$. There are $q^e$ possible $D$ and each imposes a condition of density $q^{-e}$ on each column separately; $e\le m$ since the translates on good columns are nonzero. Thus the discarded pairs have density at most $L^2\sum_{e>D_{\mathrm{cr}}}q^{-e}=O_{q,L}(m^{-4})$ in $S_0^2$. This includes the diagonal for sufficiently large $m$.
+
+For each remaining pair, the inner product has $2L$ factors $\mu(G^2+TH^2)$ with $G=y+u_j$ or $y'+u_j$, and $H=x+v_j$. First fix $x(0)$. If $T\mid G$ and $T\mid H$ for any factor, the entire block vanishes. Otherwise use Type~$\sharp$ or Type~$*$ according as the derivative modulus is $G$ or $G/T$. In even total degree, $x$ now varies as $x_0+T N(z)$ with $z$ in a balanced box of dimension $m-1$. Both transformed polynomials have odd degree: the derivative degrees are $m$ in Type~$\sharp$ and $m-1$ in Type~$*$. Their infinity signs are constant.
+
+In odd total degree, group the columns by their nonzero leading coefficient $c$ and work first within a single group. For a pair in the group put $\kappa_{\max}=\max(m+1-\deg y,m+1-\deg y')$. Fix also the top coefficients of the monic $x$ modulo $V_{m-2\kappa_{\max}+1}$, so $x=x_0+TN(z)$ with $z$ in a box of dimension $m-2\kappa_{\max}$. After division by $c^2$, the derivative moduli are monic. In Type~$\sharp$ the even-degree first component $TH$ has degree $m+1$ and the derivative has degree $\deg G$. In Type~$*$ the first component $H$ has degree $m$ and the derivative has degree $\deg G-1$. In both types the codimension parameter of Theorem~\ref{thm:doublefrob-phi} is $m+1-\deg G\le\kappa_{\max}$. The prescribed top coefficients make the infinity signs constant. The two linear parts on the box are precisely the maps in Proposition~\ref{prop:tdual-local-invariance}. A quadratic twist in the Gram product becomes a phase of degree at most one in $x$, since the two arguments differ by the fixed polynomial $(y+y')^2$.
+
+The degree of the bad modulus is bounded, in either parity, by
+\[
+ 1+\deg B_{\mathrm{dual}}+L^2D_{\mathrm{cr}}+2L h_*+2L D_0\le b/6
+\]
+for large $m$. Here $B_{\mathrm{dual}}$ is the fixed product of the differences of the distinct derivative shifts in a column and of the distinct value shifts within each group, as in $B_{\mathrm{bad}}$ with the two Frobenius components exchanged. The separate factor $T$ covers the division in Type~$*$. The term $L^2D_{\mathrm{cr}}$ covers the full cross-column GCDs. The remaining primes have exactly the same multiplicities and degrees before and after the possible division by $T$. Proposition~\ref{prop:top-slice-exp1}(i) therefore bounds the normalized inner mean by $O_{q,\bfh}(m^{-4})$. The discarded pairs satisfy the same bound in aggregate by $|M(x,y)|\le1$.
+
+In odd degree write $S_c(x)$ for the sum over the good columns of leading coefficient $c$. The pointwise bound $|\sum_c S_c(x)|^2\le(q-1)\sum_c|S_c(x)|^2$ lets us use only same-coefficient pairs, with the original normalization $|S_1|\,|S_0|^2$ throughout. We obtain
+\begin{equation}
+\label{eq:gram-m4}
+\Gram(S_0\setminus E_0)\ll_{q,\bfh}m^{-4}.
+\end{equation}
+
+\subsection{Completion of Theorem~\ref{thm:main-exp2}(i)--(iii)}
+\label{sec:complete-main-exp2}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-exp2}]
+\emph{Part~(i).} On the good rows $x \in S_1 \setminus E_1$, Proposition~\ref{prop:top-slice-exp1}(i) with $A = 3$ shows that the absolute average is $O_{q,\bfh}(m^{-3})$. Substituting this bound together with~\eqref{eq:delta-logm-m} and~\eqref{eq:gram-m4} into Lemma~\ref{lem:quadrant-abstract}(i) yields, for both $n = 2m+1$ and $n = 2m$,
+\[
+\frac{1}{|S_1|\, |S_0|} \sum_{x \in S_1} \left|\sum_{y \in S_0} M(x, y)\right|
+\;\ll_{q,\bfh}\; m^{-3} \;+\; \left(\frac{\log m}{m}\right)^2 \;+\; \sqrt{\frac{\log m}{m} \cdot m^{-4}}
+\;\ll_{q,\bfh}\; \frac{(\log m)^2}{m^2}.
+\]
+Since $|S_1|\,|S_0| = q^n$ in both cases, this is~\eqref{eq:main-exp2}.
+
+\emph{Part~(ii).} On odd degrees $n = 2m+1$ ($m \ge 2$), apply Lemma~\ref{lem:quadrant-abstract}(ii) with $\mathcal{P} = \cI_m(\Fq) \subset S_1 = \M_m(\Fq)$. Using the elementary prime-polynomial lower bound $I_q(m) \ge \frac{q^m}{2m}$ (indeed $q^m = \sum_{d \mid m} d I_q(d)$, and for $m \ge 4$ we have $\sum_{d \mid m,\, d < m} d I_q(d) \le \sum_{d \le \lfloor m/2 \rfloor} q^d \le \frac{q}{q-1} q^{m/2} \le 2q^{m/2} \le q^m/2$; for $m = 2, 3$ it follows directly from $I_q(2) = (q^2-q)/2$ and $I_q(3) = (q^3-q)/3$), we have $|S_1|/|\mathcal{P}| = q^m / I_q(m) \le 2m$. Feeding~\eqref{eq:delta-logm-m} and~\eqref{eq:gram-m4} into~\eqref{eq:prime-fibre-l2} yields
+\[
+\frac{1}{I_q(m)} \sum_{P \in \cI_m(\Fq)} \frac{1}{q^{m+1}} \left|\sum_{F_0 \in V_{m+1}} f_{\bfh}(F_0^2 + T P^2)\right|
+\;\ll_{q,\bfh}\; \frac{\log m}{m} + \sqrt{2m \cdot m^{-4}}
+\;\ll_{q,\bfh}\; \frac{\log m}{m},
+\]
+proving~\eqref{eq:main-prime-fibre}.
+
+\emph{Part~(iii).} Since the whole argument above holds for every $\dANF(\Phi) \le 2$ with constants independent of~$\Phi$, we obtain the uniform quadratic-ANF bound in~\eqref{eq:main-quad-walsh} and the global Walsh $L^\infty$ bound for additive characters $\gamma$ (which have ANF degree $\le 1$). Identifying $V_n$ with $\M_n(\Fq)$ via $x \mapsto T^n + x$ and setting $f_{\bfh,n}(x) = f_{\bfh}(T^n + x)$ on $V_n$, the discrete Walsh--Fourier Parseval identity on $V_n$ gives
+\[
+\bigl\|f_{\bfh,n}\bigr\|_{U^2(V_n)}^4
+\;=\; \sum_{\gamma \in \widehat{V_n}} \bigl|\widehat{f_{\bfh,n}}(\gamma)\bigr|^4
+\;\le\; \left(\sup_{\gamma \in \widehat{V_n}} \bigl|\widehat{f_{\bfh,n}}(\gamma)\bigr|\right)^2 \sum_{\gamma \in \widehat{V_n}} \bigl|\widehat{f_{\bfh,n}}(\gamma)\bigr|^2.
+\]
+By Parseval's identity, $\sum_{\gamma \in \widehat{V_n}} |\widehat{f_{\bfh,n}}(\gamma)|^2 = \E_{x \in V_n}[f_{\bfh,n}(x)^2] \le 1$, and every character $\gamma \in \widehat{V_n}$ extends to an additive homomorphism $\Fq[T] \to \Ftwo$ differing on $T^n + V_n$ only by the constant sign $(-1)^{\gamma(T^n)}$. Taking fourth roots gives $\|f_{\bfh,n}\|_{U^2(V_n)} \ll_{q,\bfh} (\log n)/n$, proving~\eqref{eq:main-u2}.
+\end{proof}
+
+% ============================================================================
+\section{\texorpdfstring{Exponential Saving on Derivative-Bounded $2s$-Cosets and Rademacher Moments}{Exponential Saving on Derivative-Bounded 2s-Cosets and Rademacher Moments}}
+\label{sec:even-cosets}
+
+In this section we prove Theorem~\ref{thm:2s-chowla} and Corollary~\ref{cor:rademacher}. We show how, on the derivative-bounded coset families $\cF_{m, d}(\Fq)$ and $\cF_{m, d}^{\mathrm{odd}}(\Fq)$, the even products $\prod_{j=1}^{2s} \mu(F + h_j^2)$ eliminate $\Phi^\infty$, and how Dickson's theorem on quadratic character sums then gives exponential decay in~$m$.
+
+\subsection{\texorpdfstring{Witt--Hensel $2s$-Point Quadratic Collapse and Dickson's Theorem}{Witt-Hensel 2s-Point Quadratic Collapse and Dickson's Theorem}}
+\label{sec:witt-collapse}
+
+Let $F_1=aS,\ a\in\Fq^\times,\ S\in\M_{d_1}(\Fq)$ ($d_1 \ge 1$) with canonical factorization $S=M_1 \Ssqf$ ($M_1$ monic squarefree, $\Ssqf$ monic squarefull), let $\bfh = (h_1, \dots, h_L) \in \Fq[T]^L$ be pairwise distinct ($H_{\max}(\bfh) := \max_j \deg h_j$, $\Delta(\bfh) := \prod_{i < j} (h_i + h_j) \neq 0$), and put $M_0(\bfh) := \prod_{P \mid M_1,\, P \nmid \Delta(\bfh)} P$, $G_0(\bfh) := \gcd(M_1, \Delta(\bfh))$. For $R \in \Fq[T]$ with $\gcd(\prod_{j=1}^L (R + h_j), F_1) = 1$ and $Q \in \M_\kappa(\Fq)$ ($\kappa \ge 1$), write $F_Q := (R+SQ)^2 + T F_1^2 \in \M_{2(d_1 + \kappa)}(\Fq)$.
+
+\begin{theorem}[Universal $2s$-point quadratic collapse and partial-fraction bound]
+\label{thm:collapse}
+Assume $1 \le \kappa \le d_1 - H_{\max}(\bfh)$ and $d_1 + \kappa > \max_j \deg(R + h_j)$ \textup{(}automatic when $\deg R < d_1$\textup{)}.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Parity dichotomy:} Writing $\Tr_{\Fq/\Ftwo}(\aAS(F_Q + h_j^2)) \equiv \Phi^\infty_{F_1, R}(Q) + \Psi_{F_1, R + h_j}(Q) \pmod{2}$, for even $L = 2s$ the infinity-place phase $\Phi^\infty_{F_1, R}(Q)$ cancels identically, leaving an $\Ftwo$-quadratic function $\Delta_{F_1, R, \bfh}(Q) := \sum_{j=1}^{2s} \Psi_{F_1, R + h_j}(Q)$ on $V_\kappa$ with polar alternating $\Ftwo$-bilinear form
+\begin{equation}
+\label{eq:polar-form}
+\begin{aligned}
+B_{F_1, R, \bfh}(U, V) &\;=\; \Tr_{\Fq/\Ftwo}\!\left[\Tr_{\Fq[T]/(M_1)/\Fq}\!\left(a^{-2}M_1' \Ssqf\, \varpi_{\bfh}(R)\, (U V^2 + U^2 V)\right)\right], \\
+\varpi_{\bfh}(R) &\;:=\; \sum_{j=1}^{2s} (R + h_j)^{-1}.
+\end{aligned}
+\end{equation}
+\item \emph{Partial-fraction root-count bound:} For every $P \mid M_0(\bfh)$ with $E_P := \Fq[T]/(P)$, we have $M_1' \Ssqf \not\equiv 0 \pmod{P}$; for every $c \in E_P^\times$, the equation $M_1' \Ssqf \varpi_{\bfh}(R) \equiv c \pmod{P}$ has at most $2s$ solutions $R \in E_P \setminus \{\bar{h}_1, \dots, \bar{h}_{2s}\}$, and for $c = 0$ at most $2s - 2$ solutions.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(i) follows from the single-point phase of Theorem~\ref{thm:double-frob}. Write $F_1=aS$, with $S=M_1\Ssqf$ monic, and put $F_0=R+h_j+SQ$ for the $j$th shift. The degree hypothesis makes the infinity phase independent of $j$. At $P\parallel S$, if $S=S_0^2+TS_1^2$, the change in the second split coordinate of $F_0$ contributed by $SQ$ is $S_1\sqrt{Q\bmod P}$ modulo $P$. The pole coordinate is the fixed $\sqrt{R+h_j\bmod P}$ and $D=\sqrt a\,S_1$. Thus the cubic term in the pure-cube phase, after squaring inside the trace, has coefficient $a^{-2}S'/(R+h_j)$ multiplying $Q^3$. All lower terms are $\Ftwo$-affine in $Q$.
+
+For a repeated prime $P^e\parallel S$, let $U_0=R+h_j$ and $W=SQ$. The local formula is computed modulo $P^{2e}$ in the numerator over $F_1^2$. We have $(U_0+W)^{-1}\equiv U_0^{-1}+W U_0^{-2}\pmod{P^{2e}}$. In expanding the numerator the cubic term $(W')^3$ vanishes modulo $P^{2e}$: $v_P(W')\ge e-1$, and if $e=2$ the derivative is divisible by $P^2$. In the product with $W U_0^{-2}$, the term involving $W W'$ is affine modulo $P^{2e}$ since $W W'\equiv SS'Q^2\pmod{P^{2e}}$; terms involving $W(W')^2$ or higher powers vanish there. The term with denominator $F_1$ uses $(U_0+W)^{-2}\equiv U_0^{-2}\pmod{P^e}$. Hence repeated primes give only affine contributions. Summing over an even number of shifts cancels the infinity phase. Polarizing $Q^3$ and using $S'=M_1'\Ssqf\bmod M_1$ gives~\eqref{eq:polar-form}.
+
+For~(ii), write $\varpi_{\bfh}(Z)=N_{\bfh}(Z)/D_{\bfh}(Z)$, where $D_{\bfh}(Z)=\prod_j(Z+\bar h_j)$ and $N_{\bfh}(Z)=\sum_j\prod_{i\ne j}(Z+\bar h_i)$. At $P\mid M_0$, $N_{\bfh}(\bar h_1)\ne0$, so $M_1'\Ssqf N_{\bfh}-cD_{\bfh}$ is nonzero. Its degree is at most $2s$, or $2s-2$ for $c=0$ since $2s=0$ in the field.
+\end{proof}
+
+By Dickson's theorem~\cite{Dickson1901}, any $\Ftwo$-quadratic function $q_0 \colon V \to \Ftwo$ on a finite $\Ftwo$-vector space $V$ with polar alternating form $B(u, v) := q_0(u + v) + q_0(u) + q_0(v) + q_0(0)$ has even symplectic rank $2\rho = \dim_{\Ftwo}(V) - \dim_{\Ftwo}(\ker B)$, and choosing a symplectic basis on $V / \ker B$ yields $|\sum_{x \in V} (-1)^{q_0(x)}| \in \{0, \sqrt{|V| \cdot |\ker B|}\}$. Moreover, adding any $\Ftwo$-linear twist $\ell \colon V \to \Ftwo$ preserves the polar form $B$, so
+\begin{equation}
+\label{eq:dickson-twist}
+\left|\sum_{x \in V} (-1)^{q_0(x) + \ell(x)}\right| \;\le\; \sqrt{|V|\, |\ker B|}
+\qquad \text{for every $\Ftwo$-linear $\ell \colon V \to \Ftwo$}.
+\end{equation}
+
+\subsection{Extended Kernel-Moment and Real-Exponent Divisor Bounds}
+\label{sec:kernel-moment}
+
+Let $M_0 \in \Fq[T]$ be monic squarefree of degree $d_0 \ge 1$ and set $A_0 := \Fq[T]/(M_0) \cong \prod_{P \mid M_0} E_P$. For any $c \in A_0$ (including non-units arising when $\varpi_{\bfh}(R) \equiv 0 \pmod{P}$ for $s \ge 2$), define $B_c(U, V) := \Tr_{A_0/\Ftwo}(c(U V^2 + U^2 V))$ on $V_\kappa$. Since Frobenius $x \mapsto x^2$ preserves $\Tr_{A_0/\Ftwo}$ and $V_\kappa^\perp = \{Z \in A_0 : (M_0' Z \bmod M_0) \in V_{d_0 - \kappa}\}$ for $1 \le \kappa \le d_0$, we have
+\begin{equation}
+\label{eq:kernel-star}
+U \in \ker(B_c|_{V_\kappa}) \;\iff\; \exists\, Z \in V_{d_0 - \kappa} \text{ such that } (M_0')^2(c U + c^2 U^4) \equiv Z^2 \pmod{M_0}.
+\end{equation}
+
+\begin{lemma}[Extended all-$c \in A_0$ kernel-moment bound and divisor moment]
+\label{lem:kernel-and-divisor}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every monic squarefree $M_0 \in \Fq[T]$ of degree $d_0 \ge 1$ and every $1 \le \kappa \le d_0$,
+\[
+\frac{1}{q^{d_0}} \sum_{c \in A_0} \bigl|\ker(B_c|_{V_\kappa})\bigr| \;\le\; 1 + 3^{\omega(M_0)}.
+\]
+\item For every real $A \ge 1$ and integer $d' \ge 0$, $\sum_{F_1 \in \M_{d'}(\Fq)} A^{\omega(F_1)} \le \binom{d' + A - 1}{d'} q^{d'} \ll_A (d' + 1)^{A - 1} q^{d'}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), isolate $U = 0$ (contributing $q^{d_0}$ to $\sum_{c \in A_0} |\ker|$). For nonzero $U \in V_\kappa$ with $g_U := \gcd(U, M_0)$ of degree $e < \kappa \le d_0$,~\eqref{eq:kernel-star} forces $g_U \mid Z$, leaving $q^{\max(0, d_0 - \kappa - e)}$ choices of $Z \in V_{d_0 - \kappa}$. For each valid~$Z$, $c \bmod P$ has $q^{\deg P}$ choices when $P \mid g_U$ and at most~$2$ solutions to the nondegenerate quadratic $(M_0')^2 U^4 c^2 + (M_0')^2 U c + Z^2 \equiv 0 \pmod{P}$ when $P \mid (M_0 / g_U)$. Counting at most $q^{\kappa - e}$ nonzero $U$ divisible by $g \mid M_0$ ($\deg g = e < \kappa$) and noting $q^{\kappa - e} q^e q^{\max(0, d_0 - \kappa - e)} = q^{\max(\kappa, d_0 - e)} \le q^{d_0}$ sums over $g \mid M_0$ to $\sum_{g \mid M_0} 2^{\omega(M_0/g)} q^{d_0} = 3^{\omega(M_0)} q^{d_0}$. For~(ii), $\binom{A + e - 1}{e} \ge A$ for all $A \ge 1$, $e \ge 1$, so comparing coefficients of $\prod_P (1 + \sum_{e \ge 1} A u^{e \deg P}) \preceq (1 - q u)^{-A}$ yields the bound.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:2s-chowla} and Corollary~\ref{cor:rademacher}}
+\label{sec:proof-2s-rademacher}
+
+\begin{proof}[Proof of Theorem~\ref{thm:2s-chowla}]
+Write $d'=\deg F_1$ on a nonzero derivative fibre, and distinguish its codimension $\kappa'=m-d'$ from the family cutoff $\kappa=m-d$. The fibre $F_1=0$ has zero contribution for $m>H_{\max}(\bfh)$; the bounded degrees are absorbed in the constant. Group by the leading coefficient $a$, keeping $F_1=aS$ and using $F_0=R+SQ$, $Q\in\M_{\kappa'}(\Fq)$. The multiplier $a^{-2}$ in~\eqref{eq:polar-form} does not change the partial-fraction multiplicity.
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item If $d'<(m+H_{\max})/2$, sum the trivial bound over the degree slices. The normalized cost in the cumulative family is $O_{q,\bfh}(q^{-(m/2-\kappa)})$.
+\item Otherwise, if $d_0=\deg M_0<\kappa'$, then $\deg\Ssqf>2d'-m-\deg\Delta(\bfh)$. At a fixed $d'$ the count is $O_{q,\bfh}(m q^{m/2})$, by summing the bound $(e+1)q^{\lfloor e/2\rfloor}q^{d'-e}$ for the squarefull part of degree $e$. This gives $O_{q,\bfh,s}(m^2q^{-(m/2-\kappa)})$ in the cumulative family, and at most that bound on a single slice $d'=d$ as well.
+\item In the remaining case, $\kappa'\le d'-H_{\max}$ and $\kappa'\le d_0$. Apply~\eqref{eq:dickson-twist} and Cauchy--Schwarz over $R\bmod M_0$. The part of the polar form at primes of $\gcd(M_1,\Delta(\bfh))$ has rank at most $r\deg\Delta(\bfh)$. Thus, by Theorem~\ref{thm:collapse}(ii) and Lemma~\ref{lem:kernel-and-divisor}(i), the sum of absolute coset sums at a fixed $F_1$ is at most
+\[
+ q^{\deg\Delta(\bfh)/2+d'-d_0+\kappa'/2}\,q^{d_0/2}
+ \sqrt{(2s)^{\omega(M_0)}q^{d_0}(1+3^{\omega(M_0)})}
+ \ll_{q,\bfh,s}(\sqrt{6s})^{\omega(F_1)}q^{d'+\kappa'/2}.
+\]
+After summing $F_1$ of degree $d'$ using Lemma~\ref{lem:kernel-and-divisor}(ii) and dividing by the size $q^m(q-1)q^{d'}$ of that slice, this contributes $O_{q,\bfh,s}(m^{\sqrt{6s}-1}q^{-\kappa'/2})$. For the cumulative family use the slice weights and $q^{-\kappa'/2}\le q^{-\kappa/2}$.
+\end{enumerate}
+This proves the two-term bound with the appropriate denominator in parts~(i) and~(ii). When $\kappa\le m/3$, $\kappa-m/2\le-\kappa/2$; setting $d=\lfloor\theta m\rfloor$ gives the exponent $\delta(\theta)$ of~(i).
+
+For~(iii), if $T\nmid F_0$, multiply by $T$ and use the even family with parameters $(m+1,d)$ and shifts $(T\tilde h_j)^2$. The target first coordinate is $TF_1$, with constant term $0$, and the odd coset predicate is recovered from $TF_1\bmod F_0$ since $T$ is invertible modulo $F_0$. If $F_0=TG_0\ne0$, divide by $T$ and use $(m,d-1)$ with shifts $\tilde h_j^2$. Terms with $T\mid F_1+\tilde h_j$ vanish in the source. Writing $F_1=R+G_0Q$ gives $F_1\bmod TG_0=R+G_0Q(0)$, so the original predicate and the nonvanishing conditions select only residue classes of $Q(0)$ on each target coset. The case $F_0=0$ vanishes for large $m$. In either branch a condition on the constant term is handled by additive orthogonality, hence by the uniform linear twist in~\eqref{eq:dickson-twist}. The $2s$ sign factors from multiplication or division by $T$ cancel. On an exact-degree slice the target-to-source size ratios before restrictions are $q$ and $q^{-1}$, respectively, and the cumulative sizes have the same ratios. In the targets the codimension is shifted by one. If the resulting degree hypothesis for a fixed slice fails within two degrees of the endpoint, $q^{-(m/2-\kappa)}$ is bounded below by a positive constant depending on the shifts, so that case is covered by the trivial estimate. This proves the same orders of magnitude in the odd family.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:rademacher}]
+For nonzero $F_1$ the shifted polynomials have nonzero derivative, and the derivative test gives $F\in\cF_{m,d}^{\mathrm{adm}}(\Fq)$ exactly when $\gcd(\prod_j(F_0+h_j),F_1)=1$. The omitted fibre $F_1=0$ has density $q^{-d-1}$ and contributes at most this much to the density error. For fixed nonzero $F_1\in V_{d+1}$ the monic variable $F_0$ is uniform modulo $F_1$. The allowed proportion is
+\[
+ \prod_{P\mid F_1}(1-\nu_{\bfh}(P)q^{-\deg P})
+ = \sum_{D\mid F_1}\mu(D)q^{-\deg D}\nu(D),
+ \qquad \nu(D)=\prod_{P\mid D}\nu_{\bfh}(P).
+\]
+For a monic divisor $D$ of degree $e\le d$, there are exactly $q^{d+1-e}-1$ nonzero multiples in $V_{d+1}$, counting all leading coefficients. Thus the density differs from $\sum_{\deg D\le d}\mu(D)\nu(D)q^{-2\deg D}$ by at most $q^{-d-1}\sum_{\deg D\le d}\nu(D)q^{-\deg D}$. Since $\nu(D)\le L^{\omega(D)}$, Lemma~\ref{lem:kernel-and-divisor}(ii) bounds this error and the tail $e>d$ by $O_{q,L}((d+1)^L q^{-d})$. The full series is the stated Euler product. Each factor is positive, and
+$\sum_P\nu_{\bfh}(P)q^{-2\deg P}\le L\sum_{e\ge1}q^{-e}/e<\infty$, so the product is strictly positive.
+
+For $L \ge 2$, expanding $S_L(F)^{2r_0} = \E[(\sum_j \varepsilon_j)^{2r_0}] + \sum_{|S| \text{ even} \ge 2} a_{L, r_0}(S) \prod_{i \in S} \mu(F + h_i^2)$ and $\mathbf{1}[\boldsymbol{\mu}(F) \in \{\bfeps, -\bfeps\}] = 2^{-(L-1)} \prod_{j=2}^L (1 + \epsilon_1 \epsilon_j \mu(F+h_1^2)\mu(F+h_j^2))$ and applying Theorem~\ref{thm:2s-chowla}(i) to each nonempty even subset $S \subseteq \{1, \dots, L\}$ yields both claims.
+\end{proof}
+
+% ============================================================================
+\section{\texorpdfstring{The General-$L$ Liouville $\lambda$-Chowla Theorem over $\Ftwo[T]$}{The General-L Liouville lambda-Chowla Theorem over F2[T]}}
+\label{sec:liouville}
+
+In this section we prove Theorem~\ref{thm:main-liouville} over $A_2 := \Ftwo[T]$. Every nonzero polynomial $F \in A_2 \setminus \{0\}$ factors uniquely as $F = d^2 F_{\mathrm{sf}}$ with monic~$d$ and squarefree $F_{\mathrm{sf}}$, giving the Frobenius square-divisor identity
+\begin{equation}
+\label{eq:lambda-sqdiv}
+\lambda(F) \;=\; \sum_{\substack{d \text{ monic} \\ d^2 \mid F}} \mu\!\left(\frac{F}{d^2}\right)
+\qquad (F \in A_2 \setminus \{0\}).
+\end{equation}
+
+\subsection{Reduction to CRT-Compatible Tuples and the Degree Budget}
+\label{sec:liouville-crt}
+
+Fix $L \ge 1$ and pairwise distinct shifts $\bfh = (h_1, \dots, h_L) \in A_2^L$. Expanding $\prod_{i=1}^L \lambda(F + h_i)$ via~\eqref{eq:lambda-sqdiv} yields a sum over monic $L$-tuples $\mathbf{d} = (d_1, \dots, d_L)$. We say $\mathbf{d}$ is \emph{CRT-compatible} for $\bfh$ if there exists $r \in A_2$ with $d_i^2 \mid (r + h_i)$ for every $1 \le i \le L$, equivalently $\gcd(d_i, d_j)^2 \mid (h_i + h_j)$ for all $i < j$. Set
+\[
+\Dlcm(\mathbf{d}) \;:=\; \operatorname{lcm}_{1 \le i \le L} d_i, \qquad
+k_{\mathrm{lcm}} \;:=\; \deg \Dlcm(\mathbf{d}), \qquad
+B(\bfh) \;:=\; \sum_{1 \le i < j \le L} \left\lfloor \frac{\deg(h_i + h_j)}{2} \right\rfloor.
+\]
+On a compatible tuple, the system $d_i^2 \mid (F + h_i)$ ($1 \le i \le L$) is equivalent to the single congruence $\Dlcm^2 \mid (F + r)$. When $2k_{\mathrm{lcm}}\le n$, writing $F = \Dlcm^2 G + r$ ($r\in V_{2k_{\mathrm{lcm}}}$, $G \in \M_{n - 2k_{\mathrm{lcm}}}(\Ftwo)$) puts each factor in dilated form $(F + h_i)/d_i^2 = (\Dlcm/d_i)^2 G + (r + h_i)/d_i^2$.
+
+\begin{lemma}[Compatible-tuple degree budget and multiplicity bound]
+\label{lem:compat-budget}
+For every CRT-compatible monic tuple $\mathbf{d} = (d_1, \dots, d_L)$ with $k_{\mathrm{lcm}} = \deg \Dlcm(\mathbf{d})$,
+\begin{equation}
+\label{eq:compat-count}
+\begin{aligned}
+&\sum_{i=1}^L \deg d_i \;\le\; k_{\mathrm{lcm}} + B(\bfh), \\
+&\#\bigl\{\mathbf{d} \text{ compatible for } \bfh : \deg \Dlcm(\mathbf{d}) = k_{\mathrm{lcm}}\bigr\} \;\le\; \bigl(k_{\mathrm{lcm}} + B(\bfh) + 1\bigr)^L\, 2^{k_{\mathrm{lcm}} + B(\bfh)}.
+\end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+At each monic irreducible $P$, write $e_i := v_P(d_i)$ and $e_{\max} := \max_i e_i = v_P(\Dlcm)$. Ordering indices $e_{i_1} \ge e_{i_2} \ge \cdots \ge e_{i_L}$, each $j \ge 2$ satisfies $2 e_{i_j} = 2\min(e_{i_1}, e_{i_j}) \le v_P(h_{i_1} + h_{i_j})$, so $\sum_{i=1}^L e_i \le e_{\max} + \sum_{a < b} \lfloor v_P(h_a + h_b)/2 \rfloor$. Multiplying by $\deg P$ and summing over~$P$ gives $\sum_i \deg d_i \le k_{\mathrm{lcm}} + B(\bfh)$. Each total degree $s \le k_{\mathrm{lcm}} + B(\bfh)$ admits at most $(s+1)^{L-1}$ degree compositions, each with $2^s$ monic tuple choices. Summing the geometric bound gives~\eqref{eq:compat-count}.
+\end{proof}
+
+\subsection{Square-Dilation Invariance and Globally Dilated-Shift AP M\"obius Chowla}
+\label{sec:liouville-gauge}
+
+The quadratic dilations $(\Dlcm/d_i)^2$ change the local double-Frobenius phase at the good simple primes $P \nmid d_i$. In characteristic~$2$ this distortion is at most quadratic, so it vanishes under three differencing steps and no extra Cauchy--Schwarz steps are needed.
+
+\begin{proposition}[Square-dilation invariance]
+\label{prop:quad-dilation-gauge}
+Let $\mathbf d$ be CRT-compatible for $\bfh$ with witness $r$ and $D_{\mathrm{lcm}}=\operatorname{lcm}_i d_i$. On $F=F_0^2+TF_1^2\equiv r\pmod{D_{\mathrm{lcm}}^2}$, set $h_i=u_i^2+Tv_i^2$, $A_i=(F_0+u_i)/d_i$ and $M_i=(F_1+v_i)/d_i$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item At a simple prime $P\parallel M_i$ with $P\nmid d_i$, the quotient and the undivided local characters differ, after the coordinate change induced by multiplication by $d_i$, by a Boolean phase of degree at most~$2$. They have the same support.
+\item If also $P\mid D_{\mathrm{lcm}}$, the pole coordinate is constant on the congruence coset. A pole gives a zero local factor throughout that coset. Otherwise three differences along the AP norm kernel give $1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Write $d_i=e^2+Tf^2$ and split $A_i=A^2+TB^2$ and $M_i=C^2+TD^2$. In $E_P$ set $x=A+\sigma_P^2B$, $y=B+\sigma_P D$ and $\rho=e+\sigma_P^2 f\ne0$. Since $C=\sigma_P^2D$ in $E_P$, multiplication of the two split inputs by $d_i$ sends $(x,y,D)$ to $(\rho x,\rho y+fx,\rho D)$. For $x\ne0$, the change in the argument of the trace in~\eqref{eq:pure-cube} is
+\[
+ D^{-2}\bigl(\eta y^2+\eta^2xy+\eta^3x^2\bigr),\qquad \eta=f/\rho.
+\]
+The pole condition is unchanged. If $P\mid D_{\mathrm{lcm}}$ and $P\nmid d_i$, then $A_i\bmod P$ and hence $x$ are fixed by the congruence. On a non-pole coset the remaining cubic in $y$ has identically zero third additive difference, so the multiplicative difference is $1$. See also \path{chiDilSingleP_eq_undilated_mul_quad} and \path{deltaList_three_chiDilSingleP_shared_eq_one} in Part28b1DilatedLocalEngine.
+\end{proof}
+
+\begin{theorem}[Global dilated-shift AP M\"obius Chowla]
+\label{thm:global-dilated-ap}
+Let $L \ge 1$ and $\bfh \in A_2^L$ be pairwise distinct. There exists $C(\bfh) > 0$ such that for every $n \ge 1$, every CRT-compatible monic tuple $\mathbf{d} = (d_1, \dots, d_L)$ with $k_{\mathrm{lcm}} = \deg \Dlcm(\mathbf{d})$ satisfying $3 k_{\mathrm{lcm}} \le \lfloor n/2 \rfloor$, and every $r \in A_2$ with $d_i^2 \mid (r + h_i)$ for all~$i$,
+\begin{equation}
+\label{eq:global-dilated-ap}
+\frac{1}{2^{n - 2 k_{\mathrm{lcm}}}} \sum_{F_1 \in V_{\lfloor n/2 \rfloor + 1}} \left|\sum_{\substack{F \in \M_n(\Ftwo),\; \Dlcm^2 \mid (F + r) \\ \operatorname{split}_1(F) = F_1}} \prod_{i=1}^L \mu\!\left(\frac{F + h_i}{d_i^2}\right)\right| \;\le\; C(\bfh)\,\frac{k_{\mathrm{lcm}} + 1}{n}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $D=\Dlcm$, $k=\deg D$ and $m=\lfloor n/2\rfloor$. Choose the witness of degree $<2k$ (with $r=0$ if $D=1$). Splitting $r=r_0^2+Tr_1^2$ gives $F_0=r_0+DG_0$ and $F_1=r_1+DG_1$. The two variable coordinates have widths $m-k,m-k$ in even degree, with $G_0$ monic, and $m+1-k,m-k$ in odd degree, with $G_1$ monic. The normalizing denominator is exactly $2^{n-2k}$. For the $i$-th factor the quotient coordinates are
+\[
+ (D/d_i)G_0+(r_0+u_i)/d_i,\qquad
+ (D/d_i)G_1+(r_1+v_i)/d_i.
+\]
+Each is an affine form in the appropriate free coordinate. For $P\nmid D$, the first form induces an invertible local map. Proposition~\ref{prop:quad-dilation-gauge} describes its effect on the phase. For $P\mid D$ and $P\nmid d_i$, the quotient is constant modulo $P^2$ as $F$ varies on the progression. If it vanishes modulo $P^2$, the factor vanishes. Otherwise these primes and the remaining primes dividing $D$ are accounted for in the absorbed period. The conductor degree is $k$, even though the multipliers $D/d_i$ vary with $i$.
+
+The normalized fibre mean is at most one, so bounded $m$ and $m<100Lk$ are covered by increasing the constant. For the other cases we use the progression slice estimate \path{ap_unified_slice_L1} in Part25c2F and the norm-kernel reductions in Part28b3GlobalDilatedMobius. The odd normalization is an outer average over monic $G_1$ of degree $m-k$ with an inner average of size $2^{m+1-k}$. The odd norm-kernel reduction gives the slice estimate with width parameter $m+1$ and codimension parameter $1$. Thus its contribution is $O_{\bfh}((k+1)/m)$.
+
+For even $n=2m$, write $\deg F_1=m-\nu$ on the nonzero derivative slices. For $1\le\nu\le K_{\max}:=\lceil\log_2 m\rceil+1$, the parameter $G_1$ has degree $m-k-\nu$. These slices have exact weight $2^{-\nu}$ in the outer progression average. The weight of the complement, including any zero derivative, is $2^{-K_{\max}}$. The infinity phase is constant on sub-boxes of width parameter $m-2\nu+1$ by Theorem~\ref{thm:doublefrob-phi}. The even norm-kernel reduction applies the progression slice estimate with this width and codimension parameter $\nu$. Its bound for the normalized slice is $O_{\bfh}((k+1)\nu^2/m)$. The loss in degree of a quotient derivative is $\deg d_i\le k$, and the common progression modulus in the norm coordinate is $D$.
+
+For clarity, the analytic inputs give these odd and even estimates through \path{dilated_ap_odd_fibre_avg_le_vdc}, \path{dilated_ap_even_fibre_avg_le_vdc}, and the subsequent slice bounds in Part28b3GlobalDilatedMobius. One may take $j_0=\lceil(2^{6L+6}+8)\log_2m\rceil$, $h_*=4(\lceil\log_2m\rceil+1)$ and $D_0=\lfloor m/(24L)\rfloor$. With $m$ sufficiently large, these give $j_0+h_*\le D_0$, $(2L+1)j_0\le m/20$, and $\deg B_{\mathrm{bad}}+L(h_*+D_0)\le m/12$. The squarefull and smooth tails are $O_{\bfh}(m^{-2})$. The bound \path{thm_global_dilated_ap_chowla} records the two resulting parity estimates with the same fibre normalization as~\eqref{eq:global-dilated-ap}.
+
+Using $\sum_{\nu\ge1}\nu^2 2^{-\nu}=6$ and bounding the discarded even slices by $2^{-K_{\max}}\le m^{-1}$ gives $O_{\bfh}((k+1)/m)$ also for even $n$. Since $n\le3m$ when $m\ge1$, this proves~\eqref{eq:global-dilated-ap}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:main-liouville}}
+\label{sec:proof-liouville}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-liouville}]
+For part~(i), we may assume $n>\max_i\deg h_i$ so that every $F+h_i$ is nonzero and monic of degree $n$. The remaining finitely many degrees are absorbed by the trivial bound.
+
+\emph{Part~(i).} Expanding $\prod_{i=1}^L \lambda(F + h_i)$ by~\eqref{eq:lambda-sqdiv} over CRT-compatible tuples $\mathbf{d}$ ($\deg d_i \le \lfloor n/2 \rfloor$) and grouping by $k_{\mathrm{lcm}} = \deg \Dlcm(\mathbf{d})$, we split $k_{\mathrm{lcm}}$ into three ranges:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \emph{Main range ($k_{\mathrm{lcm}} \le \lfloor n/2 \rfloor / 3$):} Each compatible tuple occupies density $2^{-2 k_{\mathrm{lcm}}}$ inside $\M_n(\Ftwo)$ and satisfies Theorem~\ref{thm:global-dilated-ap}. By Lemma~\ref{lem:compat-budget}, the total contribution is at most
+\[
+\frac{C(\bfh)\, 2^{B(\bfh)}}{n} \sum_{k_{\mathrm{lcm}} = 0}^{\lfloor n/6 \rfloor} \bigl(k_{\mathrm{lcm}} + B(\bfh) + 1\bigr)^L (k_{\mathrm{lcm}} + 1)\, 2^{-k_{\mathrm{lcm}}} \;\ll_{\bfh}\; \frac{1}{n}.
+\]
+\item \emph{Intermediate range ($\lfloor n/2 \rfloor / 3 < k_{\mathrm{lcm}} \le \lfloor n/2 \rfloor$):} Using the trivial bound $2^{-2k_{\mathrm{lcm}}}$ per tuple and Lemma~\ref{lem:compat-budget} yields at most $2^{B(\bfh)} \sum_{k > n/6} (k + B(\bfh) + 1)^L 2^{-k} \ll_{\bfh} (n+1)^L 2^{-n/6} \ll_{\bfh} n^{-1}$.
+\item \emph{Large-lcm range ($k_{\mathrm{lcm}} > \lfloor n/2 \rfloor$):} For each $F \in \M_n(\Ftwo)$, at most one tuple $\mathbf{d}$ satisfies $d_i^2 \mid (F + h_i)$ with $(F + h_i)/d_i^2$ squarefree (the maximal square parts). If $\deg \Dlcm(\mathbf{d}) > \lfloor n/2 \rfloor$, pigeonhole gives some $i_0$ with $\lfloor n/(2L) \rfloor < \deg d_{i_0} \le \lfloor n/2 \rfloor$; summing exact congruence counts $2^{n - 2j}$ over $i_0 \le L$, $\lfloor n/(2L) \rfloor < j \le \lfloor n/2 \rfloor$, and $d_{i_0} \in \M_j(\Ftwo)$ bounds the entire range by $L \cdot 2^{-\lfloor n/(2L) \rfloor} \le 4 L^2 / n$.
+\end{enumerate}
+Summing the three ranges proves~\eqref{eq:main-liouville-chowla}.
+
+\emph{Part~(ii).} Using the one-point expansion $\lambda(F) = \sum_{d^2 \mid F} \mu(F/d^2)$:
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{Bounded-ANF Sarnak and Walsh $L^\infty$:} Multiplication by $d^2$ is $\Ftwo$-linear, so the phase $\Phi(d^2 G)$ has ANF degree at most that of $\Phi$. Take $R_0=\lceil\log_2(n+1)\rceil$. For large $n$ and $\deg d\le R_0$, the quotient degree $n-2\deg d$ is at least $n/2$. Theorem~\ref{thm:main-applications}(B) with $L=1$ bounds each normalized quotient average by $O(2^{\dANF}/(n+1))$. The weights $2^{-2\deg d}$ sum to at most $2$ over all monic $d$. For $\deg d>R_0$, the same weights give a total $O(2^{-R_0})=O((n+1)^{-1})$ by the trivial bound for each quotient average. Bounded $n$ are absorbed in the constant. Additive $\Phi$ give the Walsh bound, which together with Parseval yields $\|\lambda_n\|_{U^2}^4\ll(n+1)^{-2}$.
+\item \emph{Pointwise AP and level-$1$ BDH:} Fourier expansion over finite exponent-$2$ additive groups converts the Walsh $L^\infty$ bound to pointwise classes and progressions $F \equiv a \bmod M$. For $\cB_\lambda(n, R)$, expanding the square gives the exact identity
+\[
+\cB_\lambda(n, R) \;=\; 2^{R-n} \E_{F \in \M_n(\Ftwo)}[\lambda(F)^2] + 2^{-n} \sum_{0 \neq U \in V_n} \tau_R(U)\, \E_{F \in \M_n(\Ftwo)}[\lambda(F)\lambda(F+U)],
+\]
+where $\tau_R(U) = \#\{M \in \M_R : M \mid U\}$. Applying Cauchy--Schwarz between $\sum_{U \neq 0} \tau_R(U)^2 \le (R + 1) 2^n$ and $\sum_U (\E_F \lambda(F)\lambda(F+U))^2 = 2^n \|\lambda_n\|_{U^2}^4 \ll 2^n/(n+1)^2$ yields $\cB_\lambda(n, R) \ll 2^{R-n} + \sqrt{R+1}/(n+1)$.
+\item \emph{Gowers $U^s$ norms and Frobenius-box square density:} Notice $d^2 \mid (u^2 + T v^2) \iff d \mid u$ and $d \mid v$, giving exact density $2^{-2\deg d}$ on $V_{H_0} \times V_{H_1}$ ($H_0, H_1 \ge \deg d$). Only the maximal monic square divisor can contribute a nonzero M\"obius term to~\eqref{eq:lambda-sqdiv}. The proportion of polynomials with a monic square divisor $d^2$ of degree $2\deg d>2R_{\mathrm{tr}}$ is at most $\sum_{j>R_{\mathrm{tr}}}2^{-j}$. Bounding all but one vertex of the defining cube product by one then gives the truncation error $\|\lambda_n - \lambda_{n, R_{\mathrm{tr}}}\|_{U^s}^{2^s} \le 2^{-R_{\mathrm{tr}}}$, while affine-support Gowers transport and Theorem~\ref{thm:main-applications}(D) yield $\|\lambda_{n, R_{\mathrm{tr}}}\|_{U^s}^{2^s} \ll_s (\sum_{j \le R_{\mathrm{tr}}} \rho_s^j)^{2^s} / n^2$ with $\rho_s := 2 \cdot 2^{-2(s+1)/2^s}$. Since $\rho_3 = 1$ and $\rho_s^{2^s} = 2^{2^s - 2s - 2} > 1$ for $s \ge 4$, balancing at $R_{\mathrm{tr}} = 2\lfloor \log_2 n \rfloor$ ($s = 3$) and $R_{\mathrm{tr}} = \lfloor (2\lfloor \log_2 n \rfloor)/(2^s - 2s - 1) \rfloor$ ($s \ge 4$) yields all three Gowers bounds.
+\end{itemize}
+\end{proof}
+
+% ============================================================================
+\section{\texorpdfstring{Four Quantitative Applications for $\mu$ over $\Ftwo[T]$}{Four Quantitative Applications for mu over F2[T]}}
+\label{sec:applications}
+
+We now prove parts (A)--(D) of Theorem~\ref{thm:main-applications} over $A_2 := \Ftwo[T]$, writing $f_{\bfh}(F) = \prod_{i=1}^L \mu(F + h_i)$ and $f_{\bfh, n}(x) = f_{\bfh}(T^n + x)$ on $V_n$.
+
+\subsection{Short Intervals and Anisotropic Frobenius Boxes (Theorem~\ref{thm:main-applications}(A))}
+\label{sec:app-short-int}
+
+Write $I_{\bfh}(A, B; H_0, H_1) := \E_{F_1 \in B + V_{H_1}} |\E_{F_0 \in A + V_{H_0}} f_{\bfh}(F_0^2 + T F_1^2)|$. Under Frobenius splitting, an interval $F_* + V_{H_{\mathrm{int}}}$ centered at $F_* = A^2 + T B^2$ maps bijectively onto $(A + V_{\lceil H_{\mathrm{int}}/2 \rceil}) \times (B + V_{\lfloor H_{\mathrm{int}}/2 \rfloor})$, so the absolute interval mean is bounded by $I_{\bfh}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-applications}(A)]
+Set $n=2m+1$. For a prime of degree at least $m_{\mathrm{box}}$, the norm-kernel subgroup on a balanced box is trivial, since $N$ takes values of degree strictly less than $m_{\mathrm{box}}$. Such primes have to be counted in the outer interval. If $e\le H_1$, a monic divisor of degree $e$ imposes a condition of probability $2^{-e}$ on $B+V_{H_1}$. If $e>H_1$, the estimate of at most one representative for an individual divisor is insufficient when summed over the divisors. Instead write $F_1+v_i=aP$. For each monic cofactor $a$ of degree $m-e$, the congruence on $F_1$ fixes an affine interval for $P$ of dimension $H_1-\deg a$ when $\deg a\le H_1$. This keeps a long prime variable even when the modulus $P$ is longer than the original interval.
+
+For two distinct shifts, write $F_1+v_i=A_iP_i$ and let $g=\gcd(A_1,A_2)$. Then $g\mid v_1+v_2$, and with $w_i=A_i/g$ the reduced equation is $w_1P_1+w_2P_2=(v_1+v_2)/g$. Since $(w_1,w_2)=1$, solutions from a particular pair $(\alpha_0,\beta_0)$ have the form $(\alpha_0+w_2U,\beta_0+w_1U)$. The parameter is cut out by the remaining degree and interval conditions. For primitive forms, a prime dividing a slope gives no root for that form, and primes dividing the determinant can identify the two roots. This is why the sieve separates the exceptional local factors. If a form has a fixed prime divisor and its values are required to be prime, the possible prime value is confined to that divisor, up to units. These cases enter the short-box estimates separately.
+
+With $H_0=\lceil(n-\Delta)/2\rceil$, $H_1=\lfloor(n-\Delta)/2\rfloor$ and $6\Delta\le n$, the normalized short-box estimate in Part25a2IsotropicShortInterval gives $O_{\bfh}((\Delta+1)/n)$. In the anisotropic range the inner box is full and $H_1-m/2\ge\delta m$. The cofactor intervals for the two midpoint primes can then be sieved at a dimension $\gg_\delta m$; the corresponding normalized short-box estimate in Part25a3AnisotropicThreeFourths gives $O_{\bfh,\delta}(n^{-1})$. In both estimates the short-box normalization is $2^{-H_1}$ for the outer average and $2^{-H_0}$ for each inner sum, as in $I_{\bfh}$. The formal statements are \path{thm_isotropic_short_interval_chowla} and \path{thm_anisotropic_short_interval_chowla}.
+\end{proof}
+
+\subsection{Bounded-Degree ANF Sarnak Estimates and Additive Polynomial Phases (Theorem~\ref{thm:main-applications}(B))}
+\label{sec:app-anf-sarnak}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-applications}(B)]
+Write $D=\dANF$, and take the supremum separately on each fibre. Pulling the phase back by the affine Frobenius map does not increase $D$. The local elimination still takes three differences per bin. If $k=3t+1$, insert $e=\max(0,D-(3t+2))$ free differences before the final completion, so $k+e+1\ge D$. Their positions do not remove the three assigned directions from any bin. In the final cube the phase is a constant sign, and the same residue counts apply with $k+e$ outer directions.
+
+The numerical averaging input is the extra-difference degree-window estimate \path{unified_regime_L1_bound_extra} in Part25b3BExtraRegimeBounds. On a monic derivative slice of degree $d$, it bounds a function in $[0,1]$ dominated for every split by the extra-difference VdC bound by $O_{\bfh}(K_{\mathrm{eff}}2^D/m)$, under $20LK_{\mathrm{eff}}\le m$, $m/2\le b\le d+1\le m+1$ and $d+1-b\le 2K_{\mathrm{eff}}$. The dependence on $D$ enters both the threshold for a prime degree and the root exponent. In the nontrivial range put $R=m/2^D$. The numerical bound uses $2^{-j_0}\le R^{-8\cdot2^{6L+2+D}}$ in the range where this cutoff fits, and sums the degree-gap term with geometric ratio $2^{-1/2^{6L+2+D}}$. The geometric sum costs $O_L(2^D)$; the small-prime tail is controlled using divisibility by products of distinct small primes of total degree at most $d$. When $R$ is bounded, the bound follows from the trivial bound one. This estimate applies to the fibrewise supremum because the split bounds are uniform over the phases on the given fibre.
+
+For odd degree use the full inner box, $b=m+1$, $d=m$ and $K_{\mathrm{eff}}=1$. For even degree use $d=m-\kappa$, $b=m-2\kappa+1$ and $K_{\mathrm{eff}}=\kappa$ on the shallow slices. Their weights are $2^{-\kappa}$, and $\sum_{\kappa\ge1}\kappa2^{-\kappa}=2$. The deeper slices and the zero derivative have exponentially small total weight. This proves $W_{\bfh}(n,D)\ll_{\bfh}2^D/n$.
+
+Finally, for any $P(Z) = \sum_{j=0}^b c_j Z^j \in A_2[Z]$ and additive $\ell \colon A_2 \to \Ftwo$, the binary expansion $j = \sum_{u \in S(j)} 2^u$ gives $F^j = \prod_{u \in S(j)} F^{2^u}$, so $\ell(P(F))$ has ANF degree at most $\max(1, \max_{j \le b} |S(j)|)$. Since $|S(j)| = w$ forces $j \ge 2^w - 1$, we have $2^{\dANF} \le 2(b+1)$, proving $|\E_{\M_n} f_{\bfh}(F)(-1)^{\ell(P(F))}| \ll_{\bfh} (b+1)/n$.
+\end{proof}
+
+\subsection{\texorpdfstring{Arithmetic Progressions and Level-$1$ BDH Second Moment (Theorem~\ref{thm:main-applications}(C))}{Arithmetic Progressions and Level-1 BDH Second Moment}}
+\label{sec:app-ap-bdh}
+
+Write $a=a_0^2+Ta_1^2$. The congruence modulo $S^2$ is equivalent to $S\mid F_0-a_0$ and $S\mid F_1-a_1$. The remaining condition modulo $M_{\mathrm{sf}}$ is
+\[
+\frac{F_0-a_0}{S}+\sqrt T\,\frac{F_1-a_1}{S}\equiv0\pmod{M_{\mathrm{sf}}}.
+\]
+The square root is unique in the squarefree quotient, so this specifies $F_0\bmod J$ once $F_1$ is fixed.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-applications}(C)]
+\emph{Pointwise AP bound.} Put $m=\lfloor n/2\rfloor$. The normalized mean is at most one, so the range $m<100L\deg J$ is absorbed in the constant. For a fixed admissible $F_1$ the inner box is restricted by $F_0\bmod J$. Its norm directions have $J\mid N(\delta)$. For completion modulo $Q_*$, $\gcd(J,Q_*)=1$, any direction in this kernel reducing to zero in both coordinates modulo $Q_*$ has norm divisible by $JQ_*^2$. It vanishes when $\deg J+2\deg Q_*\ge b$. The restricted norm box has $2^{b-\deg J}$ elements for $\deg J\le b$. This supplies the normalization and injectivity for the AP completion. The AP slice-count estimates control the squarefull, smooth and high-prime contributions with the progression measure. In particular Part25c2PointwiseAPChowla, \path{thm_ap_char2_chowla_pointwise}, gives $O_{\bfh}((\deg J+1)/n)$ for the outer sum of absolute fibre sums divided by $2^{n-\deg M}$.
+
+\emph{Moving-shift uniformity and Level-$1$ BDH.} We use the uniform Walsh estimate \path{lem_uniform_large_shift_walsh_linfty} in Part25c3UniformShiftAndBDH. Its constant depends only on the number of shifts. The distinct shifts can have degree as large as $n-1$, so primes in their differences must be included in the exceptional-factor count at the varying shifts. A fixed degree bound for the shifts would not suffice for the second-moment expansion below. Changing the character's origin from $V_n$ to $T^n+V_n$ changes only a constant sign. Thus for $L\ge1$, $k_0\ge0$, $n\ge1$ and pairwise distinct shifts $u_1,\ldots,u_{L2^{k_0}}$ of natural degree $<n$,
+\begin{equation}
+\label{eq:uniform-moving-shift}
+\left|\E_{F \in \M_n(\Ftwo)} (-1)^{\gamma(F)} \prod_{i=1}^{L 2^{k_0}} \mu(F + u_i)\right| \;\le\; \frac{C(L, k_0)}{n}.
+\end{equation}
+Expanding the square in $\cB_{\bfh}(n, R)$ and writing $U = F + F' \in V_n$ (so $M \mid U$) gives, for $1 \le R < n$,
+\[
+\cB_{\bfh}(n, R) \;=\; 2^{R-n} \E_{F \in \M_n(\Ftwo)}[f_{\bfh}(F)^2] + 2^{-n} \sum_{0 \neq U \in V_n} \tau_R(U)\, \E_{F \in \M_n(\Ftwo)}\bigl[f_{\bfh}(F) f_{\bfh}(F + U)\bigr].
+\]
+The diagonal term is at most $2^{R-n}$. Off-diagonal shifts $h_i$ and $h_j + U$ collide for at most $L^2$ values $U = h_i + h_j$, contributing at most $L^2 2^{R-n}$. On every non-colliding $U \in V_n$ (when $n > \max_i \deg h_i$),~\eqref{eq:uniform-moving-shift} with $k_0 = 1$ bounds the correlation by $C(L, 1)/n$. Since $\sum_{U \in V_n} \tau_R(U) = 2^R \cdot 2^{n-R} = 2^n$, the off-diagonal sum is at most $C(L, 1)/n$, proving $\cB_{\bfh}(n, R) \ll_{\bfh} 2^{R-n} + n^{-1}$.
+\end{proof}
+
+\subsection{\texorpdfstring{All-Order Gowers $U^s$ Uniformity and the Generalized von Neumann Inequality (Theorem~\ref{thm:main-applications}(D))}{All-Order Gowers Us Uniformity and the Generalized von Neumann Inequality}}
+\label{sec:app-gowers}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-applications}(D)]
+For $s \ge 2$, write $k_0 := s - 2$. By inductive cube reduction, $\|f_{\bfh, n}\|_{U^s(V_n)}^{2^s}$ equals the average over $u_1, \dots, u_{k_0} \in V_n$ of $\| \Delta_{u_1}\cdots\Delta_{u_{k_0}} f_{\bfh, n} \|_{U^2(V_n)}^4$. For $n > \max_i \deg h_i$, each difference involves $L 2^{k_0}$ shifts $h_i + \sum_{j=1}^{k_0} \omega_j u_j$ of natural degree $< n$, which collide only when $\sum_{j \in J} u_j = h_i + h_{i'}$ for some nonempty $J \subseteq \{1, \dots, k_0\}$ (total fraction at most $L^2 2^{k_0} 2^{-n} \ll_{L,s} n^{-2}$). On every non-colliding tuple, Fourier inversion on $V_n$ and~\eqref{eq:uniform-moving-shift} give $\|\Delta_{\mathbf{u}} f_{\bfh, n}\|_{U^2}^4 \le \|\widehat{\Delta_{\mathbf{u}} f_{\bfh, n}}\|_{L^\infty}^2 \le C(L, k_0)^2 / n^2$. Taking $2^s$-th roots yields $\|f_{\bfh, n}\|_{U^s(V_n)} \ll_{\bfh, s} n^{-1/2^{s-1}}$.
+
+For the configuration estimate let $s\ge1$, $r=s+1$ and $N=n+D_\Psi$. Take the certificate vectors $v_k$ from the theorem and choose a fixed $M_{\mathrm{vec}}$ so that $Y_k=v_k V_{n-M_{\mathrm{vec}}}$ lies in $V_n^{d_{\mathrm{var}}}$ for every $k$. We can assume $n>M_{\mathrm{vec}}$. Applying Cauchy--Schwarz along $Y_k$ eliminates all factors with $\ell_i(v_k)=0$: these factors, including all their preceding translates, are constant on the cosets of $Y_k$ and have modulus at most $1$. After $r$ steps only the cube product of the distinguished factor is left.
+
+Under $\ell_0$ the base point is uniform on the affine image $b_0+\ell_0(V_n^{d_{\mathrm{var}}})$, and the directions are independently uniform on $W_k=\ell_0(Y_k)$. Each $W_k$ has dimension $n-M_{\mathrm{vec}}$ since multiplication by $\ell_0(v_k)\ne0$ is injective, and the base image contains a translate of $W_k$. Hence all corresponding indices in $V_N$ are at most $2^{D_\Psi+M_{\mathrm{vec}}}$. Expand the indicators of the base coset and the direction subgroups into additive characters and normalize by their densities. A direction character $\chi(h_k)$ is the product $\chi(x+h_k)\overline{\chi(x)}$, so all character weights can be put on cube vertices. The Gowers--Cauchy--Schwarz inequality now bounds each term by the product of the vertex $U^r$ norms. Multiplying a vertex function by a character preserves its $U^r$ norm because $r\ge2$. Taking $2^r$-th roots gives
+\[
+\left|\E_{y\in V_n^{d_{\mathrm{var}}}}\prod_{i<t} f_i(\Psi_{i,n}(y))\right|
+\le C_\Psi\,\bigl\|x\mapsto f_0(T^N+x)\bigr\|_{U^{s+1}(V_N)}
+\qquad (|f_i|\le1).
+\]
+Taking all $f_i=\mu$ and applying the bound just proved at order $s+1$ and with one shift gives $O_{\Psi,s}(n^{-1/2^s})$. The finitely many smaller $n$ are absorbed in the constant.
+\end{proof}
+
+% ============================================================================
+\section{Open Problems and Formal Verification}
+\label{sec:concluding}
+
+\subsection{Open Problems}
+\label{sec:open-problems}
+
+The estimates proved here have since been extended in several directions.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \emph{Rates beyond $n^{-2}$.} Theorem~\ref{thm:main-exp2} gives $O_{q,\bfh}((\log n)^2/n^2)$. Parts~32 and~34 of \href{https://doi.org/10.5281/zenodo.25032015}{Part III, v0.3.0} give superpolynomial decay for full-space M\"obius and Liouville correlations in characteristic~$2$. Part~39x further gives $\exp(-c\sqrt n)$ decay for the untwisted full-space M\"obius correlation, uniformly over distinct shifts of degree $<n$ for sufficiently large $n$, with $c>0$ depending only on $q$ and the number of shifts. An exponential rate $q^{-cn}$ is a further target.
+\item \emph{Moving shifts, Gowers norms, and bounded-degree phases.} The modules \texttt{Part30b} and \texttt{Part30c} of the companion development give exponent-$2$ upgrades of the uniform moving-shift estimate and of the BDH error over $\Ftwo[T]$. Part35 of the archive extends the moving-shift Walsh bound, higher Gowers bounds, fixed-degree ANF estimates and the BDH second moment to all finite fields of characteristic~$2$, with superpolynomial savings in the error terms. The ANF estimates there fix the phase degree before choosing the implied constant.
+\item \emph{Remaining Liouville $\lambda$ gaps:} Obtaining $O((\Delta+1)/n)$ short-interval and anisotropic Frobenius-box bounds for $\lambda$ at arbitrary centers $F_*$ (where $\{G : d^2 G \in F_* + \mathrm{Box}\}$ is empty or an affine Frobenius box, for which uniform quotient-box estimates and a square-divisor tail bound are needed), proving shifted ($L \ge 2$) analogues of Theorem~\ref{thm:main-liouville}(ii), and sharpening the off-diagonal $\lambda$-BDH error from $\sqrt{R+1}/(n+1)$ to $n^{-1}$ remain open.
+\item \emph{Characteristic-$2$ twin primes and binary Goldbach:} Over $\Ftwo[T]$, every irreducible $P \in \M_d(\Ftwo)$ ($d \ge 2$) satisfies $T(T+1) \mid (P + 1)$, making $T^2 + T$ the minimal admissible prime shift; establishing an asymptotic formula for twin-prime pairs $(P, P + T^2 + T)$ in $\M_n(\Ftwo)$ and strong binary Goldbach representations for even-parity multiples $(T^2 + T) \mid F$ lies beyond our unshifted correlation methods.
+\end{enumerate}
+
+\subsection{Formal Verification}
+\label{sec:formalization}
+
+Lean~4 formalizations of the main theorems of this paper are available in the companion repository \href{https://github.com/CappuChira/fq-char2-full-chowla-collapse/tree/14025b636c5397ba9719350473e1b0e2361b17de}{fq-char2-full-chowla-collapse} (Lean~4.36.0, Mathlib commit \texttt{fc4f59e5}). The axiom-check file in the repository runs \texttt{\#print axioms} on each main theorem; the output contains only the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, and \texttt{sorry} is not used. Table~\ref{tab:lean-map} lists the correspondence between the results in the text and the formalization modules.
+
+The next example gives the two estimates in Theorem~\ref{thm:main-exp2}(i) at $q=2$, with proofs omitted. The first declaration bounds the average of absolute fibre sums. The second bounds the absolute value of the full-space sum.
+\begin{leancode}
+noncomputable def muK (F : K[X]) : ℤ :=
+  if Squarefree F then
+    (-1 : ℤ) ^ (UniqueFactorizationMonoid.normalizedFactors F).card
+  else 0
+
+noncomputable def fullSpaceCorrK (K : Type*) [Field K] [Fintype K] [CharP K 2]
+    {L : ℕ} (h : Fin L → K[X]) (n : ℕ) : ℝ :=
+  letI : Fintype (MonicDegK K n) := fintypeMonicDegK K n
+  (1 / (qK K : ℝ) ^ n) *
+    ((∑ F : MonicDegK K n, ∏ i : Fin L, muK (F.1 + h i) : ℤ) : ℝ)
+
+theorem cor_exp2_fibreL1_F2 {L : ℕ} (hL : 1 ≤ L) (h : Fin L → (ZMod 2)[X])
+    (hh : Function.Injective h) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n →
+      fullSpaceFibreL1K (ZMod 2) h n ≤ C * (Real.log (n : ℝ)) ^ 2 / (n : ℝ) ^ 2
+
+\end{leancode}
+\begin{samepage}
+\begin{leancode}
+theorem cor_exp2_corr_F2 {L : ℕ} (hL : 1 ≤ L) (h : Fin L → (ZMod 2)[X])
+    (hh : Function.Injective h) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n →
+      |fullSpaceCorrK (ZMod 2) h n| ≤ C * (Real.log (n : ℝ)) ^ 2 / (n : ℝ) ^ 2
+\end{leancode}
+\end{samepage}
+Here \texttt{fullSpaceFibreL1K} selects the normalized fibre mean of the appropriate parity. The two declarations below are from \mbox{\path{Part29dQuadrantExp2AssemblyFq}} and give the inequalities in~\eqref{eq:main-exp2} for general $q$.
+\begin{itemize}[leftmargin=1.5em]
+\item \path{thm_exp2_fibreL1_char2_chowla_Fq} (fibre mean),
+\item \path{thm_exp2_corr_char2_chowla_Fq} (signed mean).
+\end{itemize}
+
+The material above corresponds to commit \texttt{14025b636c5397ba9719350473e1b0e2361b17de} of the repository (the \texttt{main} branch as of 9~December 2026). To reproduce the check, run the following commands in the \texttt{lean/} directory of the repository:
+\begin{leancode}
+lake --wfail build
+python -B -I verify_axioms.py
+\end{leancode}
+The first step compiles all 135 \texttt{Part*} modules with warnings treated as errors; the second scans the source files for \texttt{sorry} and \texttt{admit} and checks the output of the 1487 \texttt{\#print axioms} commands in the axiom-check file. The repository records its verification at this commit; these commands permit independent verification of the build and axiom dependencies.
+
+The following points about the correspondence between the formalization and the text should be noted. First, Theorem~\ref{thm:2s-chowla} and Corollary~\ref{cor:rademacher} are at present formalized only for $q = 2$ (that is, over $\Ftwo[T]$); the case $q = 2^r$ with $r \ge 2$ has not been formalized. Second, the formalized version of~\eqref{eq:top-slice-exp1} requires $\kappa \le m/(20L)$ and is stated separately for each leading coefficient of~$F_1$. Third, in the Lean statement of the estimate for additive polynomial phases in Theorem~\ref{thm:main-applications}(B), the corollary quantifies its constant after the degree bound~$b$, but its proof takes twice the uniform ANF constant, which is independent of~$b$. Fourth, the same commit also contains the two modules \texttt{Part30b} and \texttt{Part30c}, whose results are not stated in this paper (see open problem~(2) in Subsection~\ref{sec:open-problems}).
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
+\caption{Correspondence between the main results of the paper and the Lean~4.36 formalization modules (\texttt{Char2Chowla.Part*}).}
+\label{tab:lean-map}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{3.9cm}@{}}
+\toprule
+Result & Lean~4.36 modules & Coverage \\
+\midrule
+Theorem~\ref{thm:main-exp2} (\S\S\ref{sec:local-engine}--\ref{sec:exp2-assembly}) & \texttt{Part27a1}--\texttt{Part27b2D}, \texttt{Part29a}--\texttt{Part29d}, \texttt{Part30a} & General $\Fq[T]$ ($q=2^r$, $r\ge 1$) \\
+Theorem~\ref{thm:main-liouville}(i) (\S\ref{sec:liouville}) & \texttt{Part28a1}--\texttt{Part28c} & General-$L$ $\lambda$-Chowla over $\Ftwo[T]$ \\
+Theorem~\ref{thm:main-liouville}(ii) (\S\ref{sec:liouville}) & \texttt{Part26a}--\texttt{Part26p} & $\Ftwo[T]$; ANF/Walsh, pointwise APs, BDH, Gowers bounds \\
+Theorem~\ref{thm:main-applications} (\S\ref{sec:applications}) & \texttt{Part25a1}--\texttt{Part25d3} & Four $\mu$-applications over $\Ftwo[T]$ \\
+Theorem~\ref{thm:2s-chowla} and Cor.~\ref{cor:rademacher} (\S\ref{sec:even-cosets}) & \texttt{Part23a1}--\texttt{Part23c2} (base modules \texttt{Part1}, \texttt{Part3}, \texttt{Part7}, \texttt{Part10}, \texttt{Part12}) & $\Ftwo[T]$ only ($q = 2$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{AI Usage Statement}
+Large language models were used to assist with the exploration of the proofs, the Lean formalization code, and the writing of the manuscript. The Lean statements listed in Subsection~\ref{sec:formalization} have all been checked by the Lean~4 kernel and depend only on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The authors are responsible for the entire content of the paper.
+
+\bibliographystyle{amsplain}
+\bibliography{refs_rev}
+
+\end{document}

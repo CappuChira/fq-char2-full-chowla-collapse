@@ -26,6 +26,8 @@
 
 [Manuscript PDF](paper/main.pdf) · [LaTeX source](paper/main.tex) · [XiaoGuo v2.1 review](XIAOGUO_REVIEW.md) · [Part 29–30 notes](docs/PART29_30_EXP2_NOTES.md)
 
+**Paper I bilingual revision (R4)** · [English PDF](paper/paper-i-r4/en/main_en_rev.pdf) · [中文 PDF](paper/paper-i-r4/zh/main_zh_rev.pdf) · [Complete ZIP](paper/paper-i-r4/chowla-paper1-r4.zip) · [修订说明](paper/paper-i-r4/第四轮修订说明.md)
+
 Lean 4.36 unconditionally checks **1,438 headline theorems across 128 modules (`Parts 1–28c`)** — further extended by recent PRs `#1` and `#3` (`Part29a–Part30c`, [notes](docs/PART29_30_EXP2_NOTES.md)) to **135 `Part*.lean` modules and 1,487 `#print axioms` declarations** (adding the $T$-dual $O_{q,\mathbf{h}}((\log n)^2/n^2)$ exponent-2 breakthrough, prime-fibre $L^1$ averages, uniform moving-shift Goldbach/BDH, and all-order Gowers $U^s$ doubling) — with zero `sorry`, zero `admit`, and only the three standard axioms `[propext, Classical.choice, Quot.sound]`. Highlights include:
 
 - **Complete arbitrary-order, arbitrary-shift $\mu$ Chowla over every $\mathbb{F}_{2^r}[T]$ (`Part24*`, `Part27*`)**: explicit exponent-$1$ bound $O_{q,\mathbf{h}}(1/n)$ for every $r \ge 1$ (down to $q = 2$), every $n \ge 1$, every order $L \ge 1$, and every fixed tuple of pairwise distinct shifts (including arbitrary mixed shifts), using pure characteristic-$2$ Berlekamp--Dalén trace phases with zero $\ell$-adic cohomology, zero Weil--Deligne bounds, and zero Chebotarev input.

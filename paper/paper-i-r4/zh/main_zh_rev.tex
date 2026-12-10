@@ -1,0 +1,1197 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[no-math]{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont[BoldFont=SimHei, ItalicFont=KaiTi, BoldItalicFont=SimHei, SmallCapsFont=SimSun]{SimSun}
+\setCJKsansfont{SimHei}
+\setCJKmonofont{FangSong}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip = 0pt plus 1pt
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{newunicodechar}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{∃}{\ensuremath{\exists}}
+\newunicodechar{∀}{\ensuremath{\forall}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{∑}{\ensuremath{\Sigma}}
+\newunicodechar{∏}{\ensuremath{\Pi}}
+\newunicodechar{∧}{\ensuremath{\wedge}}
+\DefineVerbatimEnvironment{leancode}{Verbatim}{fontsize=\small,frame=single,framesep=2mm}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{xurl}
+\setlength{\emergencystretch}{2em}
+\usepackage[unicode,hidelinks,pdfauthor={H. Y. Wang and Changlong Du},pdfcreator={}]{hyperref}
+
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\proofname}{证明}
+\renewcommand{\contentsname}{目录}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\tablename}{表}
+\renewcommand{\figurename}{图}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{remark}{注}[section]
+
+\numberwithin{equation}{section}
+
+\newcommand{\Fq}{\mathbb{F}_q}
+\newcommand{\Ftwo}{\mathbb{F}_2}
+\newcommand{\Ffour}{\mathbb{F}_4}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\Disc}{\operatorname{Disc}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\bfh}{\mathbf{h}}
+\newcommand{\bfeps}{\boldsymbol{\varepsilon}}
+\newcommand{\Ssqf}{S_{\mathrm{sqf}}}
+\newcommand{\Dsm}{D_{\mathrm{sm}}}
+\newcommand{\Dlcm}{D_{\mathrm{lcm}}}
+\newcommand{\dANF}{d_{\mathrm{ANF}}}
+\newcommand{\aAS}{\alpha_{\mathrm{AS}}}
+\newcommand{\Gram}{\mathrm{Gram}_{L^2}}
+\newcommand{\YFN}{Y_{\mathrm{FN}}}
+
+\title[特征 $2$ 函数域上的 Chowla 相关性]{特征 $2$ 有限域上 $\mathbb{F}_q[T]$ 中 M\"obius 函数与 Liouville 函数的 Chowla 相关性}
+
+\author[H.~Y.~Wang]{H.~Y.~Wang}
+\address{Northeast Agricultural University (NEAU)}
+\email{mianyuanchaofanhenhaochi@neau.edu.cn}
+
+\author[C.~Du]{Changlong Du}
+\address{Independent Researcher \textup{(ORCID: \texttt{0000-0002-2506-2270})}}
+\email{duchanglong666@gmail.com}
+
+\subjclass[2020]{11T55, 11N37, 11T06, 11L07, 11T23}
+\keywords{Chowla 猜想，M\"obius 函数，Liouville 函数，函数域，特征 $2$，Frobenius 拆分，Witt 向量，Walsh--Hadamard 变换，Dickson 定理，Gowers 一致性，Lean~4}
+
+\providecommand{\keywordsname}{}
+\renewcommand{\keywordsname}{关键词}
+\begin{document}
+\hypersetup{pdftitle={特征 2 有限域上 F\_q[T] 中 Möbius 函数与 Liouville 函数的 Chowla 相关性}}
+\special{pdf:docinfo << /Producer () >>}
+
+\begin{abstract}
+固定 $2$ 的幂 $q$。对 $\Fq[T]$ 中任意一组两两不同的移位 $h_1,\dots,h_L$，本文证明
+\[
+\frac{1}{q^n}\sum_{F_1}
+\left|\sum_{F_0}\prod_{j=1}^L \mu(F_0^2+TF_1^2+h_j)\right|
+\ll_{q,\bfh}\frac{(\log n)^2}{n^2},
+\]
+其中 $F_0,F_1$ 遍历 $n$ 次首一多项式的 Frobenius 坐标。此界给出通常 Chowla 平均的同阶衰减，包含 $q=2$ 的情形。当 $n=2m+1$ 时，将外层平均限制在 $m$ 次不可约 $F_1$ 上，也能得到归一化纤维绝对值平均的 $O_{q,\bfh}((\log m)/m)$ 界。
+
+M\"obius 函数的迹公式给出局部立方相位，沿 Frobenius 范数核作三次差分可在好素因子处消去相位。利用 $T$-对偶恒等式交换两个 Frobenius 坐标后得到 Gram 估计，由此无需 $\ell$-adic 上同调即可推出上述纤维界。结合平方因子展开和扩张级数估计，我们在 $\Ftwo[T]$ 上对任意固定的两两不同移位证明了 $O_{\bfh}(1/n)$ 的 Liouville 纤维抵消。本文还证明了导数受限陪集上的偶阶指数抵消，得到偶矩及反跖符号模式的分布结果，并给出相位相关、短区间、算术级数和 Gowers 范数的定量应用。伴随 Lean~4 形式化的覆盖范围见第~\ref{sec:formalization} 节。
+\end{abstract}
+
+\maketitle
+
+% ============================================================================
+\section{引言与主要结果}
+\label{sec:intro}
+
+\subsection{问题背景}
+\label{sec:setting}
+
+设 \(q = 2^r\)（\(r \ge 1\)）为任意 \(2\) 的幂次——特别地\emph{包含最小二元域 \(q = 2\)}——记 \(\M_n(\Fq) \subset \Fq[T]\) 为 \(\Fq[T]\) 中所有首一 \(n\) 次多项式组成的集合（\(|\M_n(\Fq)| = q^n\)）。令 \(\mu \colon \Fq[T] \to \{-1, 0, 1\}\) 表示多项式 M\"obius 函数：当 \(F\) 非零无平方因子且恰有 \(\omega(F)\) 个不同首一不可约因子时取 \((-1)^{\omega(F)}\)，否则取~\(0\)；令 \(\lambda \colon \Fq[T] \to \{-1, 0, 1\}\) 表示完全乘性 Liouville 函数：对 \(F \neq 0\) 取 \(\lambda(F) = (-1)^{\Omega(F)}\)（其中 \(\Omega(F)\) 按重数计首一不可约因子个数），且 \(\lambda(0) = 0\)。
+
+对任意固定整数 \(L \ge 1\) 与任意两两不同的固定多项式移位 \(\bfh = (h_1, \dots, h_L) \in \Fq[T]^L\)，固定 \(q\) 的无加权函数域 Chowla 猜想断言
+\begin{equation}
+\label{eq:chowla-def}
+\frac{1}{q^n} \sum_{F \in \M_n(\Fq)} \prod_{j=1}^{L} \mu(F + h_j) \;\longrightarrow\; 0 \qquad (n \to \infty),
+\end{equation}
+对 Liouville 函数 \(\lambda\) 亦然。
+
+在特征~$2$ 有限域上，任意多项式 \(F \in \Fq[T]\) 按 \(T\) 的奇偶次幂拆分，均有唯一的 \emph{Frobenius 拆分}
+\begin{equation}
+\label{eq:frob-split}
+F(T) \;=\; F_0(T)^2 + T\, F_1(T)^2, \qquad F'(T) \;=\; F_1(T)^2.
+\end{equation}
+由于有限域 \(\Fq\) 是完备域，\(F\) 无平方因子当且仅当 \(\gcd(F, F') = 1\)，按~\eqref{eq:frob-split} 改写即等价于
+\[
+\mu^2(F) = 1 \iff \gcd(F_0, F_1) = 1.
+\]
+奇特征下常用的二次互反律论证在特征~$2$ 下不再适用；本文的论证建立在分解~\eqref{eq:frob-split} 之上。
+
+\subsection{主要定理}
+\label{sec:main-theorems}
+
+下面第一条估计先对每个 $F_1$ 纤维的相关和取绝对值，再作平均，其中 $F_1^2=F'$。等价地，在总相关和中乘以任意满足 $|w|\le1$ 的权 $w(F_1)$，所得界仍一致成立。取 $w$ 为内和的符号就恢复纤维 $L^1$ 界。这一区别也关系到素纤维。$m$ 次不可约 $F_1$ 的密度为 $1/m$ 量级，只按密度限制会损失一个 $m$ 量级的因子。定理~\ref{thm:main-exp2}(ii) 另用同一 Gram 估计，将素纤维均值控制在 $O_{q,\bfh}((\log m)/m)$。
+
+\begin{theorem}[特征 $2$ 下的 M\"obius 相关性]
+\label{thm:main-exp2}
+设 \(q = 2^r\)（\(r \ge 1\)，含 \(q = 2\)），\(L \ge 1\)，\(\bfh = (h_1, \dots, h_L) \in \Fq[T]^L\) 为任意两两不同的多项式移位元组（纯平方式、奇 \(T\)-移位或任意混合移位）。记 \(f_{\bfh}(F) := \prod_{j=1}^L \mu(F + h_j)\)，并在 \(V_n := \{u \in \Fq[T] : \deg u < n\}\) 上置 \(f_{\bfh, n}(x) := f_{\bfh}(T^n + x)\)。则有：
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{指数~\(2\) 的全空间 Chowla 与逐纤维 \(L^1\) 相消：} 对一切整数 \(n \ge 2\)（偶次数 \(n = 2m\) 与奇次数 \(n = 2m+1\) 均成立），
+\begin{equation}
+\label{eq:main-exp2}
+\frac{1}{q^n} \sum_{F_1} \left|\sum_{F_0} f_{\bfh}\bigl(F_0^2 + T F_1^2\bigr)\right| \;\ll_{q,\bfh}\; \frac{(\log n)^2}{n^2},
+\qquad
+\left|\frac{1}{q^n} \sum_{F \in \M_n(\Fq)} f_{\bfh}(F)\right| \;\ll_{q,\bfh}\; \frac{(\log n)^2}{n^2},
+\end{equation}
+其中当 \(n = 2m\) 时外层对 \(F_1 \in V_m\)、内层对 \(F_0 \in \M_m(\Fq)\) 求和，当 \(n = 2m+1\) 时外层对 \(F_1 \in \M_m(\Fq)\)、内层对 \(F_0 \in V_{m+1}\) 求和。按范数 \(X = q^n\) 计，速率为 \(O_{q,\bfh}((\log\log_q X)^2/(\log_q X)^2)\)。
+\item \emph{素纤维 \(L^1\) 相消：} 对奇次数 \(n = 2m+1\)（\(m \ge 2\)），记 \(\cI_m(\Fq) \subset \M_m(\Fq)\) 为所有 \(m\) 次首一不可约多项式之集，\(I_q(m) := |\cI_m(\Fq)|\)，则素导数纤维上的平均满足非平凡相消：
+\begin{equation}
+\label{eq:main-prime-fibre}
+\frac{1}{I_q(m)} \sum_{P \in \cI_m(\Fq)} \frac{1}{q^{m+1}} \left|\sum_{F_0 \in V_{m+1}} f_{\bfh}\bigl(F_0^2 + T P^2\bigr)\right| \;\ll_{q,\bfh}\; \frac{\log m}{m}.
+\end{equation}
+\item \emph{一致二次 ANF Sarnak、全局 Walsh \(L^\infty\) 与 Gowers \(U^2\) 范数：} 对一切代数正规型次数 \(\dANF(\Phi) \le 2\) 的布尔相位 \(\Phi \colon \Fq[T] \to \Ftwo\)（包括所有全局加法特征 \(\gamma \colon \Fq[T] \to \Ftwo\)）与一切 \(n \ge 2\) 一致地有
+\begin{equation}
+\label{eq:main-quad-walsh}
+\begin{aligned}
+&\frac{1}{q^n} \sum_{F_1} \left|\sum_{F_0} f_{\bfh}\bigl(F_0^2 + T F_1^2\bigr)(-1)^{\Phi(F_0^2 + T F_1^2)}\right| \;\ll_{q,\bfh}\; \frac{(\log n)^2}{n^2}, \\
+&\sup_{\gamma : \Fq[T] \to \Ftwo\text{ 加性}} \left|\widehat{f_{\bfh,n}}(\gamma)\right| \;\ll_{q,\bfh}\; \frac{(\log n)^2}{n^2},
+\end{aligned}
+\end{equation}
+进而由 \(V_n\) 上的离散 Walsh--Fourier Parseval 恒等式推出
+\begin{equation}
+\label{eq:main-u2}
+\bigl\|f_{\bfh,n}\bigr\|_{U^2(V_n)} \;\ll_{q,\bfh}\; \frac{\log n}{n}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+将定理~\ref{thm:main-exp2}(i) 特化即得二元 Chowla（\(L=2\)）与任意 \(2^d\) 点超立方体关联；对于精细的固定余维切片 \(\cS_{m, d_1}(\Fq) := \{F = F_0^2 + T F_1^2 \in \M_{2m}(\Fq) : \deg F_1 = d_1\}\)，第~\ref{sec:vdc-packing} 节的多纤维 van der Corput 估计也给出一致的指数~\(1\) 上界（命题~\ref{prop:top-slice-exp1}）：
+\begin{equation}
+\label{eq:top-slice-exp1}
+\frac{1}{|\cS_{m, m-\kappa}(\Fq)|} \sum_{\deg F_1 = m - \kappa} \left|\sum_{F_0 \in \M_m(\Fq)} f_{\bfh}(F_0^2 + T F_1^2)\right| \;\ll_{q,\bfh}\; \frac{\kappa}{m}
+\qquad \bigl(1 \le \kappa \le m/(20L)\bigr).
+\end{equation}
+对 \(\Ftwo[T]\) 上的 Liouville 函数 \(\lambda\)，同一方法（第~\ref{sec:liouville} 节）给出任意阶数与任意移位下的 Chowla 估计，速率为 \(O(1/n)\)，并给出单点推论。
+
+\begin{theorem}[{$\Ftwo[T]$} 上 Liouville 函数的相关性]
+\label{thm:main-liouville}
+在 \(\Ftwo[T]\) 上置 \(\lambda_n(x) := \lambda(T^n + x)\)（\(x \in V_n\)）。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{任意移位的 Liouville Chowla：} 对任意 \(L \ge 1\)、任意两两不同的 \(\bfh = (h_1, \dots, h_L) \in \Ftwo[T]^L\) 与任意 \(n \ge 1\)，
+\begin{equation}
+\label{eq:main-liouville-chowla}
+\frac{1}{2^n} \sum_{F_1} \left|\sum_{F_0} \prod_{j=1}^L \lambda\bigl(F_0^2 + T F_1^2 + h_j\bigr)\right| \;\ll_{\bfh}\; \frac{1}{n},
+\qquad
+\left|\frac{1}{2^n} \sum_{F \in \M_n(\Ftwo)} \prod_{j=1}^L \lambda(F + h_j)\right| \;\ll_{\bfh}\; \frac{1}{n}.
+\end{equation}
+两种奇偶度数下的 $F_0,F_1$ 求和范围与定理~\ref{thm:main-exp2}(i) 相同。
+\item \emph{单点 \(\lambda\) Sarnak、BDH 与各阶 Gowers 一致性：} 对一切 \(n \ge 0\) 与 \(\dANF \ge 1\) 一致成立
+\[
+\sup_{\dANF(\Phi) \le \dANF} \left|\frac{1}{2^n} \sum_{F \in \M_n(\Ftwo)} \lambda(F)(-1)^{\Phi(F)}\right| \;\ll\; \frac{2^{\dANF}}{n+1},
+\qquad
+\sup_{\gamma : \Ftwo[T]\to\Ftwo\text{ 加性}} \left|\widehat{\lambda_n}(\gamma)\right| \;\ll\; \frac{1}{n+1}.
+\]
+对任意 \(R \ge 1\)、任意 \(a \in \Ftwo[T]\) 与首一模数 \(M \in \M_R(\Ftwo)\)，有逐点算术级数估计 \(\bigl|2^{-n}\sum_{F \in \M_n(\Ftwo),\, F \equiv a \bmod M} \lambda(F)\bigr| \ll (n+1)^{-1}\)（按全空间 \(2^{-n}\) 归一化）；对 \(1 \le R < n\)，非中心化 Barban--Davenport--Halberstam 二阶矩满足
+\[
+\cB_\lambda(n, R) \;:=\; \frac{1}{2^{2n}} \sum_{M \in \M_R(\Ftwo)} \sum_{a \in V_R} \left(\sum_{\substack{F \in \M_n(\Ftwo) \\ F \equiv a \bmod M}} \lambda(F)\right)^{\!2} \;\ll\; 2^{R-n} + \frac{\sqrt{R+1}}{n+1}.
+\]
+此外，\(\|\lambda_n\|_{U^2(V_n)} \ll (n+1)^{-1/2}\)；对 \(n \ge 64\) 有 \(\|\lambda_n\|_{U^3(V_n)}^8 \ll (\log_2 n + 1)^8 n^{-2}\) 与 \(\|\lambda_n\|_{U^s(V_n)}^{2^s(2^s-2s-1)} \ll_s n^{-2}\)（\(s \ge 4\)）；且在满足 \(H_0, H_1 \ge \deg d\) 的 Frobenius 盒 \(V_{H_0} \times V_{H_1}\) 内，被 \(d^2\) 整除的精确密度为 \(2^{-2\deg d}\)。
+\end{enumerate}
+\end{theorem}
+
+在 \(\Ftwo[T]\) 上，同一方法还给出 \(\mu\) 的以下四项估计。
+
+\begin{theorem}[{$\Ftwo[T]$} 上 $\mu$ 的四项定量应用]
+\label{thm:main-applications}
+在 \(A_2 = \Ftwo[T]\) 上固定 \(L \ge 1\) 与两两不同的 \(\bfh \in A_2^L\)，置 \(f_{\bfh}(F) = \prod_{j=1}^L \mu(F + h_j)\)。
+\begin{enumerate}[label=\textup{(\Alph*)}]
+\item \emph{各向同性与各向异性短区间：} 对奇次数 \(n = 2m+1\)、\(0 \le \Delta \le n/6\) 与中心 \(F_* = A^2 + T B^2 \in \M_n(\Ftwo)\)，
+\[
+\E_{F_1 \in B + V_{\lfloor (n-\Delta)/2 \rfloor}} \left|\E_{F_0 \in A + V_{\lceil (n-\Delta)/2 \rceil}} f_{\bfh}(F_0^2 + T F_1^2)\right| \;\ll_{\bfh}\; \frac{\Delta + 1}{n};
+\]
+对任意固定 \(0 < \delta < 1/2\)、\(\deg A \le m\)、\(B \in \M_m(\Ftwo)\) 与 \((1/2 + \delta)m \le H_1 \le m\) 一致地，各向异性 Frobenius 盒 \((A + V_{m+1}) \times (B + V_{H_1})\) 上的均值满足 \(O_{\bfh, \delta}(n^{-1})\)。
+\item \emph{有界次数 ANF Sarnak 与加性多项式相位：} 对一切 \(n, \dANF \ge 1\)，记 \(W_{\bfh}(n, \dANF)\) 为逐纤维对 \(\dANF(\Phi) \le \dANF\) 取 \(f_{\bfh}(F)(-1)^{\Phi(F)}\) 绝对均值上确界后的外层 \(F_1\)-平均，则 \(W_{\bfh}(n, \dANF) \ll_{\bfh} 2^{\dANF}/n\)；特别地，对次数 \(\le b\) 的多项式 \(P \in A_2[Z]\) 与加性映射 \(\ell \colon A_2 \to \Ftwo\) 一致成立
+\[
+\left|\E_{F \in \M_n(\Ftwo)} f_{\bfh}(F)\,(-1)^{\ell(P(F))}\right| \;\ll_{\bfh}\; \frac{b + 1}{n}.
+\]
+\item \emph{逐点算术级数与 Level-\(1\) BDH 二阶矩：} 对任意 \(n \ge 1\)、任意首一模数 \(M = S^2 M_{\mathrm{sf}} \in \M_R(\Ftwo)\)（\(M_{\mathrm{sf}}\) 无平方因子，导子 \(J := S M_{\mathrm{sf}}\)）满足 \(3\deg J \le \lfloor n/2 \rfloor\) 且 \(3\deg S \le \lfloor n/2 \rfloor\) 以及任意 \(a \in A_2\)，沿 \(F \equiv a \bmod M\) 的逐纤维 \(L^1\) 均值（以 \(2^{n-\deg M}\) 为分母）为 \(O_{\bfh}((\deg J + 1)/n)\)。进一步，对一切 \(1 \le R < n\)，全模 BDH 二阶矩满足
+\[
+\cB_{\bfh}(n, R) \;:=\; \frac{1}{2^{2n}} \sum_{M \in \M_R(\Ftwo)} \sum_{a \in V_R} \left(\sum_{\substack{F \in \M_n(\Ftwo) \\ F \equiv a \bmod M}} f_{\bfh}(F)\right)^{\!2} \;\ll_{\bfh}\; 2^{R-n} + \frac{1}{n},
+\]
+在次数尺度上达到分配水平~\(1\)（\(R \le n - \lceil \log_2 n \rceil\)）。
+\item \emph{各阶 Gowers 一致性与多项式系数广义 von Neumann 不等式：} 对任意固定 \(s \ge 2\) 与 \(n \ge 1\)，有 \(\|f_{\bfh, n}\|_{U^s(V_n)} \ll_{\bfh, s} n^{-1/2^{s-1}}\)。因此对任意固定 \(s \ge 1\) 和任意复杂度 \(\le s\) 的有限复杂度线性多项式系数构型 \(\{\Psi_{i,n}(y)\}_{0 \le i < t}\)（\(y \in V_n^{d_{\mathrm{var}}}\)），
+\[
+\left|\E_{y \in V_n^{d_{\mathrm{var}}}} \prod_{i < t} \mu\bigl(\Psi_{i, n}(y)\bigr)\right| \;\ll_{\Psi, s}\; n^{-1/2^s}.
+\]
+这里 $t\ge1$，$\Psi_{i,n}(y)=T^{n+D_\Psi}+b_i+\ell_i(y)$，$b_i$ 与线性形式 $\ell_i$ 的系数均为固定多项式；取 $D_\Psi$ 为最大偏置次数与最大系数次数之和加 $2$。复杂度至多 $s$ 指存在 $s+1$ 个多项式向量 $v_k$，每个均满足 $\ell_0(v_k)\ne0$，且对每个 $i\ne0$ 有某个 $k$ 满足 $\ell_i(v_k)=0$。
+\end{enumerate}
+\end{theorem}
+
+当将范围缩小至导数次数受限的陪集族 \(\cF_{m, d}(\Fq) := \{F = F_0^2 + T F_1^2 \in \M_{2m}(\Fq) : \deg F_1 \le d\}\) 及其对偶奇次族 \(\cF_{m, d}^{\mathrm{odd}}(\Fq) := \{F = F_0^2 + T F_1^2 \in \M_{2m+1}(\Fq) : \deg F_0 \le d\}\) 时，Witt--Hensel 二次坍缩与 Dickson 二次特征和定理对所有偶数阶 \(2s\)-关联给出随 \(m\) \emph{指数衰减} 的界。记 \(C_s := \max(2, \sqrt{6s} - 1)\)。
+
+\begin{theorem}[导数受限偶数阶 $2s$-陪集的指数衰减]
+\label{thm:2s-chowla}
+设 \(q = 2^r\)（\(r \ge 1\)，含 \(q = 2\)），\(s \ge 1\)，\(\bfh = (h_1, \dots, h_{2s}) \in \Fq[T]^{2s}\) 两两不同。设 \(\cA \subseteq \cF_{m, d}(\Fq)\) 为任意由陪集数据 \((F_1, F_0 \bmod F_1)\) 决定的子集。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 对任意固定 \(\theta \in (\frac{1}{2}, 1)\) 与 \(d = \lfloor \theta m \rfloor\)，置 \(\delta(\theta) := \min(\theta - \frac{1}{2}, \frac{1-\theta}{2}) > 0\)，有
+\[
+\frac{1}{|\cF_{m, d}(\Fq)|} \left|\sum_{F \in \cA} \prod_{j=1}^{2s} \mu(F + h_j^2)\right| \;\ll_{q,\bfh,s,\theta}\; m^{C_s}\, q^{-\delta(\theta) m}.
+\]
+\item 置 \(H_{\max}(\bfh) := \max_j \deg h_j\)。对任意余维 \(1 \le \kappa \le \frac{m - H_{\max}(\bfh)}{2}\)（\(d_1 = m - \kappa\)，该切片在 \(\M_{2m}(\Fq)\) 中的密度为 \((q-1)q^{-\kappa}\)），以 $|\cS_{m,m-\kappa}(\Fq)|$ 为分母、在 $\cA\cap\cS_{m,m-\kappa}(\Fq)$ 上求和的归一化关联为 \(O_{q,\bfh,s}(m^2 q^{-(m/2-\kappa)} + m^{\sqrt{6s}-1} q^{-\kappa/2})\)；在受限区间 \(1 \le \kappa \le m/3\) 上两项联合简化为 \(O_{q,\bfh,s}(m^{C_s} q^{-\kappa/2})\)。
+\item \emph{奇移位对偶支：} 对两两不同的 \(\tilde{\bfh} \in \Fq[T]^{2s}\) 与移位 \(h_j^{\mathrm{odd}} := T \tilde{h}_j^2\)，结论~\textup{(i)} 与~\textup{(ii)} 原样成立，对应于 \(\cF_{m, d}^{\mathrm{odd}}(\Fq)\) 上任意由奇支陪集数据 \((F_0, F_1 \bmod F_0)\) 决定的子集 \(\cA^{\mathrm{odd}} \subseteq \cF_{m, d}^{\mathrm{odd}}(\Fq)\)。
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[全偶阶 Rademacher 矩与反跖符号模式等分布]
+\label{cor:rademacher}
+设 \(q = 2^r\)，\(\bfh \in \Fq[T]^L\)（\(L \ge 1\)）两两不同，固定 \(\theta \in (\frac{1}{2}, 1)\) 与 \(d = \lfloor \theta m \rfloor\)，记 \(\cF_{m, d}^{\mathrm{adm}}(\Fq) := \{F \in \cF_{m, d}(\Fq) : \mu^2(F + h_j^2) = 1\ \forall j\}\)。则无条件地有 \(|\cF_{m,d}^{\mathrm{adm}}(\Fq)| / |\cF_{m,d}(\Fq)| = c_q(\bfh) + O_{q,L}((d+1)^L q^{-d})\)，其中欧拉积 \(c_q(\bfh) := \prod_P (1 - \nu_{\bfh}(P) q^{-2\deg P}) > 0\)（\(\nu_{\bfh}(P)\) 为 \(h_1, \dots, h_L\) 模 \(P\) 的不同剩余类个数；即便 \(L \ge q\)，该欧拉积仍严格为正）。置 \(S_L(F) := \sum_{j=1}^L \mu(F + h_j^2)\)，并设 \(\varepsilon_1, \dots, \varepsilon_L \in \{\pm 1\}\) 为独立同分布的公平 Rademacher 随机变量。对任意 \(r_0 \ge 1\) 与任意符号向量 \(\bfeps \in \{\pm 1\}^L\)（\(L \ge 2\)），
+\[
+\E_{F \in \cF_{m, d}^{\mathrm{adm}}}\bigl[S_L(F)^{2r_0}\bigr]
+\;=\; \E\!\left[\left(\sum_{j=1}^L \varepsilon_j\right)^{2r_0}\right] + O_{q,\bfh,r_0,\theta}\!\bigl(m^{C_{\min(r_0,\lfloor L/2 \rfloor)}} q^{-\delta(\theta) m}\bigr),
+\]
+且每一对反跖符号模式 \(\{\bfeps, -\bfeps\}\) 具有精确极限密度 \(2^{-(L-1)}\)（误差 \(O_{q,\bfh,\theta}(m^{C_{\lfloor L/2 \rfloor}} q^{-\delta(\theta) m})\)）。
+\end{corollary}
+
+\subsection{已有工作}
+\label{sec:prior-art}
+
+函数域 Chowla 猜想的已有无条件结果大致分属两种渐近体制。在大~\(q\) 极限下（固定~\(n\)，\(q \to \infty\)），Carmon 与 Rudnick~\cite{CarmonRudnick2014} 解决了奇特征情形，Carmon~\cite{Carmon2015} 借助 Berlekamp 特征~$2$ 判别式~\cite{Berlekamp1976} 与 Weil 界处理了特征~$2$ 的大~\(q\) 情形；Bank、Bary-Soroker 与 Rosenzweig~\cite{BankBarySorokerRosenzweig2015} 证明了大~\(q\) 极限下的短区间与算术级数素分布。大~\(q\) 方法无法提供固定~\(q\)（尤其是 \(q=2\)）随 \(n \to \infty\) 衰减的信息。
+
+在固定~\(q\) 极限下，Sawin 与 Shusterman~\cite{SawinShusterman2022} 利用 \(\ell\)-adic 上同调与反常层证明了奇特征下 \(q > p^2 k^2 e^2\) 的 \(k\) 点 Chowla（孪生素数要求 \(q > 685{,}090\, p^2\)）；Sawin~\cite{SawinShusterman2024Acta} 在充分大的固定~\(q\) 上于无平方因子级数中取得了逼近平方根抵消的界；Meilin~\cite{ArXiv240202480} 证明了需满足 \(p > 2m\)（此处 \(m\) 为多项式次数）的 M\"obius--多项式正交性；Bienvenu 与 L\^e~\cite{BienvenuLe2019} 在固定~\(q\) 下证明了 \(\mu\) 与线性相位不相关（带指数级节省），其二次相位结果要求特征 \(p > 2\)。不限特征的另一条路线考虑\emph{对数加权}平均：Klurman、Mangerel 与 Ter\"av\"ainen~\cite{KlurmanMangerelTeravainen2023LogChowla} 证明了任意有限域上的两点对数 Chowla 猜想。函数域方面，近期的预印本分别讨论了截断 M\"obius~\cite{Chatterjee2026TruncatedMobius} 与短和~\cite{FouvryShparlinskiXi2026}。Chen~\cite{Chen2026ShortIntervalsChar2} 对 \(q\) 为 \(2\) 的幂处理了 Bank--Bary-Soroker--Rosenzweig 短区间素多项式计数中遗留的情形 \(\{f + h : \deg h \le 2\}\)（\(\deg f' \le 1\)），其工具是不可约因子个数奇偶性的显式公式；后续预印本~\cite{Chen2026Char2MobiusChowla} 在同一类区间上计算了 M\"obius 和与 Chowla 相关和，并给出常数移位两点相关和不相消的区间例子。这两项工作针对固定次数、误差以 \(q\) 计的短区间（大 \(q\) 型），而本文处理固定~\(q\)、\(n \to \infty\) 的全空间平均，两者的结论互不包含，也不矛盾。
+
+本文固定 $q=2^r$，包含 $q=2$，允许任意固定的两两不同的移位。导数纤维的 $L^1$ 界适用于导数坐标上的限制和加权，另外的 Gram 论证给出更细的素纤维界。证明使用特征~$2$ 的迹相位、范数核差分和 $T$-对偶。对于 $L=1$ 的全空间有符号线性相位平均，Bienvenu--L\^e 的指数界强于本文的多项式界。
+
+\subsection{证明概要}
+\label{sec:overview}
+
+证明分为以下五步。
+
+\smallskip
+\noindent\textbf{1. Frobenius 拆分局部相位与纯特征~$2$ 留数坍缩（第~\ref{sec:local-engine} 节）。}
+在任意 \(\Fq[T]\) 上，Stickelberger--Dal\'en--Swan--Berlekamp 将无平方因子 \(F = F_0^2 + T F_1^2\) 的 \(\mu(F)\) 与 \(2\)-adic Witt 判别式的 \(\Tr_{\Fq/\Ftwo}\) 类（等价地，纯特征~$2$ 的 Lagrange--Newton 留数迹公式）联系起来。引入二次 Frobenius 拆分 \(F_0 = A^2 + T B^2\)、\(F_1 = C^2 + T D^2\) 将相关性 \(\prod_j \mu(F + h_j)\) 分解为无穷远点布尔相位 \(\Phi^\infty\) 与互素单素因子上的局部特征 \(\chi_P(a,b) = (-1)^{\Tr((b+\sigma D)^3/(D^2(a+\sigma^2 b)))}\)（极点处零延拓）。借助 Laurent 留数公式，在余维 \(c \le 2\kappa - 1\) 的平衡子盒 \(U_{\mathrm{bot}} = V_\alpha \times V_\beta\) 上 \(\Phi^\infty\) 保持常值。
+
+\smallskip
+\noindent\textbf{2. 三步 Frobenius 范数立方相位消去（第~\ref{sec:local-engine}--\ref{sec:vdc-packing} 节）。}
+在特征~$2$ 下 \(3! = 6 \equiv 0\)。只要三个差分化方向 \(\delta_1, \delta_2, \delta_3\) 落在局部范数核子群 \(\YFN(P) := \{(\delta_A, \delta_B) \in U_{\mathrm{bot}} : P \mid (\delta_A^2 + T \delta_B^2)\}\) 中，全部八个平移点就共享同一极点坐标 \(a + \sigma^2 b \bmod P\)，于是三阶差分 \(\Delta_{\delta_1}\Delta_{\delta_2}\Delta_{\delta_3}\) 将立方分子恒等消零。沿贪心装箱得到的 \(t \le 4L\) 个大素因子箱 \(B_1, \dots, B_t\) 迭代三步差分，再依托三情形选取得到的目标 \(Q_*\) 与引理~\ref{lem:3step-cubic-annihilation}(ii) 的局部 Walsh 完成步，可将好行压至 \(O_{q,\bfh,A}(m^{-A})\)，好列对压至 \(O_{q,\bfh}(m^{-4})\)。此外，任何 \(\dANF(\Phi) \le 2\) 的布尔相位在子盒上经过 \(3t + 2 \ge 2\) 步差分后即化为常值 \(\pm 1\)，因此同一论证也给出了定理~\ref{thm:main-exp2}(iii)。
+
+\smallskip
+\noindent\textbf{3. \(T\)-对偶性与 \(2\times 2\) 分块 \(L^2\) 估计（第~\ref{sec:exp2-assembly} 节）。}
+常规单步指数~\(1\) 论证的瓶颈来自丢弃含顶层大素因子 \(\deg P \approx m_{\mathrm{box}}\) 的纤维。为跨越 \(O(n^{-1})\) 进入 \((\log n)^2/n^2\)，我们将含坏素频带、大平方全部分与大 Rankin 尾的坏行集 \(E_1 \subset S_1\) 与坏列集 \(E_0 \subset S_0\) 限制到密度 \(\varrho_1, \varrho_0 = O_{q,\bfh}(\log m / m)\)，并按 \(2\times 2\) 象限拆分行和绝对值均值：
+\[
+(\text{好行 } O(m^{-3})) \;+\; \varrho_1\varrho_0 \;+\; \sqrt{\varrho_1 \cdot \Gram(S_0 \setminus E_0)}.
+\]
+对好列矩阵块 \(\Gram(S_0 \setminus E_0)\) 交换求和次序，并利用特征~$2$ 的 \(T\)-对偶恒等式（\(T \nmid G\) 时 \(\mu(G^2+TH^2) = -\mu((TH)^2+TG^2)\)；\(T \mid G\)、\(T \nmid H\) 时 \(\mu(T^2 G'^2+TH^2) = -\mu(H^2+T G'^2)\)）互换 \(F_0\) 与 \(F_1\) 的角色。若 \(T\) 同时整除 \(G\) 与 \(H\)，则 \(T^2 \mid G^2 + TH^2\)，该项为零；为此先按 \(F_1\) 的常数项把行空间分成子盒，使每个子盒上要么整块贡献为零，要么上述两条恒等式逐点适用。两类线性拉回均保持 \(\YFN(P)\)、保持三步立方消去并诱导 \((\Fq[T]/P)^2\) 上的线性双射，给出 \(\Gram = O_{q,\bfh}(m^{-4})\)。于是 \(\varrho_1\varrho_0 = O((\log m)^2/m^2)\) 与 \(\sqrt{\varrho_1 \Gram} = O(\sqrt{\log m}/m^{5/2})\) 给出~\eqref{eq:main-exp2}，结合 \(I_q(m) \gg q^m/m\) 的 Cauchy--Schwarz 估计即得素纤维定理~\eqref{eq:main-prime-fibre}。
+
+\smallskip
+\noindent\textbf{4. Liouville \(\lambda\) 的平方伸缩不变性（第~\ref{sec:liouville} 节）。}
+用 \(\lambda(F) = \sum_{d^2 \mid F} \mu(F/d^2)\) 展开 \(\prod_{i=1}^L \lambda(F + h_i)\) 得到满足次数预算 \(\sum_i \deg d_i \le \deg \Dlcm + B(\bfh)\) 的 CRT 相容平方因子元组，其商带有二次扩张 \((\Dlcm/d_i)^2\)。在好素因子处，扩张通过单位剪切改变局部坐标，并在固定极点纤维上产生二次相位。沿相应范数核作三次差分可消去附加相位。将扩张级数界对相容元组求和即得 \(\lambda\) 的 Chowla 估计~\eqref{eq:main-liouville-chowla}。
+
+\smallskip
+\noindent\textbf{5. \(2s\)-陪集指数衰减与四项定量应用（第~\ref{sec:even-cosets} 与~\ref{sec:applications} 节）。}
+在定理~\ref{thm:collapse} 的范围 $1\le\kappa\le\deg F_1-H_{\max}(\bfh)$ 内，$\deg F_1=m-\kappa$ 的纤维上，偶数个平方移位具有相同的无穷远相位，故该相位抵消。余下的相位为二次型，用 Dickson 界和核矩引理控制；累积族中次数较低的纤维则用计数控制。由此得到定理~\ref{thm:2s-chowla} 和推论~\ref{cor:rademacher}。将多纤维 van der Corput 估计与仿射盒输运、模数拆分 $M=S^2 M_{\mathrm{sf}}$ 及 Gowers--Cauchy--Schwarz 结合，得到定理~\ref{thm:main-applications}。
+
+\subsection{论文结构}
+\label{sec:organization}
+
+第~\ref{sec:notation} 节给出记号约定与符号表；第~\ref{sec:local-engine} 节建立 Frobenius 局部相位、子盒常值化、三步立方消去与 \(T\)-对偶局部不变性；第~\ref{sec:vdc-packing} 节证明多纤维 VdC 不等式、三情形选取与贪心装箱及任意幂次衰减；第~\ref{sec:exp2-assembly} 节完成定理~\ref{thm:main-exp2} 的 \(2\times 2\) 象限组装；第~\ref{sec:even-cosets} 节证明定理~\ref{thm:2s-chowla} 与推论~\ref{cor:rademacher}；第~\ref{sec:liouville} 节证明 Liouville 定理~\ref{thm:main-liouville}；第~\ref{sec:applications} 节证明四项定量应用定理~\ref{thm:main-applications}；第~\ref{sec:concluding} 节列出开放问题与 Lean~4.36 形式化对照。
+
+% ============================================================================
+\section{符号与约定}
+\label{sec:notation}
+
+本节统一全文的记号。
+
+\subsection{通用约定}
+\label{sec:conventions}
+
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{基域与不定元。} 全文中 \(\Fq\) 专指特征~$2$ 有限域，其中 \(q = 2^r\)（\(r \ge 1\)，包含 \(q = 2\)）。多项式不定元在全文数学推导中统一记为~\(T\)（如 \(\Fq[T]\)、\(\Ftwo[T]\)）。记绝对迹加法特征为 \(\psi_q(z) := (-1)^{\Tr_{\Fq/\Ftwo}(z)}\)。
+\item \emph{次数、多项式盒与期望。} 次数记作 \(\deg F \in \Z_{\ge 0}\)，在次数界假设中约定 \(\deg 0 = 0\)；对 \(b \ge 0\)，记 \(V_b := \{u \in \Fq[T] : \deg u < b\}\)（恒包含~\(0\)，特别地 \(V_0 = \{0\}\) 且 \(|V_b| = q^b\)）。对非空有限集 \(S\)，均匀概率平均记为 \(\E_{x \in S}[\cdot] := |S|^{-1} \sum_{x \in S}(\cdot)\)，示性函数记为 \(\mathbf{1}_E\) 或 \(\mathbf{1}[\mathcal{P}] \in \{0, 1\}\)。
+\item \emph{渐近记号。} 记号 \(f = O_A(g)\) 或 \(f \ll_A g\) 表示存在仅依赖下标参数~\(A\) 的常数 \(C(A) > 0\) 使得 \(|f| \le C(A) g\)。
+\item \emph{记号约定。} 为避免符号混用：\(\kappa\) 专用于切片余维数；\(\Ssqf\) 专用于 \(F_1\) 的平方全部分；\(H_0, H_1\) 专用于 Frobenius 盒宽，而 \(H_{\max}(\bfh)\) 为最大移位次数；\(\dANF\) 为布尔代数正规型次数；\(M\)（\(R = \deg M\)）专用于算术级数/BDH 模数，其分解为 \(M = S^2 M_{\mathrm{sf}}\) 且导子为 \(J = S M_{\mathrm{sf}}\)；\(\Dlcm = \operatorname{lcm}_i d_i\)（次数 \(k_{\mathrm{lcm}} = \deg \Dlcm\)）专用于相容平方因子最小公倍式；\(k_{\mathrm{st}}\) 为 VdC 差分步数；\(Q_*\) 为完成步目标模数；\(R_{\mathrm{bad}}\) 为吸收坏素因子/平方全部分的模数（\(d_{\mathrm{bad}} := \deg R_{\mathrm{bad}}\)），\(B_1, \dots, B_t\) 为贪心装箱所得的箱；\(L_v \le L\) 为不同纤维移位的个数，第~\ref{sec:local-engine}--\ref{sec:vdc-packing} 节用 \(i, i'\) 标记纤维移位组；坏行/坏列密度记为 \(\varrho_1, \varrho_0\)，以区别于差分方向 \(\delta_j\)；\(\cI_m(\Fq)\)（\(I_q(m) = |\cI_m(\Fq)|\)）为 \(m\) 次首一不可约多项式集。以下记号仅在局部使用，含义由上下文确定：\(A, B\) 在第~\ref{sec:local-engine} 节为二次 Frobenius 拆分坐标，在定理~\ref{thm:main-liouville} 与第~\ref{sec:liouville}、\ref{sec:applications} 节中 \(A_2 := \Ftwo[T]\)，第~\ref{sec:app-short-int} 小节中 \(A, B\) 为短区间中心的 Frobenius 分量；\(\psi_q, \psi_P\) 取值于 \(\{\pm 1\}\)，而取值于 \(\Ftwo\) 的局部迹记为 \(\vartheta\)；第~\ref{sec:liouville} 节的见证元 \(r = r_0^2 + T r_1^2\) 与 \(q = 2^r\) 中的 \(r\) 无关（该节 \(q = 2\)）；推论~\ref{cor:rademacher} 中的 \(r_0\) 为矩阶数；\(\Delta(\bfh)\) 为移位差乘积，\(\Delta_\delta\) 为差分算子。
+\end{itemize}
+
+\subsection{符号表}
+\label{sec:notation-table}
+
+表~\ref{tab:notation} 汇总第~\ref{sec:local-engine}--\ref{sec:concluding} 节反复使用的主要符号。
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
+\caption{全文符号表。}
+\label{tab:notation}
+\begin{tabular}{@{}lp{8.6cm}l@{}}
+\toprule
+符号 & 含义与约定 & 出处 \\
+\midrule
+\(\Fq\)，\(q = 2^r\) & 特征~$2$ 有限域（\(r \ge 1\)）；特征 \(\psi_q(z) = (-1)^{\Tr_{\Fq/\Ftwo}(z)}\) & \S\ref{sec:setting} \\
+\(T\) & 多项式环 \(\Fq[T]\) 的不定元 & \S\ref{sec:conventions} \\
+\(\M_n(\Fq)\)，\(V_b\)，\(\cI_m(\Fq)\) & 首一 \(n\) 次多项式集（\(q^n\)）；次数 \(< b\) 之集（\(q^b\)）；\(m\) 次首一不可约集（\(I_q(m) = |\cI_m(\Fq)|\)） & \S\ref{sec:setting}，定理~\ref{thm:main-exp2} \\
+\(\mu(F)\)，\(\lambda(F)\) & M\"obius 函数 \(\mu(F) = \mathbf{1}[\text{无平方}](-1)^{\omega(F)}\) 与 Liouville 函数 \(\lambda(F) = (-1)^{\Omega(F)}\)（在 \(0\) 处取 \(0\)） & \S\ref{sec:setting} \\
+\(F = F_0^2 + T F_1^2\) & 特征~$2$ 唯一 Frobenius 拆分（\(F' = F_1^2\)）；无平方因子 \(\iff \gcd(F_0, F_1) = 1\) & \eqref{eq:frob-split} \\
+\(F_0 = A^2 + T B^2\)，\(F_1 = C^2 + T D^2\) & 二次 Frobenius 拆分；\(F_1 = c_0 M_1 \Ssqf\)（\(M_1\) 无平方因子，\(\Ssqf\) 平方全） & \S\ref{sec:local-engine} \\
+\(\aAS(F)\)，\(\Phi^\infty_{F_1, R}(Q)\) & Artin--Schreier 类（位于 \(\Fq/\wp(\Fq)\)）与无穷远点布尔相位 & \S\ref{sec:local-engine} \\
+\(\chi_P^{(L)}\)，\(\chi_B\) & 模单素因子 \(P\)（或无平方 \(B\)）的零延拓局部特征，定义于 \(E_P^2\)（\(E_P = \Fq[T]/(P)\)，\(q_P = q^{\deg P}\)） & \S\ref{sec:local-engine} \\
+\(U_{\mathrm{bot}} = V_\alpha \times V_\beta\) & 平衡 Frobenius 子盒（\(\alpha - \beta \in \{0, 1\}\)，\(m_{\mathrm{box}} = \alpha + \beta\)） & \S\ref{sec:local-engine} \\
+\(\YFN(B)\) & Frobenius 范数核子群 \(\{(\delta_A, \delta_B) \in U_{\mathrm{bot}} : B \mid (\delta_A^2 + T\delta_B^2)\}\) & \S\ref{sec:local-engine} \\
+\(k_{\mathrm{st}}\)，\(B_1, \dots, B_t\)，\(Q_*\)，\(j_0, j_{\mathrm{top}}\) & VdC 步数（\(k_{\mathrm{st}} = 3t+1\)，\(t \ge 0\)）、贪心箱、三情形目标模与对数频带截断 & \S\ref{sec:vdc-packing} \\
+\(E_1, E_0\)，\(\varrho_1, \varrho_0\)，\(\Gram\) & 坏行/坏列集合、相应密度 \(\varrho_i = |E_i|/|S_i|\) 与归一化 Gram \(L^2\) 均值 & \S\ref{sec:exp2-assembly} \\
+\(\cF_{m,d}(\Fq)\)，\(\cS_{m,d_1}(\Fq)\)，\(\kappa\) & 导数受限 \(2s\)-族、固定次数导数切片与切片余维数 \(\kappa = m - d_1\) & \S\ref{sec:main-theorems}，\S\ref{sec:even-cosets} \\
+\(H_{\max}(\bfh)\)，\(\Delta(\bfh)\) & 最大移位次数 \(\max_j \deg h_j\) 与两两差乘积 \(\prod_{i<j}(h_i + h_j)\) & \S\ref{sec:main-theorems}，\S\ref{sec:witt-collapse} \\
+\(\Dlcm\)，\(k_{\mathrm{lcm}} = \deg \Dlcm\) & 相容平方因子最小公倍式 \(\operatorname{lcm}_i d_i\) 及其次数 & \S\ref{sec:liouville} \\
+\(H_0, H_1\)，\(\dANF\)，\(\|g\|_{U^s}\) & Frobenius 盒宽、布尔 ANF 次数与 \(V_n\) 上的 \(s\) 阶 Gowers 范数 & \S\ref{sec:main-theorems}，\S\ref{sec:applications} \\
+\(M = S^2 M_{\mathrm{sf}}\)，\(R = \deg M\)，\(J\) & 首一 AP/BDH 模数、模数次数与导子 \(J = S M_{\mathrm{sf}}\) & \S\ref{sec:main-theorems}，\S\ref{sec:applications} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Frobenius 拆分、局部迹相位与三步立方消去}
+\label{sec:local-engine}
+
+本节给出全文所需的代数工具：Frobenius 拆分、Stickelberger--Dal\'en--Swan--Berlekamp 迹相位（给出 $2$-adic Witt 形式与特征~$2$ 留数形式）、无穷远点的 Laurent 留数公式、三步 Frobenius 范数立方相位消去以及 $T$-对偶下的局部不变性。
+
+\subsection{Frobenius 拆分与局部迹相位}
+\label{sec:frob-and-phase}
+
+将任意 $F \in \Fq[T]$ 唯一地写为 $F(T) = F_0(T)^2 + T\, F_1(T)^2$。在特征~$2$ 下 $(P^2)' = 0$，故 $F'(T) = F_1(T)^2$，从而 $\gcd(F, F') = \gcd(F_0, F_1)^2$。因 $\Fq$ 为完备域，故 $F$ 无平方因子当且仅当 $\gcd(F_0, F_1) = 1$。对任意非零导数分量 $F_1$ 作唯一分解
+\[
+F_1 \;=\; c_0 M_1 \Ssqf, \qquad c_0 \in \Fq^\times,\qquad M_1 := \prod_{P \parallel F_1} P,\qquad \Ssqf := \prod_{\substack{P^e \parallel F_1 \\ e \ge 2}} P^e,
+\]
+其中 $M_1$ 首一无平方因子，\(\Ssqf\) 首一平方全，且 $\gcd(M_1, \Ssqf) = 1$。
+
+设 $W := W(\Fq)$ 为 $\Fq$ 上的 $2$-typical Witt 向量环，并记 $W_3 := W/8W$。对任意首一无平方 $F \in \M_n(\Fq)$ 及其任意首一 $n$ 次提升 $\widetilde{F} \in W[T]$，Stickelberger--Dal\'en--Swan--Berlekamp 公式~\cite{Stickelberger1897,Dalen1955,Swan1962,Berlekamp1976} 给出
+\begin{equation}
+\label{eq:witt-disc}
+\Disc_T(\widetilde{F}) \;\equiv\; u^2\bigl(1 + 4\aAS(F)\bigr) \pmod{8}, \qquad \mu(F) \;=\; (-1)^{\deg F + \Tr_{\Fq/\Ftwo}(\aAS(F))},
+\end{equation}
+其中 $u \in W^\times$ 且 Artin--Schreier 类 $\aAS(F) \in \Fq / \wp(\Fq)$（$\wp(z) := z^2 + z$）良定义。等价地，绝对迹 $\Tr_{\Fq/\Ftwo}(\aAS(F))$ 亦可完全留在特征~$2$ 内借助 Lagrange--Newton 留数公式直接计算，而不必借助模~$8$ Witt 提升。
+
+作二次 Frobenius 拆分
+\begin{equation}
+\label{eq:double-frob}
+F_0 \;=\; A^2 + T B^2, \qquad F_1 \;=\; C^2 + T D^2, \qquad F \;=\; A^4 + T^2 B^4 + T C^4 + T^3 D^4,
+\end{equation}
+使导数解耦：$F_0' = B^2$（不依赖~$A$）且 $F_1' = D^2$（不依赖~$C$）。对任意移位 $h_j = u_j^2 + T v_j^2 \in \Fq[T]$，记 $M_j := F_1 + v_j$、$A_j := A + u_{j,0}$、$B_j := B + u_{j,1}$，并对单素因子 $P \parallel M_j$ 记 $E_P := \Fq[T]/(P)$（$q_P := q^{\deg P}$）、$\psi_P(z) := (-1)^{\Tr_{E_P/\Ftwo}(z)}$ 与 $\sigma_P := T^{1/4} \in E_P$。
+
+\begin{theorem}[二次 Frobenius 局部化与单素因子纯立方相位]
+\label{thm:double-frob}
+设 $q=2^r$，其中 $r\ge1$，并设 $F_1=c_0\prod_{P^e\parallel F_1}P^e$ 的次数为 $d_1\ge1$。偶次数支取 $F_0\in\M_m(\Fq)$ 及 $d_1<m$。奇次数支取 $F_1\in\M_m(\Fq)$ 及 $\deg F_0\le m$。为叙述二点公式，取非零移位 $h_0=h_{00}^2+Th_{01}^2$，且 $\gcd(F_0(F_0+h_0),F_1)=1$。偶次数支还要求 $\deg h_0\le 2d_1-m$，等价于 $1\le m-d_1\le d_1-\deg h_0$；奇次数支要求 $\deg h_0<m$。在上述二点假设下，设 $A,B$ 为 $F_0$ 的第二次拆分坐标，则
+\begin{equation}
+\label{eq:crt-loc}
+\mu(F_0^2 + T F_1^2)\,\mu\bigl((F_0 + h_0)^2 + T F_1^2\bigr)
+\;=\; \prod_{P^e \parallel F_1} \chi_{P^e, F_1, h_0}\bigl(A \bmod P^e,\; B \bmod P^e\bigr),
+\end{equation}
+其中局部因子当 $P \mid F_0(F_0 + h_0)$ 时零延拓为~$0$，否则取
+\[
+\chi_{P^e, F_1, h_0}(A, B) \;:=\; (-1)^{\vartheta_{P^e, F_1}(A, B) + \vartheta_{P^e, F_1}(A + h_{00}, B + h_{01})},
+\]
+其中
+\[
+\vartheta_{P^e, F_1}(A, B) \;=\; \Tr_{\Fq/\Ftwo}\!\left[\Res_P\!\left(\left(\frac{T B^2(B^4 + T D^4)}{(A^2 + T B^2) F_1^2} + \frac{T^3 D^6}{(A^2 + T B^2)^2 F_1}\right) dT\right)\right].
+\]
+特别地，在每个单素因子 $P \parallel F_1$（$e = 1$）处，
+\begin{equation}
+\label{eq:pure-cube}
+\vartheta_{P, F_1}(A, B) \;=\; \Tr_{E_P/\Ftwo}\!\left(\frac{(B + \sigma_P D)^3}{D^2 (A + \sigma_P^2 B)}\right).
+\end{equation}
+单点公式只需定理开头对奇偶两支的次数条件及 $\gcd(F_0,F_1)=1$。用上述局部因子与无穷远相位 $\Phi^\infty_{F_1}(F_0)\in\Ftwo$，它可写为
+\begin{equation}
+\label{eq:single-loc}
+\mu(F_0^2 + T F_1^2) \;=\; (-1)^{\deg F + \Phi^\infty_{F_1}(F_0)} \prod_{P^e \parallel F_1} (-1)^{\vartheta_{P^e, F_1}(A, B)}.
+\end{equation}
+当 $\deg F_0\le m$ 且 $\deg F_1=m$、$F_1$ 首一时，$\Phi^\infty_{F_1}(F_0)=\Tr_{\Fq/\Ftwo}(m+c_{2m+1})$，其中 $c_n=\binom n2+\binom n3+\binom n4\bmod 2$。
+\end{theorem}
+
+\begin{proof}
+置 $U=F_0$、$M=F_1$、$p=U'$、$r_1=M'$。Berlekamp--Dal\'en 迹恒等式（Part27a2B 的 {\upshape\path{berlekamp_dalen_global_trace}}，其中 $c_n=\binom n2+\binom n3+\binom n4\bmod 2$）给出
+
+\[
+ \Tr_{\Fq/\Ftwo}(\aAS(F))
+ =\Tr_{\Fq/\Ftwo}\!\left(c_n+[T^{-1}]\frac{N}{F M^2}\right),\qquad
+ N=T(p^2+T r_1^2)(U p+T M r_1)+T U p M r_1,
+\]
+
+其中 $[T^{-1}]$ 在无穷远处取系数。由于 $F=U^2+TM^2$ 且 $(F,M)=1$，在求 $M$ 的素因子处的留数时，可将 $1/F$ 模 $M^2$ 替换为 $1/U^2$。所得两项与所列局部留数式仅相差
+\[
+ \left(\left(\frac{Tp}{U}\right)^2+\frac{Tp}{U}\right)\frac{M'}M\,dT.
+\]
+其各处留数的绝对迹均为零，因为在 $P^e\parallel M$ 处，留数的绝对迹是 $e$ 倍 Artin--Schreier 差的绝对迹。在单素因子处，以 $M$ 作为 $P$ 的各根处的局部参数。记 $t$ 为 $T$ 的像、$b,d$ 为 $B,D$ 的像，$x=A+\sigma_P^2 B\bmod P$。二重极点项的留数由 $V'/d^4$ 给出，其中 $V=T B^2(B^4+TD^4)/U$。加上单极点项，并利用剩余域中的绝对迹恒等式 $\Tr(z^2)=\Tr(z)$，得
+\[
+ \frac{b^3}{d^2x}+\frac{\sigma_P^2 b}{x}
+ +\frac{\sigma_P^2 b^4+\sigma_P^6 d^4}{d^2x^2}.
+\]
+它与 $(b+\sigma_P d)^3/(d^2x)$ 的差是 $\sigma_P b^2/(dx)$ 与 $\sigma_P^3 d/x$ 各自的 Artin--Schreier 差之和。式~\eqref{eq:single-loc} 中的无穷远贡献为 $c_n+[T^{-1}]N/(F M^2)$ 的绝对迹。奇次数支由首项直接得到该系数为 $m\bmod 2$，因此相位与 $F_0$ 无关。偶次数支对次数 $\le 2d_1-m$ 的移位不变，见下一小节的计算与次数比较。相乘即得两点公式。
+\end{proof}
+
+\subsection{\texorpdfstring{Laurent 留数公式与 $\Phi^\infty$ 的子盒常值化}{Laurent 留数公式与 Phi-infinity 的子盒常值化}}
+\label{sec:subbox-phi}
+
+记 $F_0=R+SQ$，其中 $S$ 是 $F_1$ 的首一部分，$\deg R<d_1$ 且 $Q\in\M_\kappa(\Fq)$。置 $B_0=\lfloor F_0F_0'/F_1^2\rfloor$，其中 $\lfloor\cdot\rfloor$ 表示无穷远处的多项式部分。当 $d_1<m$ 时，$N/(F F_1^2)$ 的分子中，$T^2 F_1 F_1'(F_0')^2$ 与 $T^2 F_0F_0'(F_1')^2$ 在 $2m+2d_1-1$ 次的系数对消，$T^3F_1(F_1')^3$ 的次数更低。$TF_0F_0'F_1F_1'$ 贡献 $(m\bmod 2)(d_1\bmod 2)$。在余下项中将 $F$ 换为 $F_0^2$ 时，所求系数相差 $m\bmod 2$。再取 $F_0F_0'/F_1^2$ 的多项式部分，得
+\begin{equation}
+\label{eq:master-laurent}
+\Phi^\infty_{F_1}(F_0)=c_{m,d_1,r}
+ +\Tr_{\Fq/\Ftwo}\!\left([T^{-1}]\!\left(T B_0 \left(\frac{F_0'}{F_0}\right)^2\right)\right),
+\end{equation}
+其中 $c_{m,d_1,r}=\Tr_{\Fq/\Ftwo}(c_{2m}+m+md_1)$，整数均视为域中的元素。取多项式部分后的 Laurent 余项最高幂至多为 $T^{-1}$，而 $T(F_0'/F_0)^2$ 的最高幂也至多为 $T^{-1}$，故余项不贡献所求系数。
+
+\begin{theorem}[$\Phi^\infty$ 的子盒常值化]
+\label{thm:doublefrob-phi}
+设 $F_0 = A^2 + T B^2 \in \M_m(\Fq)$、\(F_1 \ne 0\) 的次数为 \(d_1\)，且 $\kappa := m - d_1 \ge 1$。则
+\[
+\Phi^\infty(F_0, F_1) \;=\; c_{m, d_1, r} \;+\; \Tr_{\Fq/\Ftwo}\!\left([T^{-1}]\!\left(\left\lfloor \frac{AB}{F_1}\right\rfloor \frac{B^2}{A^2 + T B^2}\right)\right).
+\]
+因此，令 $b=\max(0,m-2\kappa+1)$，按 $F_0+V_b$ 分块所得平衡子盒 $x_0+(V_{\lceil b/2\rceil}\times V_{\lfloor b/2\rfloor})$ 上，$\Phi^\infty$ 为常值。子盒余维 $c=m-b\le 2\kappa-1$。
+\end{theorem}
+
+\begin{proof}
+作除法 $AB=Q_{AB}F_1+R_{AB}$、$B^2=Q_{BB}F_1+R_{BB}$，各余项为零或次数小于 $d_1$。若 $d_1=0$，两个余项都为零。否则 $R_{AB}^2+TR_{BB}^2$ 为零或次数小于 $2d_1$。两种情形均有 $B_0=Q_{AB}^2+TQ_{BB}^2$。平方项 $(TQ_{BB}F_0'/F_0)^2$ 的 $T^{-1}$ 系数为零，且 $[T^{-1}](TG^2)=([T^{-1}]G)^2$，取绝对迹即得所列公式。若 $F_0$ 的改变量属于 $V_b$，其中 $b=\max(0,m-2\kappa+1)$，则拆分坐标的改变量属于 $V_{\lceil b/2\rceil}\times V_{\lfloor b/2\rfloor}$。此时 $AB$ 的改变量次数小于 $d_1$，故 $Q_{AB}$ 不变，而 $B^2/F_0$ 的改变量在无穷远的最高幂至多为 $T^{-2\kappa-1}$。由于 $\deg Q_{AB}\le\kappa-1$，所求系数不变。当 $b=0$ 时，子盒为单点。
+\end{proof}
+
+\subsection{三步 Frobenius 范数立方相位消去}
+\label{sec:3step-cubic}
+
+固定平衡子盒 $U_{\mathrm{bot}} = V_\alpha \times V_\beta$（$\alpha - \beta \in \{0, 1\}$，$m_{\mathrm{box}} := \alpha + \beta$）。对任意次数 $\le m_{\mathrm{box}} - 1$ 的首一无平方多项式 $B \in \Fq[T]$，定义 \emph{Frobenius 范数核子群}
+\[
+\YFN(B) \;:=\; \bigl\{(\delta_A, \delta_B) \in U_{\mathrm{bot}} : B \mid (\delta_A^2 + T \delta_B^2)\bigr\}.
+\]
+因 $(a, b) \mapsto a^2 + T b^2$ 是从 $U_{\mathrm{bot}}$ 到 $V_{m_{\mathrm{box}}}$ 的加法群同构（关于 Frobenius 半线性：$(ca, cb) \mapsto c^2(a^2 + T b^2)$），故 $\YFN(B)$ 为满足 $|\YFN(B)| = q^{m_{\mathrm{box}} - \deg B}$ 的 $\Fq$-子空间。
+
+把 $L$ 个移位 $h_j = u_j^2 + T v_j^2$ 按其 $L_v \le L$ 个不同的纤维移位 $v^{(1)}, \dots, v^{(L_v)}$ 分组（置 $M_i := F_1 + v^{(i)}$，\(U_i := \{u_j : v_j = v^{(i)}\}\)，\(|U_i| = \ell_i\)），记坏移位乘积 $B_{\mathrm{bad}}(\bfh) := T \prod_i \prod_{u \neq u' \in U_i}(u + u') \prod_{i < i'}(v^{(i)} + v^{(i')})$。称满足 $P \parallel M_i$ 且 $P \nmid B_{\mathrm{bad}}(\bfh)$ 的首一不可约 $P$ 为\emph{好单素因子}；此时 $S_i := \{\sqrt{u\bmod P}:u\in U_i\} \subset E_P$ 两两不同（基数为 $\ell_i$），定义局部乘积特征
+\[
+\chi_{P, M_i}^{(U_i)}(a, b) \;:=\; \mathbf{1}\bigl[(a + \sigma_P^2 b) \notin S_i\bigr] \prod_{u = u_0^2 + T u_1^2 \in U_i} \psi_P\!\left(\frac{(b + u_1 + \sigma_P D_i)^3}{D_i^2 (a + u_0 + \sigma_P^2(b + u_1))}\right),
+\]
+其中 $M_i = C_i^2 + T D_i^2$。对与 $B_{\mathrm{bad}}(\bfh)$ 互素且整除 $\mathrm{lcm}_i M_i$ 的无平方 $B$，置 $\chi_B(x) := \prod_{P \mid B} \chi_{P, M_{i(P)}}^{(U_{i(P)})}(x \bmod P)$，并记离散差分算子 $(\Delta_\delta g)(x) := g(x) g(x + \delta)$。
+
+以下 $\chi_B$ 只用于其各素因子均为好单素因子的平方自由 $B$，且 $\deg B\le m_{\mathrm{box}}-1$。
+
+局部 Walsh 变换取未归一化的特征和；在全局 $V_n$ 上采用归一化平均。局部因子在极点处定义为 $0$，只在极点外按所列分式计算。
+
+\begin{lemma}[三步 Frobenius 范数立方消去与局部 Walsh 界]
+\label{lem:3step-cubic-annihilation}
+设 $q = 2^r$（$r \ge 1$），\(U_{\mathrm{bot}} = V_\alpha \times V_\beta\) 满足 $\alpha - \beta \in \{0, 1\}$、\(m_{\mathrm{box}} = \alpha + \beta\)。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 对任意好单素因子 $P \parallel M_i$（$\deg P \le m_{\mathrm{box}} - 1$）及任意三个方向 $\delta_1, \delta_2, \delta_3 \in \YFN(P)$，在 $E_P^2$ 上恒有
+\[
+\Delta_{\delta_1}\Delta_{\delta_2}\Delta_{\delta_3}\,\chi_{P, M_i}^{(U_i)}(a, b)
+\;=\; \mathbf{1}\bigl[(a + \sigma_P^2 b) \bmod P \notin S_i\bigr].
+\]
+因而若 $k_{\mathrm{st}} \ge 3$ 个差分方向中包含 $\YFN(B)$ 中的三个方向，则
+\[
+\frac{1}{|U_{\mathrm{bot}}|} \sum_{x \in x_0 + U_{\mathrm{bot}}} \bigl|1 - \Delta_{\boldsymbol{\delta}}\,\chi_B(x)\bigr|
+\;\le\; 2^{k_{\mathrm{st}} - 3} L \sum_{P \mid B} q^{-\deg P}.
+\]
+\item 对任意 $k_{\mathrm{st}} \ge 1$ 个外层位移 $\delta_0, \dots, \delta_{k_{\mathrm{st}}-1} \in E_P^2$ 与末步位移 $\delta_{k_{\mathrm{st}}} \in E_P^2$ 满足 $\delta_{k_{\mathrm{st}}, 1} + \sigma_P^2 \delta_{k_{\mathrm{st}}, 2} = 0$ 且 $\delta_{k_{\mathrm{st}}, 2} \neq 0$，只要迭代对称差集 $S_i^{(k_{\mathrm{st}})}$（$S_i^{(0)} := S_i,\quad S_i^{(j+1)} := S_i^{(j)} \triangle (S_i^{(j)} + (\delta_{j,1} + \sigma_P^2 \delta_{j,2}))$）非空，就有
+\[
+\max_{\zeta \in E_P^2} \bigl|\widehat{\Delta_{\delta_0}\cdots\Delta_{\delta_{k_{\mathrm{st}}}}\chi_{P, M_i}^{(U_i)}}(\zeta)\bigr|
+\;\le\; 2\bigl|S_i^{(k_{\mathrm{st}})}\bigr|\, q_P
+\;\le\; 2^{k_{\mathrm{st}} + 1} \ell_i\, q_P.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+对于~(i)，任取 $\delta_j = (\delta_{j,A}, \delta_{j,B}) \in \YFN(P)$ 均满足 $\delta_{j,A} + \sigma_P^2 \delta_{j,B} \equiv 0 \pmod{P}$。在坐标 $x := a + \sigma_P^2 b$、\(y := b + \sigma_P D_i\) 下，八个平移点共享同一个极点坐标~$x$ 及分母 $D_i^2(x + \eta_u)$，而特征~$2$ 中 $3! = 6 \equiv 0$ 使立方和 $\sum_{\varepsilon \in \{0,1\}^3}(y + \sum_j \varepsilon_j s_j)^3 = 6 s_1 s_2 s_3 = 0$ 恒等消零。其余 $k_{\mathrm{st}} - 3$ 步差分至多引入 $2^{k_{\mathrm{st}}-3}\ell_i$ 个禁用类（占比各为 $q^{-\deg P}$），对 $P \mid B$ 求和即得~(i)。对于~(ii)，置 $R(x)=\sum_{\eta\in S_i^{(k_{\mathrm{st}})}}(x+\eta)^{-1}$，末步的第二坐标为 $s_0\ne 0$。在支撑内，沿 $x$ 纤维对 $y$ 求和，绝对迹使二次项线性化。若给定 Walsh 频率在 $y$ 方向的分量为 $\xi$，则非零贡献要求 $\sqrt{s_0D_i^{-2}R(x)}+s_0^2D_i^{-2}R(x)=\xi$。平方后是关于 $R(x)$ 的二次方程，二次项系数非零。$R(x)$ 有非空简单极点集，故非常值。清分母后得到次数至多 $2|S_i^{(k_{\mathrm{st}})}|$ 的非零多项式。每个满足条件的 $x$ 贡献至多 $q_P$，即得所列界。
+\end{proof}
+
+\subsection{\texorpdfstring{$T$-对偶性与局部拉回不变性}{T-对偶性与局部拉回不变性}}
+\label{sec:tdual-local}
+
+在第~\ref{sec:exp2-assembly} 节控制 Gram $L^2$ 均值时，需要交换 $F_0$ 与 $F_1$ 的角色：固定 $G = F_0 + u_j$ 并对 $H = F_1$ 求和。按 $T$ 是否整除~$G$，有两条特征~$2$ 的 $T$-对偶恒等式：
+\begin{align}
+\label{eq:tdual-sharp}
+\text{\textbf{Type $\sharp$ ($T \nmid G$)：}} \qquad &\mu(G^2 + T H^2) \;=\; -\mu\bigl((T H)^2 + T G^2\bigr), \\
+\label{eq:tdual-star}
+\text{\textbf{Type $*$ ($T \mid G$, $G = T G'$, $T \nmid H$)：}} \qquad &\mu(T^2 G'^2 + T H^2) \;=\; -\mu\bigl(H^2 + T G'^2\bigr).
+\end{align}
+事实上，Type~$\sharp$ 中 $T(G^2 + TH^2) = (TH)^2 + T G^2$ 且 $\gcd(T, G^2 + TH^2) = 1$；Type~$*$ 中 $T(H^2 + T G'^2) = T^2 G'^2 + T H^2$ 且 $\gcd(T, H^2 + T G'^2) = 1$（这里用到 $T \nmid H$）。若 $T \mid G$ 且 $T \mid H$，则 $T^2 \mid G^2 + TH^2$，左边为零而右边一般不为零，因此 Type~$*$ 只对 $T \nmid H$ 使用；$T \mid G$ 且 $T \mid H$ 的项在第~\ref{sec:step2-gram} 小节中按子盒单独处理（这些项为零）。
+
+经首项单位系数 $\gamma \in \Fq^\times$ 归一化后，两类 $T$-对偶线性拉回 $\tau_{\gamma, \mathrm{tp}} \colon U_{\mathrm{bot}} \to \Fq[T]^2$（$\mathrm{tp} \in \{\sharp, *\}$）定义为
+\[
+\tau_{\gamma, \sharp}(\delta_1, \delta_2) \;:=\; (\gamma T \delta_1,\, \gamma T \delta_2), \qquad
+\tau_{\gamma, *}(\delta_1, \delta_2) \;:=\; (\gamma T \delta_2,\, \gamma \delta_1),
+\]
+其 Frobenius 范数分别按 $\lambda_\sharp(\gamma) := \gamma^2 T^2$ 与 $\lambda_*(\gamma) := \gamma^2 T$ 伸缩。
+
+\begin{proposition}[直接与 $T$-对偶局部拉回不变性]
+\label{prop:tdual-local-invariance}
+设 $P \in \Fq[T]$ 为任意首一不可约多项式且 $P \neq T$，\(\deg P \le m_{\mathrm{box}} - 1\)，\(\gamma \in \Fq^\times\)，\(\mathrm{tp} \in \{\sharp, *\}\)。则：
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 线性映射 $\tau_{\gamma, \mathrm{tp}}$ 保持范数核的模 $P$ 条件：$P\mid(\delta_1^2+T\delta_2^2)\iff P\mid\bigl(\tau_{\gamma,\mathrm{tp}}(\delta)_1^2+T\tau_{\gamma,\mathrm{tp}}(\delta)_2^2\bigr)$。
+\item 拉回保持三步立方消去：对任意 $\delta_1, \delta_2, \delta_3 \in \YFN(P)$，
+\[
+\Delta_{\delta_1}\Delta_{\delta_2}\Delta_{\delta_3}\bigl(\chi_{P, M_i}^{(U_i)} \circ \tau_{\gamma, \mathrm{tp}}\bigr)(a, b)
+\;=\; \mathbf{1}\bigl[a_\tau + \sigma_P^2 b_\tau \notin S_i\bigr],
+\]
+其中 $(a_\tau, b_\tau) := \tau_{\gamma, \mathrm{tp}}(a, b) \bmod P$。
+\item $\tau_{\gamma, \mathrm{tp}}$ 在 $E_P^2$ 上诱导线性双射；若像位移 $\tau_{\gamma,\mathrm{tp}}(\delta_0),\dots,\tau_{\gamma,\mathrm{tp}}(\delta_{k_{\mathrm{st}}})$ 满足引理~\ref{lem:3step-cubic-annihilation}(ii) 的各项条件，则拉回后的二维 Walsh $L^\infty$ 上界保持不变：
+\[
+\max_{\zeta \in E_P^2} \bigl|\widehat{\Delta_{\delta_0}\cdots\Delta_{\delta_{k_{\mathrm{st}}}}(\chi_{P, M_i}^{(U_i)} \circ \tau_{\gamma, \mathrm{tp}})}(\zeta)\bigr|
+\;\le\; 2^{k_{\mathrm{st}} + 1} \ell_i\, q_P.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+范数缩放因子模 $P$ 为单位，故~(i) 成立。对模 $P$ 的像位移应用引理~\ref{lem:3step-cubic-annihilation}(i) 即得~(ii)。对~(iii)，可逆线性映射经对偶转置只置换频率，故在所述条件下应用同一引理的~(ii) 即得结论。
+\end{proof}
+
+% ============================================================================
+\section{多纤维相对 Gowers van der Corput、贪心装箱与任意幂次衰减}
+\label{sec:vdc-packing}
+
+本节将第~\ref{sec:local-engine} 节的三步局部消去转化为支持任意多项式幂次 $O_{q,\bfh,A}(m^{-A})$ 与一致二次 ANF 相位的全局子盒界。
+
+\subsection{二次 ANF 相位的多纤维相对 Gowers VdC}
+\label{sec:multifibre-vdc}
+
+固定平衡子盒 $x_0+U_{\mathrm{bot}}$，记 $b=m_{\mathrm{box}}=\alpha+\beta$ 和 $N(a,b')=a^2+T(b')^2$。直接情形的纤维模数为第~\ref{sec:3step-cubic} 节的 $M_i=F_1+v^{(i)}$。在 $T$-对偶情形，按~\eqref{eq:tdual-sharp}--\eqref{eq:tdual-star} 取实际模数 $G$ 或 $G/T$，再将其归一化为首一。以下在类型固定、无穷远符号为常数的盒上工作。若某一因子在盒上恒为零，该盒贡献为零。
+
+容许分解由首一多项式 $R_{\mathrm{bad}},B_1,\ldots,B_t,Q_*$ 组成，其中 $2\deg R_{\mathrm{bad}}+2\le b$。将坏移位素因子、重素因子幂和次数至多 $j_0$ 的局部素因子吸收到 $R_{\mathrm{bad}}$，其指数须保证相应局部因子的周期整除 $R_{\mathrm{bad}}$。对偶情形还吸收 $T$ 和两列共有的素因子。其余素因子均为好单素因子，每个只属于一个同模数的因子组，恰在 $B_j,Q_*$ 之一出现一次。这些多项式无平方、两两互素，且与 $R_{\mathrm{bad}}$ 互素。要求 $\deg B_j\le b-j_0$、$\alpha\le\deg Q_*<b$ 及 $\deg Q_*\ge1$。于是相差一个常数符号有
+\[
+ f(x)=(-1)^{\Phi(x)}f_{\mathrm{bad}}(x)\chi_{Q_*}(x)\prod_{j=1}^t\chi_{B_j}(x).
+\]
+这里 $|f_{\mathrm{bad}}|\le1$，且 $f_{\mathrm{bad}}$ 仅依赖两坐标模 $R_{\mathrm{bad}}$ 的剩余类。对偶情形对每个局部特征作相应类型的仿射拉回。在 $P\ne T$ 处，拉回在剩余坐标对上为双射，其线性部分将范数乘以模 $P$ 的单位。
+
+\begin{proposition}[直接与 $T$-对偶多纤维相对 Gowers VdC]
+\label{prop:multifibre-vdc}
+给定上述容许分解，记 $L_{\mathrm{eff}}$ 为 M\"obius 因子数，并设 $\dANF(\Phi)\le2$。置 $a=m_{\mathrm{box}}-\deg Q_*$、$\omega=\omega(Q_*)$ 和 $k_{\mathrm{st}}=3t+1$。则
+\begin{equation}
+\label{eq:multifibre-vdc}
+\left|\E_{x\in x_0+U_{\mathrm{bot}}} f(x)\right|
+\le \left(E_{\mathrm{ind}}+\sqrt{q^{-a}+\omega q^{-j_0}+E_{\mathrm{stab}}+
+ ((2^{k_{\mathrm{st}}+1} L_{\mathrm{eff}})^\omega q^{-a})}\right)^{1/2^{k_{\mathrm{st}}}},
+\end{equation}
+\[
+\begin{aligned}
+ E_{\mathrm{ind}}&=2^{\max(0,k_{\mathrm{st}}-3)}L_{\mathrm{eff}}
+       \sum_{j=1}^t\sum_{P\mid B_j}q^{-\deg P},\\
+ E_{\mathrm{stab}}&=\omega\,2^{k_{\mathrm{st}}} L_{\mathrm{eff}}
+      \left(q^{-j_0}+q^{-(m_{\mathrm{box}}-2\deg R_{\mathrm{bad}})}
+        +\max_{1\le j\le t}q^{-(m_{\mathrm{box}}-\deg B_j)}\right).
+\end{aligned}
+\]
+无箱时最大值取 $0$。
+\end{proposition}
+
+\begin{proof}
+\emph{吸收 $R_{\mathrm{bad}}$。} 记 $R=R_{\mathrm{bad}}$，$g=(-1)^\Phi\chi_{Q_*}\prod_j\chi_{B_j}$。在子群
+\[
+ H_R=R\bigl(V_{\alpha-\deg R}\times V_{\beta-\deg R}\bigr)
+\]
+的每个陪集上，$f_{\mathrm{bad}}$ 为常数。对陪集平均用 Cauchy--Schwarz，得 $|\E f|^2\le\E_{\delta_0\in H_R}\E_x\Delta_{\delta_0}g(x)$，其中允许 $f_{\mathrm{bad}}$ 取零。$H_R$ 在 $N$ 下对应 $R^2V_{b-2\deg R}$，而 $\YFN(B)$ 对应 $BV_{b-\deg B}$。
+
+\emph{每箱三次差分。} 对每个 $B_j$ 沿 $\YFN(B_j)$ 再作三次 Cauchy--Schwarz。对任意子群 $H$，每步使用 $|\E_x G(x)|^2\le\E_{\delta\in H}\E_x\Delta_\delta G(x)$，并对先前方向的平均使用 Jensen 不等式。由此得到 $2^{k_{\mathrm{st}}}$ 次幂。分给 $B_j$ 的三个方向按引理~\ref{lem:3step-cubic-annihilation}(i) 消去其立方相位。其余 $k_{\mathrm{st}}-3$ 个方向使剩下的支撑示性函数至多平移 $2^{k_{\mathrm{st}}-3}$ 次。对 $P\mid B_j$，每个禁用类所占比例为 $q^{-\deg P}$，因为 $N$ 模 $P$ 均匀分布，仿射拉回只对其剩余类作缩放和平移。去掉这些示性函数的并集误差为 $E_{\mathrm{ind}}$。
+
+\emph{末步完成。} 固定外层方向，再沿 $\YFN(Q_*)$ 作一次 Cauchy--Schwarz，随后对外层方向的平均使用 Cauchy--Schwarz。这给出~\eqref{eq:multifibre-vdc} 中的平方根。末方向 $\delta_*$ 为零的概率为 $q^{-a}$。对 $P\mid Q_*$，写 $N(\delta_*)=Q_*w$，其中 $w$ 在 $V_a$ 上均匀分布。因 $P\mid N(\delta_*)$，第二坐标模 $P$ 为零等价于两坐标均模 $P$ 为零，也等价于 $P^2\mid N(\delta_*)$，后者可对范数求导并利用 $P$ 可分得到。因此该素因子处的异常\emph{非零}方向满足 $0\ne w$ 且 $P\mid w$，概率至多 $q^{-\deg P}$。对偶拉回保持此判据，因为它可逆且保持范数为零的直线。
+
+对每个其余的 $P$，考察极点对称差集首次变空的一步。若上一步的非空集合大小为 $s$，则这一步的平移必须落在其稳定子中。固定集合内一点即可看出稳定子大小至多为 $s$。经 $j$ 步差分后的集合大小至多为 $2^j L_{\mathrm{eff}}$。对范数像为 $DV_e$ 且 $P\nmid D$ 的方向子群，极点坐标落在任意给定剩余类的概率至多为 $q^{-\min(e,\deg P)}\le q^{-e}+q^{-\deg P}$，这可将范数模 $P$ 后在 $E_P$ 中开方得到。这里 $(D,e)$ 为 $(R^2,b-2\deg R)$ 或 $(B_j,b-\deg B_j)$。对 $0\le j<k_{\mathrm{st}}$ 的 $2^j L_{\mathrm{eff}}$ 求和至多为 $2^{k_{\mathrm{st}}}L_{\mathrm{eff}}$，再对完成素因子求和即得 $E_{\mathrm{stab}}$。
+
+对其余方向，引理~\ref{lem:3step-cubic-annihilation}(ii) 给出未归一化的局部 Walsh 界 $2^{k_{\mathrm{st}}+1}L_{\mathrm{eff}}q^{\deg P}$，仿射拉回也保持该界。因 $\deg Q_*\ge\alpha$，子盒到 $(\Fq[T]/Q_*)^2$ 的约化为单射，其像为仿射加法子空间，像的示性函数的归一化 Fourier 系数绝对值之和为 $1$。对该像作完成并将各局部界相乘，得未归一化上界 $(2^{k_{\mathrm{st}}+1}L_{\mathrm{eff}})^\omega q^{\deg Q_*}$。除以 $q^b$ 即得根号内最后一项。又因 $k_{\mathrm{st}}+1\ge2$，对每组方向，布尔扭曲经差分后化为常数符号。合并即得~\eqref{eq:multifibre-vdc}。
+\end{proof}
+
+\subsection{\texorpdfstring{一致尾部估计、三情形选取与贪心装箱}{一致尾部估计、三情形选取与贪心装箱}}
+\label{sec:packing-tails}
+
+\begin{lemma}[Rankin、平方全、素频带与跨对 GCD 尾部界]
+\label{lem:uniform-tails}
+设 $q = 2^r$、\(d \ge 1\)、\(j_0 \ge 1\)，以及移位 $v^{(1)}, \dots, v^{(L_v)} \in \Fq[T]$。
+在~(i)--(iii) 中假设 $\deg v^{(i)}<d$。平方全尾与光滑尾事件均只计 $M\ne0$。在~(iv) 中假设各移位的次数小于 $m$。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{素频带密度：} 对任意 $1 \le k_1 \le k_2 \le d$ 与 $M = F_1 + v^{(i)}$（$F_1 \in \M_d(\Fq)$ 或 $V_d$，且 $\deg v^{(i)} < d$），$\Pr[\exists\, P \mid M,\, k_1 \le \deg P \le k_2] \le (k_2 - k_1 + 1)/k_1$。
+\item \emph{平方全尾：} 对任意 $h_* \ge 1$，有 $\Pr[\deg \Ssqf(M) \ge h_*] \le (1-2^{-1/2})^{-2}q^{-h_*/2}$。
+\item \emph{Rankin $j_0$-光滑尾：} 记 $\Sigma_{j_0}(M)$ 为整除 $M$ 的次数 $\le j_0$ 素因子幂乘积，则 $\Pr[\deg \Sigma_{j_0}(M) \ge D_0] \le \exp(4j_0\sqrt q) q^{-D_0/(2 j_0)}$。
+\item \emph{跨对 GCD 例外对密度：} 在 $S_0 \times S_0$（$S_0 = \M_m(\Fq)$ 或 $V_{m+1}$）上，满足 $y = y'$ 或存在 $\deg P > j_0$ 同整除 $y + v^{(i)}$ 与 $y' + v^{(i')}$ 的好列对 $(y, y')$ 之密度至多为 $q^{-\min(m, j_0)} L^2 (m+1)^2$；特别取 $j_0 \ge 6 \log_q m$ 时该密度为 $O_{q,L}(m^{-4})$。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+对次数不超过 $d$ 的指定除子 $D$，平移后在 $\M_d$ 或 $V_d$ 中的整除概率均为 $q^{-\deg D}$。对 $I_q(k)q^{-k}\le1/k$ 求和即得~(i)。对非零的平方全尾，将 $e$ 次首一平方全多项式写作 $A^2B^3$，按 $\deg B=j$ 分组，计数至多为 $q^{e/2}\sum_{j\ge0}q^{-j/2}$。对 $e\ge h_*$ 的整除概率求和得到~(ii)。对 $M\ne0$ 令 $\alpha_0=1/(2j_0)$。$M$ 的首一 $j_0$-光滑除子 $D$ 上的 $q^{\alpha_0\deg D}$ 之和控制 $q^{\alpha_0\deg\Sigma_{j_0}(M)}$。对非零部分取期望，至多为 $\prod_{\deg P\le j_0}(1-q^{-(1-\alpha_0)\deg P})^{-1}$。利用 $-\log(1-x)\le x/(1-x)$、$q^{\alpha_0\deg P}\le\sqrt q$ 和 $I_q(k)q^{-k}\le1/k$，其对数至多为 $4j_0\sqrt q$。Markov 不等式给出~(iii)。对~(iv)，单独计入平移分量为零及对角的情形，再以 $q^{-2\deg P}$ 对 $\deg P>j_0$ 和至多 $L^2$ 对移位求和。~(iv) 的次数限制保证非零分量的素因子次数至多为 $m$。
+\end{proof}
+
+第~\ref{sec:exp2-assembly} 节的论证需要下面的组合引理；它不使用 Selberg 筛。
+
+\begin{lemma}[三情形选取与贪心装箱]
+\label{lem:3case-selector}
+设整数 $m \ge m_{\mathrm{box}} \ge 18$、\(j_{\mathrm{top}} \ge 1\)、\(j_0 \le j_{\mathrm{top}} \le m_{\mathrm{box}}\) 及 $M_{\mathrm{cnt}} \ge 1$。设 $\mathcal{S}$ 为次数 $\le m$ 的有限首一不可约多项式集，满足：
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\frac{m_{\mathrm{box}} + 1}{2} \le \sum_{P \in \mathcal{S}} \deg P \le M_{\mathrm{cnt}}\, m$；
+\item $\mathcal{S}$ 避开两个素频带 $I_{\mathrm{top}} := [m_{\mathrm{box}} - j_{\mathrm{top}}, m]$ 与 $I_{\mathrm{mid}} := [\lfloor (m_{\mathrm{box}} - j_{\mathrm{top}})/2 \rfloor, \lfloor (m_{\mathrm{box}} + 1)/2 \rfloor]$。
+\end{enumerate}
+则存在非空子集 $\mathcal{T} \subseteq \mathcal{S}$（置 $Q_* := \prod_{P \in \mathcal{T}} P$）满足 $\frac{m_{\mathrm{box}} + 1}{2} \le \deg Q_* < m_{\mathrm{box}}$，且落入以下三者之一：
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{情形~2（$\omega(Q_*) = 1$）：} $\mathcal{T} = \{P\}$ 且 $\deg P \le m_{\mathrm{box}} - j_{\mathrm{top}}$；
+\item \textbf{情形~4（$\omega(Q_*) = 2$）：} $\mathcal{T} = \{P_1, P_2\}$ 且 $\deg Q_* \le m_{\mathrm{box}} - j_{\mathrm{top}}$；
+\item \textbf{情形~3（复合窗口）：} $\frac{m_{\mathrm{box}} + 1}{2} \le \deg Q_* \le \frac{5}{6} m_{\mathrm{box}} + 1$。
+\end{itemize}
+此外，只要 $(2 M_{\mathrm{cnt}} + 1)(m - m_{\mathrm{box}} + j_0) \le m$，以容量 $W := m_{\mathrm{box}} - j_0$ 对余集 $\mathcal{S} \setminus \mathcal{T}$ 执行首次适应贪心装箱所得箱数至多为 $t \le 2 M_{\mathrm{cnt}}$。
+\end{lemma}
+
+\begin{proof}
+若存在 $P \in \mathcal{S}$ 满足 $\deg P \ge \frac{m_{\mathrm{box}} + 1}{2}$，避开 $I_{\mathrm{top}}$ 即迫使 $\deg P < m_{\mathrm{box}} - j_{\mathrm{top}}$（情形~2）。否则全部 $P \in \mathcal{S}$ 次数 $\le m_{\mathrm{box}}/2$，避开 $I_{\mathrm{mid}}$ 迫使 $\deg P < \lfloor(m_{\mathrm{box}} - j_{\mathrm{top}})/2\rfloor$：若其中至少有两个大于 $m_{\mathrm{box}}/3$ 的素因子，取一对 $\{P_1, P_2\}$ 即落入情形~4；若至多一个，则依次累加必在超过 $\frac{5}{6} m_{\mathrm{box}} + 1$ 前越过 $\frac{m_{\mathrm{box}} + 1}{2}$（情形~3）。在贪心装箱中相邻两箱总次数 $> W = m_{\mathrm{box}} - j_0$；若 $t \ge 2 M_{\mathrm{cnt}} + 1$，记 $x := m - m_{\mathrm{box}} + j_0$，则前 $2 M_{\mathrm{cnt}}$ 箱总和 $> M_{\mathrm{cnt}}(m_{\mathrm{box}} - j_0) = M_{\mathrm{cnt}} m - M_{\mathrm{cnt}} x$。由假设 $(2M_{\mathrm{cnt}}+1)x \le m$ 得 $2M_{\mathrm{cnt}} x \le m - x = m_{\mathrm{box}} - j_0 < m_{\mathrm{box}} + 1$，故前 $2M_{\mathrm{cnt}}$ 箱总和 $> M_{\mathrm{cnt}} m - \frac{m_{\mathrm{box}}+1}{2}$，与 $\sum_{P \in \mathcal{S} \setminus \mathcal{T}} \deg P \le M_{\mathrm{cnt}} m - \frac{m_{\mathrm{box}} + 1}{2}$ 矛盾，故 $t \le 2 M_{\mathrm{cnt}}$。
+\end{proof}
+
+\subsection{\texorpdfstring{任意幂次好纤维衰减与顶层切片指数~$1$}{任意幂次好纤维衰减与顶层切片指数 1}}
+\label{sec:arb-power-bounds}
+
+\begin{proposition}[任意幂次好纤维衰减与顶层切片指数~$1$ 界]
+\label{prop:top-slice-exp1}
+固定 $q=2^r$ 与 $L$ 个两两不同的移位。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 对第~\ref{sec:even-odd-quadrant-setup} 节所定义的好行与好列对，给定任意固定 $A\ge1$，依 $A$ 选择对数截断后，好行的归一化平均为 $O_{q,\bfh,A}(m^{-A})$，好列对的归一化内和为 $O_{q,\bfh}(m^{-4})$。这两条界对次数至多 $2$ 的布尔扭曲一致成立。
+\item 当 $1\le\kappa\le m/(20L)$ 时，偶次数顶层切片满足~\eqref{eq:top-slice-exp1}。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+对~(i)，记 $b=m_{\mathrm{box}}$。下文各好盒都满足 $b=m+O(\log m)$，坏模数的次数至多 $b/6$。任一模数中剩余素因子的次数总和至少为 $5b/6-O(\log m)$。因为模数的次数是 $m-O(\log m)=b-O(\log m)$，被吸收部分的次数至多为 $b/6$，对偶情形除以 $T$ 最多再损失一次。故当 $m$ 充分大时满足 $(b+1)/2$ 的门槛。 各模数次数至多为 $m$。使用引理~\ref{lem:3case-selector}，取其总次数参数为 $\max(m,b)$，并取 $j_{\mathrm{top}}=K$ 和 $j_0=j\le K$。由于素因子次数至多为 $m$，下文的公共素频带覆盖各盒所用的频带。由 $\max(m,b)-b+j=O(\log m)$，装箱条件成立，故 $t\le2L_{\mathrm{eff}}$。
+
+记 $A_0=\max(A,4)$、$H=2^{12L+1}$、$W=2HL_{\mathrm{eff}}$。取 $j\ge\lceil(2HA_0+3)\log_q m\rceil$ 及 $K\ge j$。示性函数、整除与稳定子误差都是 $O_{q,L}(m^{-2HA_0})$，因为素因子总数至多 $L_{\mathrm{eff}}m$，且 $b-2\deg R_{\mathrm{bad}}\ge2b/3$、$b-\deg B_j\ge j$。一素与两素情形有 $a\ge K$、$W^\omega\le W^2$。复合窗口中 $a\ge b/6-1$、$\omega\le b/j$，而对充分大的 $m$ 有 $W^{1/j}\le q^{1/16}$，故 $W^\omega q^{-a}\le q^{1-5b/48}$。在~\eqref{eq:multifibre-vdc} 中先开平方，再开 $2^{k_{\mathrm{st}}}$ 次根，即得~(i)。
+
+对~(ii)，记 $d=m-\kappa$，固定 $F_1$ 的首项系数 $c$。对次数为 $d$ 的每个 $F_1$，先用定理~\ref{thm:doublefrob-phi} 将首一 $F_0$ 族分成宽度为 $b=m-2\kappa+1$、无穷远相位常值的子盒。再把两个 Frobenius 坐标除以 $c$，移位乘以 $c^{-2}$，使导数坐标首一，各子盒的宽度不变。乘单位 $c^{-2}$ 不改变 $\mu$。归一化纤维绝对均值在 $[0,1]$ 内，且至多为各子盒绝对均值的平均。对每个容许分解，各子盒均受~\eqref{eq:multifibre-vdc} 控制。
+
+这里给出切片上的平均过程。若直接应用 (i) 中的好纤维估计，舍弃的频带宽为对数级，在单个切片上的代价可达 $O((\log m)/m)$。写 $X=c^{-1}F_1$，则平移后的导数模数为 $X+v$，其中不同的 $v$ 来自缩放后的固定移位族。$m$ 充分大时，各模数都是 $d$ 次首一多项式。取 $j_0,h_*\asymp_{q,L}\log m$，其常数足够大，并取小素因子截断 $D_0=\lfloor m/(24L)\rfloor$。有界的 $m$ 用平凡界即可。
+
+\smallskip
+\emph{舍弃例外导数。}
+由引理~\ref{lem:uniform-tails}，平方全尾与光滑尾的代价为 $O_{q,\bfh}(m^{-2})$。除去这些尾部后，吸收移位素因子、重复素数幂与小素因子的模数总次数至多为 $b/6$。由素频带估计，任一平移含次数至少为 $b$ 的素因子的密度为 $O_L(\sum_{b\le e\le d}e^{-1})=O_L(\kappa/m)$。
+
+再排除两个不同平移 $X+v_1,X+v_2$ 各含一个次数至少为 $b-j_0$ 的素因子。写 $X+v_i=A_iP_i$，则 $\deg A_i\le B=d-b+j_0$，且 $\gcd(A_1,A_2)$ 整除固定差 $v_1+v_2$。Part27b2BSelbergAndRegime2Fq 中的两线性形式 Selberg 估计 {\upshape\path{regime2_density_bound_K}} 在 $2B+8\le d$ 时给出这类补因子族的密度界 $O_{q,v_1,v_2}((B+1)^2/(d-2B)^2)$。这里 $B=\kappa-1+j_0$、$d-2B\gg m$，且 $(\kappa+j_0)^2/m^2\ll\kappa/m$。这是切片论证所用的筛法输入。
+
+最后固定一个平移 $X+v_0$，排除其中两个不同素因子的次数 $e_1,e_2>b/3$ 且 $e_1+e_2\ge b$ 的情况。对每一对次数，将 $I_q(e_1)I_q(e_2)$ 与整除概率 $q^{-e_1-e_2}$ 相乘，所得密度至多为 $1/(e_1e_2)$。每个固定总次数对应 $O(m)$ 对次数，而总次数至多有 $d+1-b=\kappa$ 种。因此这一项的代价也是 $O_L(\kappa/m)$。
+
+\smallskip
+\emph{其余导数上的完成步。}
+在被吸收部分之外使用符合条件的单素因子。对每个平移，这些素因子的总次数至少为 $d-b/6$。由 $\kappa\le m/(20L)$，当 $m$ 充分大时该下界超过 $(b+1)/2$。若存在一个次数至少为 $\lceil b/2\rceil$ 的合格素因子，取次数最大的作为 $Q_*$。若另有次数 $>b-j_0$ 的素因子，要么出现已排除的跨平移素对，要么同一平移中有两个素因子的总次数超过 $d$。因此其余素因子各自都能装入容量为 $b-j_0$ 的箱。
+
+若每个合格素因子的次数均小于 $\lceil b/2\rceil$，则从固定平移 $X+v_0$ 中选取 $Q_*$。若其中有两个次数 $>b/3$ 的合格素因子，就取其乘积。前面排除的同一平移情形保证乘积次数 $<b$。否则先取唯一一个次数 $>b/3$ 的素因子（若存在），再逐个累加小素因子，直到总次数首次达到 $\lceil b/2\rceil$，所得乘积次数至多为 $5b/6+1$。这两种情形中的单个素因子次数都低于 $\lceil b/2\rceil$，故均满足装箱容量限制。
+
+所有箱与 $Q_*$ 的总次数至多为 $Lm$，而充分大的 $m$ 满足 $(2L+1)(m-b+j_0)\le m$。引理~\ref{lem:3case-selector} 的装箱论证因此至多使用 $2L$ 个箱。在~\eqref{eq:multifibre-vdc} 中，涉及 $j_0$ 或 $b-2\deg R_{\mathrm{bad}}$ 的误差经开根后均为 $O_{q,L}(m^{-2})$，因为截断的常数足够大，且 $b-2\deg R_{\mathrm{bad}}\ge2b/3$。对由一或两个素因子组成的 $Q_*$，记间隙 $a=b-\deg Q_*$，外层差分至多 $6L+1$ 步，故其余项为 $O_{q,L}(q^{-a/2^{6L+2}})$。在累加小素因子的情形，$a\ge b/6-1$ 且 $\omega(Q_*)\le b/j_0$，其余项按 $b$ 指数衰减。
+
+固定间隙 $a$ 时，一素因子事件的密度为 $O_L(1/m)$。对于二素因子事件，在总次数为 $b-a$ 且两个次数均大于 $b/3$ 的 $O(m)$ 对次数上求和 $1/(e_1e_2)$，也得同一密度界。用权 $q^{-a/2^{6L+2}}$ 对这些间隙求和，总代价为 $O_{q,L}(1/m)$。加上例外导数即得 $O_{q,\bfh}(\kappa/m)$。$q-1$ 个首项系数类等大，按其准确权重平均，即得~\eqref{eq:top-slice-exp1}。
+\end{proof}
+
+% ============================================================================
+\section{\texorpdfstring{定理~\ref{thm:main-exp2} 的证明：象限 $L^2$ 组装、素纤维平均与 Gowers $U^2$ 范数}{定理 1.1 的证明：象限 L2 组装、素纤维平均与 Gowers U2 范数}}
+\label{sec:exp2-assembly}
+
+本节将第~\ref{sec:vdc-packing} 节的好纤维任意幂次衰减与 $2 \times 2$ 象限 $L^2$ 框架下的 $T$-对偶性组装起来，证明定理~\ref{thm:main-exp2} 的全部三部分。
+
+\subsection{\texorpdfstring{抽象 $2 \times 2$ 象限 $L^1$ 分解与素纤维 $L^2$ 不等式}{抽象 2x2 象限 L1 分解与素纤维 L2 不等式}}
+\label{sec:quadrant-abstract}
+
+设 $S_1, S_0$ 为有限非空集合，$M \colon S_1 \times S_0 \to [-1, 1]$ 为任意有符号核（在应用中取 $M(x, y) := f_{\bfh}(F(x, y)) (-1)^{\Phi(F(x, y))}$）。选取坏行集 $E_1 \subseteq S_1$ 与坏列集 $E_0 \subseteq S_0$，记其密度
+\[
+\varrho_1 \;:=\; \frac{|E_1|}{|S_1|}, \qquad \varrho_0 \;:=\; \frac{|E_0|}{|S_0|},
+\]
+并定义好列 $S_0 \setminus E_0$ 上的归一化 Gram $L^2$ 均值：
+\[
+\begin{aligned}
+\Gram(S_0 \setminus E_0)
+&\;:=\; \frac{1}{|S_1|\, |S_0|^2} \sum_{x \in S_1} \left(\sum_{y \in S_0 \setminus E_0} M(x, y)\right)^{\!2} \\
+&\;=\; \frac{1}{|S_0|^2} \sum_{y, y' \in S_0 \setminus E_0} \left(\frac{1}{|S_1|} \sum_{x \in S_1} M(x, y) M(x, y')\right).
+\end{aligned}
+\]
+
+\begin{lemma}[$2 \times 2$ 象限 $L^1$ 不等式与素纤维 $L^2$ 上界]
+\label{lem:quadrant-abstract}
+对任意非空有限集 $S_1, S_0$、子集 $E_1 \subseteq S_1$、\(E_0 \subseteq S_0\) 及核 $M \colon S_1 \times S_0 \to [-1, 1]$：
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 全部行和 $L^1$ 均值满足
+\begin{equation}
+\label{eq:quadrant-l1}
+\frac{1}{|S_1|\, |S_0|} \sum_{x \in S_1} \left|\sum_{y \in S_0} M(x, y)\right|
+\;\le\; \frac{1}{|S_1|\, |S_0|} \sum_{x \in S_1 \setminus E_1} \left|\sum_{y \in S_0} M(x, y)\right|
+\;+\; \varrho_1 \varrho_0
+\;+\; \sqrt{\varrho_1 \cdot \Gram(S_0 \setminus E_0)}.
+\end{equation}
+\item 对任意非空子集 $\mathcal{P} \subseteq S_1$（如 $\cI_m(\Fq) \subseteq \M_m(\Fq)$），
+\begin{equation}
+\label{eq:prime-fibre-l2}
+\frac{1}{|\mathcal{P}|\, |S_0|} \sum_{x \in \mathcal{P}} \left|\sum_{y \in S_0} M(x, y)\right|
+\;\le\; \varrho_0 \;+\; \sqrt{\frac{|S_1|}{|\mathcal{P}|} \cdot \Gram(S_0 \setminus E_0)}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+对于~(i)，将外层和分拆为 $x \in S_1 \setminus E_1$ 与 $x \in E_1$。对 $x \in E_1$ 再将内层和分为 $y \in E_0$（绝对值至多 $|E_0|$）与 $y \in S_0 \setminus E_0$，对后者关于 $x \in S_1$ 施用 Cauchy--Schwarz 即得 $\varrho_1\varrho_0 + \sqrt{\varrho_1 \cdot \Gram(S_0 \setminus E_0)}$。对于~(ii)，同样分拆 $y \in E_0$ 与 $y \in S_0 \setminus E_0$ 得 $\varrho_0$，对后者关于 $x \in \mathcal{P}$ 施用 Cauchy--Schwarz 并将 $\sum_{x \in \mathcal{P}}$ 放大为 $\sum_{x \in S_1}$ 即得
+\[
+\begin{aligned}
+\frac{1}{|\mathcal{P}|\, |S_0|} \sum_{x \in \mathcal{P}} \left|\sum_{y \in S_0 \setminus E_0} M(x, y)\right|
+&\;\le\; \left(\frac{1}{|\mathcal{P}|\, |S_0|^2} \sum_{x \in \mathcal{P}} \left(\sum_{y \in S_0 \setminus E_0} M(x, y)\right)^{\!2}\right)^{\!1/2} \\
+&\;\le\; \sqrt{\frac{|S_1|}{|\mathcal{P}|} \cdot \Gram(S_0 \setminus E_0)}.
+\end{aligned}
+\]
+\end{proof}
+
+\subsection{奇偶次数设置与坏行/坏列密度}
+\label{sec:even-odd-quadrant-setup}
+
+固定 $n\ge2$，记 $m=\lfloor n/2\rfloor$。有界的 $m$ 吸收到常数中。奇次数取行集 $S_1=\M_m(\Fq)$ 与列集 $S_0=V_{m+1}$，偶次数取 $S_1=V_m$ 与 $S_0=\M_m(\Fq)$。两种情形都以 $F(x,y)=y^2+Tx^2$ 为矩阵核的输入。
+
+置 $\kappa_0=\lceil4\log_q m\rceil$、$h_*=4(\lceil\log_q m\rceil+1)$ 与 $D_0=\lfloor m/(32L)\rfloor$。按命题~\ref{prop:top-slice-exp1}(i) 取对数截断 $j,K$，其中 $K\ge j$。统一采用扩大后的频带
+\[
+ I_{\mathrm{top}}=[m-2\kappa_0-K,m],\qquad
+ I_{\mathrm{mid}}=[\lfloor(m-2\kappa_0-K)/2\rfloor,\lfloor(m+2)/2\rfloor].
+\]
+若一行是零、次数低于 $m-\kappa_0$，或任一 $x+v_j$ 有素因子落入上述频带、平方全部分次数大于 $h_*$ 或 $j$-光滑部分次数大于 $D_0$，则称其为坏行。坏列对 $y+u_j$ 作同样的素因子测试，奇总次数用降次阈值 $m+1-\kappa_0$，偶总次数的首一列无需作降次测试。记坏行和坏列的集合为 $E_1,E_0$。
+
+奇次数好行的 $\Phi^\infty$ 在维数 $m+1$ 的整个内盒上为常数。偶次数好行先固定首项系数，由定理~\ref{thm:doublefrob-phi} 分成维数 $m-2\kappa+1$ 的平衡子盒，其中 $1\le\kappa\le\kappa_0$。坏移位因子、重素幂及光滑部分的次数之和至多为 $\deg B_{\mathrm{bad}}+L(h_*+D_0)\le b/6$，这里 $m$ 充分大。公共频带覆盖引理~\ref{lem:3case-selector} 在每个盒上使用的频带。将导数归一化为首一不改变次数和这些素因子测试。由命题~\ref{prop:top-slice-exp1}(i) 即得好行估计。
+
+降次密度为 $O(q^{-\kappa_0})$。两条频带宽度均为 $O_{q,\bfh,A}(\log m)$，所处次数为 $\asymp m$，由引理~\ref{lem:uniform-tails}(i) 得密度 $O_{q,\bfh,A}((\log m)/m)$。平方全尾为 $O_q(m^{-2})$。对 $D_0\asymp_L m$、$j\asymp_{L,A}\log m$，Rankin 尾为 $O_{q,L,A,B}(m^{-B})$，其中 $B$ 可取任意固定正数。组装时好行取 $A=3$，故有
+\begin{equation}
+\label{eq:delta-logm-m}
+\varrho_1=\frac{|E_1|}{|S_1|}\ll_{q,\bfh}\frac{\log m}{m},
+\qquad
+\varrho_0=\frac{|E_0|}{|S_0|}\ll_{q,\bfh}\frac{\log m}{m}.
+\end{equation}
+
+\subsection{\texorpdfstring{第二步：$T$-对偶 $\Gram$ 上界}{第二步：T-对偶 Gram 上界}}
+\label{sec:step2-gram}
+
+展开 $\Gram(S_0\setminus E_0)$ 中的平方。令 $D_{\mathrm{cr}}=\lceil4\log_q m\rceil$。若两列均好且
+\[
+ \deg\gcd(y+u_i,y'+u_j)\le D_{\mathrm{cr}}\qquad(1\le i,j\le L),
+\]
+则称此列对为好。固定 $i,j$ 后对次数 $e>D_{\mathrm{cr}}$ 的首一公因子 $D$ 求和。$D$ 有 $q^e$ 种选择，每个分别在两列上施加密度为 $q^{-e}$ 的条件。由于好列的平移多项式非零，有 $e\le m$。因此删去的列对在 $S_0^2$ 中的密度至多为 $L^2\sum_{e>D_{\mathrm{cr}}}q^{-e}=O_{q,L}(m^{-4})$。当 $m$ 充分大时，对角列对也在其中。
+
+对每个好列对，内积包含 $2L$ 个 $\mu(G^2+TH^2)$ 因子，其中 $G=y+u_j$ 或 $y'+u_j$，而 $H=x+v_j$。先固定 $x(0)$。若某个因子有 $T\mid G$ 且 $T\mid H$，全块为零。其余块上按导数模数为 $G$ 或 $G/T$ 使用类型 $\sharp$ 或类型 $*$。偶总次数时，$x=x_0+TN(z)$，其中 $z$ 在维数 $m-1$ 的平衡子盒上变化。两种类型所得多项式均为奇次数，类型 $\sharp$ 的导数次数为 $m$，类型 $*$ 的导数次数为 $m-1$，无穷远符号均为常数。
+
+奇总次数时先按非零首项系数 $c$ 对列分组，暂在同组内工作。对同组一对列，置 $\kappa_{\max}=\max(m+1-\deg y,m+1-\deg y')$。除常数项外，再固定首一 $x$ 模 $V_{m-2\kappa_{\max}+1}$ 的高次系数。此时 $x=x_0+TN(z)$，其中 $z$ 的盒维数为 $m-2\kappa_{\max}$。将变换后的多项式除以 $c^2$ 可使导数模数首一。类型 $\sharp$ 的第一分量 $TH$ 次数为 $m+1$，导数次数为 $\deg G$。类型 $*$ 的第一分量 $H$ 次数为 $m$，导数次数为 $\deg G-1$。两类在定理~\ref{thm:doublefrob-phi} 中的余维参数均为 $m+1-\deg G\le\kappa_{\max}$。所固定的高次系数恰使无穷远符号为常数。两类在盒上的线性部分就是命题~\ref{prop:tdual-local-invariance} 的拉回。由于两列自变量之差为固定多项式 $(y+y')^2$，Gram 乘积中的二次扭曲在 $x$ 上至多为一次。
+
+奇偶两种情形的坏模数均满足
+\[
+ 1+\deg B_{\mathrm{dual}}+L^2D_{\mathrm{cr}}+2Lh_*+2LD_0\le b/6
+\]
+（$m$ 充分大）。这里 $B_{\mathrm{dual}}$ 为单列内不同导数移位之差及各组不同值移位之差的固定乘积，即交换两 Frobenius 分量后相应的 $B_{\mathrm{bad}}$。单独的 $T$ 覆盖类型 $*$ 中除以 $T$ 的操作，$L^2D_{\mathrm{cr}}$ 则覆盖完整的跨列公因子。其余素因子的次数与重数都不受除以 $T$ 的影响。命题~\ref{prop:top-slice-exp1}(i) 给出归一化内和 $O_{q,\bfh}(m^{-4})$；被删列对则用 $|M(x,y)|\le1$ 与其密度控制。
+
+奇总次数时用 $S_c(x)$ 表示首项系数为 $c$ 的好列和。逐点使用 $|\sum_c S_c(x)|^2\le(q-1)\sum_c|S_c(x)|^2$，即可只用同首项系数的列对，并始终采用原分母 $|S_1|\,|S_0|^2$。于是
+\begin{equation}
+\label{eq:gram-m4}
+\Gram(S_0\setminus E_0)\ll_{q,\bfh} m^{-4}.
+\end{equation}
+
+\subsection{完成定理~\ref{thm:main-exp2}(i)--(iii) 的证明}
+\label{sec:complete-main-exp2}
+
+\begin{proof}[定理~\ref{thm:main-exp2} 的证明]
+\emph{(i)} 在好行 $x \in S_1 \setminus E_1$ 上，以 $A = 3$ 应用命题~\ref{prop:top-slice-exp1}(i) 得绝对均值为 $O_{q,\bfh}(m^{-3})$。将该界与~\eqref{eq:delta-logm-m}、\eqref{eq:gram-m4} 代入引理~\ref{lem:quadrant-abstract}(i)，即得对 $n = 2m+1$ 与 $n = 2m$ 均有
+\[
+\frac{1}{|S_1|\, |S_0|} \sum_{x \in S_1} \left|\sum_{y \in S_0} M(x, y)\right|
+\;\ll_{q,\bfh}\; m^{-3} \;+\; \left(\frac{\log m}{m}\right)^2 \;+\; \sqrt{\frac{\log m}{m} \cdot m^{-4}}
+\;\ll_{q,\bfh}\; \frac{(\log m)^2}{m^2}.
+\]
+由于两种情形下均有 $|S_1|\,|S_0| = q^n$，此即~\eqref{eq:main-exp2}。
+
+\emph{(ii)} 对奇次数 $n = 2m+1$（$m \ge 2$），在引理~\ref{lem:quadrant-abstract}(ii) 中取 $\mathcal{P} = \cI_m(\Fq) \subset S_1 = \M_m(\Fq)$。由素多项式初等下界 $I_q(m) \ge \frac{q^m}{2m}$（$m \ge 4$ 时 $\sum_{d \mid m,\, d < m} d I_q(d) \le \sum_{d \le \lfloor m/2 \rfloor} q^d \le \frac{q}{q-1} q^{m/2} \le 2q^{m/2} \le q^m/2$；$m = 2, 3$ 时由 $I_q(2) = (q^2-q)/2$ 与 $I_q(3) = (q^3-q)/3$ 直接验证），有 $|S_1|/|\mathcal{P}| = q^m / I_q(m) \le 2m$。代入~\eqref{eq:delta-logm-m} 与~\eqref{eq:gram-m4} 得
+\[
+\frac{1}{I_q(m)} \sum_{P \in \cI_m(\Fq)} \frac{1}{q^{m+1}} \left|\sum_{F_0 \in V_{m+1}} f_{\bfh}(F_0^2 + T P^2)\right|
+\;\ll_{q,\bfh}\; \frac{\log m}{m} + \sqrt{2m \cdot m^{-4}}
+\;\ll_{q,\bfh}\; \frac{\log m}{m},
+\]
+即证~\eqref{eq:main-prime-fibre}。
+
+\emph{(iii)} 因上述证明全程对一切 $\dANF(\Phi) \le 2$ 成立且常数不依赖 $\Phi$，故得~\eqref{eq:main-quad-walsh} 中的一致二次 ANF 界及加法特征 $\gamma$（ANF 次数 $\le 1$）的全局 Walsh $L^\infty$ 界。在 $V_n$（通过 $x \mapsto T^n + x$ 等同于 $\M_n(\Fq)$）上应用离散 Walsh--Fourier Parseval 恒等式：
+\[
+\bigl\|f_{\bfh,n}\bigr\|_{U^2(V_n)}^4
+\;=\; \sum_{\gamma \in \widehat{V_n}} \bigl|\widehat{f_{\bfh,n}}(\gamma)\bigr|^4
+\;\le\; \left(\sup_{\gamma \in \widehat{V_n}} \bigl|\widehat{f_{\bfh,n}}(\gamma)\bigr|\right)^2 \sum_{\gamma \in \widehat{V_n}} \bigl|\widehat{f_{\bfh,n}}(\gamma)\bigr|^2
+\;\le\; O_{q,\bfh}\!\left(\frac{(\log n)^4}{n^4}\right) \cdot 1,
+\]
+开四次方即得 $\|f_{\bfh,n}\|_{U^2(V_n)} \ll_{q,\bfh} (\log n)/n$。
+\end{proof}
+
+% ============================================================================
+\section{\texorpdfstring{导数受限 $2s$-陪集的指数衰减与 Rademacher 矩}{导数受限 2s-陪集的指数衰减与 Rademacher 矩}}
+\label{sec:even-cosets}
+
+本节证明定理~\ref{thm:2s-chowla} 与推论~\ref{cor:rademacher}，说明在导数受限陪集族 $\cF_{m, d}(\Fq)$ 与 $\cF_{m, d}^{\mathrm{odd}}(\Fq)$ 上，偶阶乘积 $\prod_{j=1}^{2s} \mu(F + h_j^2)$ 如何消除 $\Phi^\infty$ 并借 Dickson 二次特征和定理获得关于~$m$ 的指数衰减。
+
+\subsection{\texorpdfstring{Witt--Hensel $2s$-点二次坍缩与 Dickson 定理}{Witt-Hensel 2s-点二次坍缩与 Dickson 定理}}
+\label{sec:witt-collapse}
+
+设 $F_1=aS,\ a\in\Fq^\times,\ S\in\M_{d_1}(\Fq)$（$d_1 \ge 1$），记 $S=M_1 \Ssqf$，$H_{\max}(\bfh) := \max_j \deg h_j$，\(\Delta(\bfh) := \prod_{i < j} (h_i + h_j) \neq 0\)，\(M_0(\bfh) := \prod_{P \mid M_1,\, P \nmid \Delta(\bfh)} P\)，\(G_0(\bfh) := \gcd(M_1, \Delta(\bfh))\)。对满足 $\gcd(\prod_{j=1}^L (R + h_j), F_1) = 1$ 的 $R \in \Fq[T]$ 与 $Q \in \M_\kappa(\Fq)$（$\kappa \ge 1$），记 $F_Q := (R+SQ)^2 + T F_1^2 \in \M_{2(d_1 + \kappa)}(\Fq)$。
+
+\begin{theorem}[一般偶阶 $2s$-点二次坍缩与部分分式根界]
+\label{thm:collapse}
+设 $1 \le \kappa \le d_1 - H_{\max}(\bfh)$ 且 $d_1 + \kappa > \max_j \deg(R + h_j)$（当 $\deg R < d_1$ 时自动满足）。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{奇偶二分法：} 记 $\Tr_{\Fq/\Ftwo}(\aAS(F_Q + h_j^2)) \equiv \Phi^\infty_{F_1, R}(Q) + \Psi_{F_1, R + h_j}(Q) \pmod{2}$。当 $L = 2s$ 为偶数时无穷远点相位 $\Phi^\infty_{F_1, R}(Q)$ 恒等抵消，令总相位在 $V_\kappa$ 上成为极交替 $\Ftwo$-双线性型如下的 $\Ftwo$-二次函数 $\Delta_{F_1, R, \bfh}(Q) := \sum_{j=1}^{2s} \Psi_{F_1, R + h_j}(Q)$：
+\begin{equation}
+\label{eq:polar-form}
+\begin{aligned}
+B_{F_1, R, \bfh}(U, V) &\;=\; \Tr_{\Fq/\Ftwo}\!\left[\Tr_{\Fq[T]/(M_1)/\Fq}\!\left(a^{-2}M_1' \Ssqf\, \varpi_{\bfh}(R)\, (U V^2 + U^2 V)\right)\right], \\
+\varpi_{\bfh}(R) &\;:=\; \sum_{j=1}^{2s} (R + h_j)^{-1}.
+\end{aligned}
+\end{equation}
+\item \emph{部分分式方程根计数上界：} 对每个 $P \mid M_0(\bfh)$（$E_P := \Fq[T]/(P)$），有 $M_1' \Ssqf \not\equiv 0 \pmod{P}$；对任意 $c \in E_P^\times$，方程 $M_1' \Ssqf \varpi_{\bfh}(R) \equiv c \pmod{P}$ 至多有 $2s$ 个解 $R \in E_P \setminus \{\bar{h}_1, \dots, \bar{h}_{2s}\}$，而对 $c = 0$ 至多有 $2s - 2$ 个解。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+由定理~\ref{thm:double-frob} 的单点相位证明~(i)。写 $F_1=aS$，其中 $S=M_1\Ssqf$ 首一；第 $j$ 个移位对应 $F_0=R+h_j+SQ$。次数条件保证无穷远相位与 $j$ 无关。在 $P\parallel S$ 处，写 $S=S_0^2+TS_1^2$，则 $SQ$ 对 $F_0$ 二次拆分的第二坐标的改变量模 $P$ 为 $S_1\sqrt{Q\bmod P}$。极点坐标固定为 $\sqrt{R+h_j\bmod P}$，且 $D=\sqrt a\,S_1$。故在绝对迹中平方后，纯立方相位的 $Q^3$ 项系数为 $a^{-2}S'/(R+h_j)$，低次项对 $Q$ 均为 $\Ftwo$-仿射函数。
+
+对重素因子 $P^e\parallel S$，置 $U_0=R+h_j$、$W=SQ$。在以 $F_1^2$ 为分母的留数项中，$(U_0+W)^{-1}\equiv U_0^{-1}+W U_0^{-2}\pmod{P^{2e}}$。展开分子时，$(W')^3$ 模 $P^{2e}$ 为零，因为 $v_P(W')\ge e-1$，而 $e=2$ 时 $P^2\mid W'$。与 $W U_0^{-2}$ 相乘后，含 $W W'$ 的项模 $P^{2e}$ 为仿射项，因为 $W W'\equiv SS'Q^2\pmod{P^{2e}}$；含 $W(W')^2$ 或更高幂的项模 $P^{2e}$ 为零。以 $F_1$ 为分母的项满足 $(U_0+W)^{-2}\equiv U_0^{-2}\pmod{P^e}$，所以重素因子仅贡献仿射项。偶数个移位的无穷远相位对消，极化 $Q^3$ 并用 $S'\equiv M_1'\Ssqf\pmod{M_1}$ 即得~\eqref{eq:polar-form}。
+
+对~(ii)，写 $\varpi_{\bfh}(Z)=N_{\bfh}(Z)/D_{\bfh}(Z)$，其中 $D_{\bfh}(Z)=\prod_j(Z+\bar h_j)$，$N_{\bfh}(Z)=\sum_j\prod_{i\ne j}(Z+\bar h_i)$。在 $P\mid M_0$ 处，$N_{\bfh}(\bar h_1)\ne0$，故 $M_1'\Ssqf N_{\bfh}-cD_{\bfh}$ 非零。其次数至多为 $2s$；当 $c=0$ 时，因 $2s=0$，次数至多为 $2s-2$。
+\end{proof}
+
+由 Dickson 定理~\cite{Dickson1901}，有限 $\Ftwo$-向量空间 $V$ 上极交替型为 $B$ 的 $\Ftwo$-二次函数 $q_0 \colon V \to \Ftwo$ 满足 $|\sum_{x \in V} (-1)^{q_0(x)}| \in \{0, \sqrt{|V|\cdot|\ker B|}\}$。又因为任意 $\Ftwo$-线性扭转 $\ell \colon V \to \Ftwo$ 保持极交替型~$B$ 不变，故一致成立
+\begin{equation}
+\label{eq:dickson-twist}
+\left|\sum_{x \in V} (-1)^{q_0(x) + \ell(x)}\right| \;\le\; \sqrt{|V|\, |\ker B|}
+\qquad \text{（对一切 $\Ftwo$-线性 $\ell \colon V \to \Ftwo$）。}
+\end{equation}
+
+\subsection{全参数核矩界与实指数除子矩界}
+\label{sec:kernel-moment}
+
+设 $M_0 \in \Fq[T]$ 首一无平方且次数 $d_0 \ge 1$，记 $A_0 := \Fq[T]/(M_0)$。对任意 $c \in A_0$（包含 $s \ge 2$ 时由 $\varpi_{\bfh}(R) \equiv 0 \pmod{P}$ 出现的非可逆元），在 $V_\kappa$ 上定义 $B_c(U, V) := \Tr_{A_0/\Ftwo}(c(U V^2 + U^2 V))$。对 $1 \le \kappa \le d_0$，因 $V_\kappa^\perp = \{Z \in A_0 : (M_0' Z \bmod M_0) \in V_{d_0 - \kappa}\}$，平方得核方程：
+\begin{equation}
+\label{eq:kernel-star}
+U \in \ker(B_c|_{V_\kappa}) \;\iff\; \exists\, Z \in V_{d_0 - \kappa} \text{ 使得 } (M_0')^2(c U + c^2 U^4) \equiv Z^2 \pmod{M_0}.
+\end{equation}
+
+\begin{lemma}[全参数核矩界与实指数除子矩]
+\label{lem:kernel-and-divisor}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 对任意次数 $d_0 \ge 1$ 的首一无平方 $M_0 \in \Fq[T]$ 与任意 $1 \le \kappa \le d_0$，
+\[
+\frac{1}{q^{d_0}} \sum_{c \in A_0} \bigl|\ker(B_c|_{V_\kappa})\bigr| \;\le\; 1 + 3^{\omega(M_0)}.
+\]
+\item 对任意实数 $A \ge 1$ 与整数 $d' \ge 0$，有 $\sum_{F_1 \in \M_{d'}(\Fq)} A^{\omega(F_1)} \le \binom{d' + A - 1}{d'} q^{d'} \ll_A (d' + 1)^{A - 1} q^{d'}$。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+对~(i)，分离 $U = 0$ 后，固定非零 $U \in V_\kappa$ 并记 $g_U := \gcd(U, M_0)$（次数 $e < \kappa \le d_0$），\eqref{eq:kernel-star} 迫使 $g_U \mid Z$（共 $q^{\max(0, d_0 - \kappa - e)}$ 种 $Z$），而对每个 $P \mid M_0/g_U$ 关于 $c$ 的非退化二次方程至多有~$2$ 个解，沿 $g \mid M_0$ 求和即得 $3^{\omega(M_0)} q^{d_0}$。对于~(ii)，比较 $\prod_P(1 + \sum_{e\ge 1} A u^{e\deg P}) \preceq (1 - q u)^{-A}$ 的系数即可。
+\end{proof}
+
+\subsection{定理~\ref{thm:2s-chowla} 与推论~\ref{cor:rademacher} 的证明}
+\label{sec:proof-2s-rademacher}
+
+\begin{proof}[定理~\ref{thm:2s-chowla} 的证明]
+对非零导数纤维置 $d'=\deg F_1$，区分逐纤维余维 $\kappa'=m-d'$ 与累计族的截断 $\kappa=m-d$。当 $m>H_{\max}(\bfh)$ 时，$F_1=0$ 的贡献为零；有界次数吸收到常数中。按首项系数 $a$ 分组，保留真实的 $F_1=aS$，写 $F_0=R+SQ$、$Q\in\M_{\kappa'}(\Fq)$。式~\eqref{eq:polar-form} 中的非零乘数 $a^{-2}$ 不改变部分分式的重数界。
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item 若 $d'<(m+H_{\max})/2$，各切片用平凡界求和，得到累计族归一化误差 $O_{q,\bfh}(q^{-(m/2-\kappa)})$。
+\item 否则，若 $d_0=\deg M_0<\kappa'$，则 $\deg\Ssqf>2d'-m-\deg\Delta(\bfh)$。对平方全部分次数 $e$ 的计数界 $(e+1)q^{\lfloor e/2\rfloor}q^{d'-e}$ 求和，固定 $d'$ 时得到 $O_{q,\bfh}(m q^{m/2})$ 个导数。累计族的贡献为 $O_{q,\bfh,s}(m^2q^{-(m/2-\kappa)})$，单切片 $d'=d$ 的贡献也至多为此界。
+\item 其余情形满足 $\kappa'\le d'-H_{\max}$ 及 $\kappa'\le d_0$。应用~\eqref{eq:dickson-twist}，在 $R\bmod M_0$ 上用 Cauchy--Schwarz。$\gcd(M_1,\Delta(\bfh))$ 上的极化形式秩至多为 $r\deg\Delta(\bfh)$。由定理~\ref{thm:collapse}(ii) 和引理~\ref{lem:kernel-and-divisor}(i)，固定 $F_1$ 后各陪集和的绝对值之和至多为
+\[
+ q^{\deg\Delta(\bfh)/2+d'-d_0+\kappa'/2}\,q^{d_0/2}
+ \sqrt{(2s)^{\omega(M_0)}q^{d_0}(1+3^{\omega(M_0)})}
+ \ll_{q,\bfh,s}(\sqrt{6s})^{\omega(F_1)}q^{d'+\kappa'/2}.
+\]
+由引理~\ref{lem:kernel-and-divisor}(ii) 对次数 $d'$ 的 $F_1$ 求和，除以单切片大小 $q^m(q-1)q^{d'}$，得到 $O_{q,\bfh,s}(m^{\sqrt{6s}-1}q^{-\kappa'/2})$。对累计族再按切片权重合并，并用 $q^{-\kappa'/2}\le q^{-\kappa/2}$。
+\end{enumerate}
+以上分别以相应分母归一化，得到~(i)、(ii) 的两项界。若 $\kappa\le m/3$，有 $\kappa-m/2\le-\kappa/2$；取 $d=\lfloor\theta m\rfloor$ 即得~(i) 的指数 $\delta(\theta)$。
+
+对~(iii)，若 $T\nmid F_0$，乘 $T$ 化归参数 $(m+1,d)$ 的偶支，移位为 $(T\tilde h_j)^2$，目标第一分量为常数项为 $0$ 的 $TF_1$。因 $T$ 模 $F_0$ 可逆，$TF_1\bmod F_0$ 恢复原陪集条件。若 $F_0=TG_0\ne0$，则除以 $T$ 化归参数 $(m,d-1)$ 的偶支，移位为 $\tilde h_j^2$。满足 $T\mid F_1+\tilde h_j$ 的源项为零。写 $F_1=R+G_0Q$，则 $F_1\bmod TG_0=R+G_0Q(0)$，所以原陪集条件和非零条件在每个目标陪集上只筛选 $Q(0)$ 的剩余类。$F_0=0$ 的贡献在 $m$ 充分大时为零。两支中的常数项条件均以加法特征正交展开，再用~\eqref{eq:dickson-twist} 的一致线性扭转界。乘 $T$ 或除 $T$ 带来的 $2s$ 个负号对消。固定次数切片中，两支的目标与源的大小比分别为 $q$ 与 $q^{-1}$，累计族同样如此，且目标余维只增加 $1$。若移位次数条件在距切片上端至多两次时失效，则 $q^{-(m/2-\kappa)}$ 有依赖于移位的正常数下界，平凡估计即可。故奇支得到同阶界。
+\end{proof}
+
+\begin{proof}[推论~\ref{cor:rademacher} 的证明]
+当 $F_1\ne0$ 时，各平移多项式的导数均非零，由导数判据可知 $F\in\cF_{m,d}^{\mathrm{adm}}(\Fq)$ 当且仅当 $\gcd(\prod_j(F_0+h_j),F_1)=1$。余下的 $F_1=0$ 纤维密度为 $q^{-d-1}$，对密度误差的贡献至多为此值。固定非零 $F_1\in V_{d+1}$，首一变量 $F_0$ 在模 $F_1$ 的剩余类中均匀分布。允许的比例为
+\[
+ \prod_{P\mid F_1}(1-\nu_{\bfh}(P)q^{-\deg P})
+ =\sum_{D\mid F_1}\mu(D)q^{-\deg D}\nu(D),
+ \qquad \nu(D)=\prod_{P\mid D}\nu_{\bfh}(P).
+\]
+对次数为 $e\le d$ 的首一因子 $D$，$V_{d+1}$ 中的非零倍数恰有 $q^{d+1-e}-1$ 个，其中已计入所有首项系数。因此所求密度与 $\sum_{\deg D\le d}\mu(D)\nu(D)q^{-2\deg D}$ 相差至多 $q^{-d-1}\sum_{\deg D\le d}\nu(D)q^{-\deg D}$。利用 $\nu(D)\le L^{\omega(D)}$，引理~\ref{lem:kernel-and-divisor}(ii) 将这项误差与 $e>d$ 的尾和都控制在 $O_{q,L}((d+1)^Lq^{-d})$。全级数即所述 Euler 乘积；每个因子为正，且 $\sum_P\nu_{\bfh}(P)q^{-2\deg P}\le L\sum_{e\ge1}q^{-e}/e<\infty$，故乘积严格为正。
+
+展开 $S_L(F)^{2r_0}$ 与反跖示性函数 $\mathbf{1}[\boldsymbol{\mu}(F) \in \{\bfeps, -\bfeps\}] = 2^{-(L-1)} \prod_{j=2}^L (1 + \epsilon_1 \epsilon_j \mu(F+h_1^2)\mu(F+h_j^2))$ 为偶阶关联和，逐项应用定理~\ref{thm:2s-chowla}(i) 即毕。
+\end{proof}
+
+% ============================================================================
+\section{\texorpdfstring{$\Ftwo[T]$ 上一般阶 Liouville $\lambda$-Chowla 定理}{F2[T] 上一般阶 Liouville lambda-Chowla 定理}}
+\label{sec:liouville}
+
+本节在 $A_2 := \Ftwo[T]$ 上证明定理~\ref{thm:main-liouville}。每个非零多项式 $F \in A_2 \setminus \{0\}$ 唯一分解为 $F = d^2 F_{\mathrm{sf}}$（$d$ 首一、\(F_{\mathrm{sf}}\) 无平方），从而给出 Frobenius 平方除子恒等式
+\begin{equation}
+\label{eq:lambda-sqdiv}
+\lambda(F) \;=\; \sum_{\substack{d \text{ 首一} \\ d^2 \mid F}} \mu\!\left(\frac{F}{d^2}\right)
+\qquad (F \in A_2 \setminus \{0\}).
+\end{equation}
+
+\subsection{CRT 相容元组约化与次数预算}
+\label{sec:liouville-crt}
+
+固定 $L \ge 1$ 与两两不同的移位 $\bfh = (h_1, \dots, h_L) \in A_2^L$。用~\eqref{eq:lambda-sqdiv} 展开 $\prod_{i=1}^L \lambda(F + h_i)$ 产生关于首一元组 $\mathbf{d} = (d_1, \dots, d_L)$ 的求和。若存在 $r \in A_2$ 使得 $d_i^2 \mid (r + h_i)$ 对一切 $1 \le i \le L$ 成立（等价于 $\gcd(d_i, d_j)^2 \mid (h_i + h_j)$ 对一切 $i < j$），则称 $\mathbf{d}$ 对 $\bfh$ \emph{CRT 相容}。置
+\[
+\Dlcm(\mathbf{d}) \;:=\; \operatorname{lcm}_{1 \le i \le L} d_i, \qquad
+k_{\mathrm{lcm}} \;:=\; \deg \Dlcm(\mathbf{d}), \qquad
+B(\bfh) \;:=\; \sum_{1 \le i < j \le L} \left\lfloor \frac{\deg(h_i + h_j)}{2} \right\rfloor.
+\]
+对相容元组，同余方程组 $d_i^2 \mid (F + h_i)$ 等价于单个同余式 $\Dlcm^2 \mid (F + r)$。当 $2k_{\mathrm{lcm}}\le n$ 时，写 $F = \Dlcm^2 G + r$（$r\in V_{2k_{\mathrm{lcm}}}$，\(G \in \M_{n - 2k_{\mathrm{lcm}}}(\Ftwo)\)）后，第 $i$ 个商化为扩张移位多项式 $(\Dlcm/d_i)^2 G + (r + h_i)/d_i^2$。
+
+\begin{lemma}[相容元组次数预算与重数界]
+\label{lem:compat-budget}
+对任意 CRT 相容首一元组 $\mathbf{d} = (d_1, \dots, d_L)$（$k_{\mathrm{lcm}} = \deg \Dlcm(\mathbf{d})$），
+\begin{equation}
+\label{eq:compat-count}
+\begin{aligned}
+&\sum_{i=1}^L \deg d_i \;\le\; k_{\mathrm{lcm}} + B(\bfh), \\
+&\#\bigl\{\mathbf{d} \text{ 与 } \bfh \text{ 相容} : \deg \Dlcm(\mathbf{d}) = k_{\mathrm{lcm}}\bigr\} \;\le\; \bigl(k_{\mathrm{lcm}} + B(\bfh) + 1\bigr)^L\, 2^{k_{\mathrm{lcm}} + B(\bfh)}.
+\end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+在每个首一不可约 $P$ 处记 $e_i := v_P(d_i)$、\(e_{\max} := \max_i e_i = v_P(\Dlcm)\)，将下标重排成 $e_{i_1} \ge \cdots \ge e_{i_L}$ 后对 $j \ge 2$ 有 $2 e_{i_j} = 2\min(e_{i_1}, e_{i_j}) \le v_P(h_{i_1} + h_{i_j})$；乘以 $\deg P$ 对 $P$ 求和即得总次数界。对总次数 $s$，次数分配至多 $(s+1)^{L-1}$ 种，每种有 $2^s$ 个首一元组。对 $0\le s\le k_{\mathrm{lcm}}+B(\bfh)$ 求几何和即得~\eqref{eq:compat-count}。
+\end{proof}
+
+\subsection{平方伸缩不变性与全局扩张移位 AP M\"obius Chowla}
+\label{sec:liouville-gauge}
+
+二次扩张 $(\Dlcm/d_i)^2$ 会改变好单素因子 $P \nmid d_i$ 处的二次 Frobenius 局部相位；在特征~$2$ 中这种畸变至多为二次型，因此在三步差分下消失，不需要额外的 Cauchy--Schwarz 步骤。
+
+\begin{proposition}[平方伸缩不变性]
+\label{prop:quad-dilation-gauge}
+设 $\mathbf d$ 与 $\bfh$ CRT 相容，见证元为 $r$，$D_{\mathrm{lcm}}=\operatorname{lcm}_i d_i$。在 $F=F_0^2+TF_1^2\equiv r\pmod{D_{\mathrm{lcm}}^2}$ 上，置 $h_i=u_i^2+Tv_i^2$、$A_i=(F_0+u_i)/d_i$、$M_i=(F_1+v_i)/d_i$。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 在 $P\parallel M_i$ 且 $P\nmid d_i$ 的单素因子处，按乘以 $d_i$ 作坐标变换后，除法前后的局部特征仅相差一个次数至多为~$2$ 的布尔相位，且支撑相同。
+\item 若另有 $P\mid D_{\mathrm{lcm}}$，则极点坐标在同余陪集上为常数。若落在极点，局部因子在整个陪集上恒为零；否则沿 AP 范数核的三步差分恒为 $1$。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+写 $d_i=e^2+Tf^2$，拆分 $A_i=A^2+TB^2$、$M_i=C^2+TD^2$。在 $E_P$ 中记 $x=A+\sigma_P^2B$、$y=B+\sigma_P D$、$\rho=e+\sigma_P^2 f\ne0$。由于 $C=\sigma_P^2D$，两个拆分输入乘以 $d_i$ 后，$(x,y,D)$ 变为 $(\rho x,\rho y+fx,\rho D)$。在 $x\ne0$ 处，式~\eqref{eq:pure-cube} 中迹的自变量改变量为
+\[
+ D^{-2}\bigl(\eta y^2+\eta^2xy+\eta^3x^2\bigr),\qquad \eta=f/\rho.
+\]
+极点条件不变。若 $P\mid D_{\mathrm{lcm}}$ 且 $P\nmid d_i$，则同余条件固定 $A_i\bmod P$，从而固定 $x$。在非极点陪集上，余下的 $y$ 的立方项三阶加法差分恒为零，故乘法差分为 $1$。另见 Part28b1DilatedLocalEngine 的 {\upshape\path{chiDilSingleP_eq_undilated_mul_quad}} 与 {\upshape\path{deltaList_three_chiDilSingleP_shared_eq_one}}。
+\end{proof}
+
+\begin{theorem}[全局扩张移位 AP M\"obius Chowla]
+\label{thm:global-dilated-ap}
+设 $L \ge 1$ 与 $\bfh \in A_2^L$ 两两不同。存在常数 $C(\bfh) > 0$，使对一切 $n \ge 1$、一切满足 $3 k_{\mathrm{lcm}} \le \lfloor n/2 \rfloor$ 的 CRT 相容元组 $\mathbf{d}$ 与任意见证元 $r \in A_2$（$d_i^2 \mid r + h_i$），
+\begin{equation}
+\label{eq:global-dilated-ap}
+\frac{1}{2^{n - 2 k_{\mathrm{lcm}}}} \sum_{F_1 \in V_{\lfloor n/2 \rfloor + 1}} \left|\sum_{\substack{F \in \M_n(\Ftwo),\; \Dlcm^2 \mid (F + r) \\ \operatorname{split}_1(F) = F_1}} \prod_{i=1}^L \mu\!\left(\frac{F + h_i}{d_i^2}\right)\right| \;\le\; C(\bfh)\,\frac{k_{\mathrm{lcm}} + 1}{n}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+记 $D=\Dlcm$、$k=\deg D$ 与 $m=\lfloor n/2\rfloor$。取次数小于 $2k$ 的见证元（若 $D=1$ 则取 $r=0$），拆分 $r=r_0^2+Tr_1^2$，得到 $F_0=r_0+DG_0$ 与 $F_1=r_1+DG_1$。偶次数时两个自由坐标的宽度均为 $m-k$，$G_0$ 的首一项固定。奇次数时 $G_0$ 的宽度为 $m+1-k$，$G_1$ 的宽度为 $m-k$，其首一项固定。故归一化分母恰为 $2^{n-2k}$。第 $i$ 个因子的两个商坐标为
+\[
+ (D/d_i)G_0+(r_0+u_i)/d_i,\qquad
+ (D/d_i)G_1+(r_1+v_i)/d_i.
+\]
+二者分别是相应自由坐标的仿射式。若 $P\nmid D$，则第一式在局部可逆，命题~\ref{prop:quad-dilation-gauge} 描述了其对相位的影响。若 $P\mid D$ 且 $P\nmid d_i$，级数内的商多项式模 $P^2$ 固定。若该剩余类为零，因子恒为零，其余情况连同 $D$ 的其他素因子纳入吸收部分。各乘子 $D/d_i$ 虽随 $i$ 改变，导子次数仍为 $k$。
+
+归一化纤维均值至多为一，所以有界的 $m$ 和 $m<100Lk$ 的情形可吸收到常数中。其余情形使用 Part25c2F 的级数切片估计 {\upshape\path{ap_unified_slice_L1}} 及 Part28b3GlobalDilatedMobius 中的范数核化归。奇次数时，外层在次数为 $m-k$ 的首一 $G_1$ 上平均，内层平均的大小为 $2^{m+1-k}$。奇次数的范数核化归以宽度参数 $m+1$ 和余维参数 $1$ 应用切片估计，得到 $O_{\bfh}((k+1)/m)$。
+
+偶次数 $n=2m$ 时，在非零导数切片上写 $\deg F_1=m-\nu$。当 $1\le\nu\le K_{\max}:=\lceil\log_2 m\rceil+1$ 时，参数 $G_1$ 的次数为 $m-k-\nu$。这些切片在级数外层平均中的准确权重为 $2^{-\nu}$，包括可能的零导数在内，其余部分权重为 $2^{-K_{\max}}$。由定理~\ref{thm:doublefrob-phi}，无穷远相位在宽度参数为 $m-2\nu+1$ 的子盒上常值。偶次数的范数核化归以该宽度和余维参数 $\nu$ 应用级数切片估计，得到归一化切片界 $O_{\bfh}((k+1)\nu^2/m)$。商的导数次数损失为 $\deg d_i\le k$，范数坐标中的共同级数模数为 $D$。
+
+上述奇偶估计分别使用 Part28b3GlobalDilatedMobius 中的 {\upshape\path{dilated_ap_odd_fibre_avg_le_vdc}}、{\upshape\path{dilated_ap_even_fibre_avg_le_vdc}} 及其后的切片界。可取 $j_0=\lceil(2^{6L+6}+8)\log_2m\rceil$、$h_*=4(\lceil\log_2m\rceil+1)$ 及 $D_0=\lfloor m/(24L)\rfloor$。充分大的 $m$ 满足 $j_0+h_*\le D_0$、$(2L+1)j_0\le m/20$ 和 $\deg B_{\mathrm{bad}}+L(h_*+D_0)\le m/12$，平方全尾及光滑尾都是 $O_{\bfh}(m^{-2})$。{\upshape\path{thm_global_dilated_ap_chowla}} 按~\eqref{eq:global-dilated-ap} 的纤维归一化记录了由此得到的两支估计。
+
+用 $\sum_{\nu\ge1}\nu^2 2^{-\nu}=6$，再把舍弃的偶次数切片控制在 $2^{-K_{\max}}\le m^{-1}$，偶次数也得到 $O_{\bfh}((k+1)/m)$。当 $m\ge1$ 时 $n\le3m$，即得~\eqref{eq:global-dilated-ap}。
+\end{proof}
+
+\subsection{定理~\ref{thm:main-liouville} 的证明}
+\label{sec:proof-liouville}
+
+\begin{proof}[定理~\ref{thm:main-liouville} 的证明]
+先证 $n>\max_i\deg h_i$，此时各 $F+h_i$ 均非零且为 $n$ 次首一多项式。有限个较小的 $n$ 由平凡界吸收到常数中。
+
+\emph{(i)} 用~\eqref{eq:lambda-sqdiv} 把 $\prod_{i=1}^L \lambda(F + h_i)$ 展开为对 $\deg d_i \le \lfloor n/2 \rfloor$ 的相容元组之和，按 $k_{\mathrm{lcm}} = \deg \Dlcm(\mathbf{d})$ 分三区估计：
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \emph{主区间（$k_{\mathrm{lcm}} \le \lfloor n/2 \rfloor / 3$）：} 每个相容元组在 $\M_n(\Ftwo)$ 中占密度 $2^{-2 k_{\mathrm{lcm}}}$，由定理~\ref{thm:global-dilated-ap} 与引理~\ref{lem:compat-budget} 贡献至多 $\frac{C(\bfh) 2^{B(\bfh)}}{n} \sum_{k \ge 0} (k + B(\bfh) + 1)^L (k+1) 2^{-k} \ll_{\bfh} n^{-1}$。
+\item \emph{过渡区间（$\lfloor n/2 \rfloor / 3 < k_{\mathrm{lcm}} \le \lfloor n/2 \rfloor$）：} 每元组平凡贡献 $2^{-2 k_{\mathrm{lcm}}}$，由引理~\ref{lem:compat-budget} 汇总为 $O_{\bfh}((n+1)^L 2^{-n/6}) \ll_{\bfh} n^{-1}$。
+\item \emph{大公倍区间（$k_{\mathrm{lcm}} > \lfloor n/2 \rfloor$）：} 对每个 $F \in \M_n(\Ftwo)$ 至多存在唯一极大平方部分元组；鸽巢原理给出某个 $i_0$ 满足 $\lfloor n/(2L) \rfloor < \deg d_{i_0} \le \lfloor n/2 \rfloor$，按精确同余计数 $2^{n-2j}$ 求和至多 $L \cdot 2^{-\lfloor n/(2L) \rfloor} \le 4 L^2 / n$。
+\end{enumerate}
+三区合并即证~\eqref{eq:main-liouville-chowla}。
+
+\emph{(ii)} 用单点展开 $\lambda(F)=\sum_{d^2\mid F}\mu(F/d^2)$。
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{有界 ANF 相位与 Walsh $L^\infty$。} 乘以 $d^2$ 是 $\Ftwo$-线性映射，故相位 $\Phi(d^2G)$ 的 ANF 次数不超过 $\Phi$ 的次数。取 $R_0=\lceil\log_2(n+1)\rceil$。当 $n$ 充分大且 $\deg d\le R_0$ 时，商多项式的次数 $n-2\deg d$ 至少为 $n/2$。由定理~\ref{thm:main-applications}(B) 的 $L=1$ 情形，每个商的归一化平均为 $O(2^{\dANF}/(n+1))$。$2^{-2\deg d}$ 在所有首一 $d$ 上的和至多为 $2$。对 $\deg d>R_0$，用各商均值的平凡界，得到总尾界 $O(2^{-R_0})=O((n+1)^{-1})$。有界的 $n$ 吸收到常数中。加性 $\Phi$ 给出 Walsh 界，再由 Parseval 得到 $\|\lambda_n\|_{U^2}^4\ll(n+1)^{-2}$。
+\item \emph{逐点级数及 BDH。} 模 $M$ 的剩余类指示函数是加性特征的平均，故 Walsh 界给出按全空间归一化的逐点级数界。令 $C_\lambda(U)=\E_F\lambda(F)\lambda(F+U)$，其中 $F$ 遍历 $n$ 次首一多项式。按差值 $U$ 展开二阶矩，有
+\[
+ \cB_\lambda(n,R)=2^{R-n}\E_F\lambda(F)^2+
+ 2^{-n}\sum_{0\ne U\in V_n}\tau_R(U)C_\lambda(U).
+\]
+由于 $\sum_{U\ne0}\tau_R(U)^2\le(R+1)2^n$，且由 $U^2$ 恒等式 $\sum_U C_\lambda(U)^2=2^n\|\lambda_n\|_{U^2}^4$，由 Cauchy--Schwarz 得到所述界。
+\item \emph{高阶 Gowers 范数。} 条件 $d^2\mid(u^2+Tv^2)$ 等价于 $d\mid u$ 且 $d\mid v$，在所述盒中的准确密度为 $2^{-2\deg d}$。平方因子展开中只有最大的首一平方因子所对应的一项可非零。因此，在 $\deg d\le R_{\mathrm{tr}}$ 截断后，尾部函数的绝对值至多为一，且支撑密度至多为 $\sum_{j>R_{\mathrm{tr}}}2^{-j}$。在 $U^s$ 立方体积中保留一个顶点的支撑条件即得尾部的 $2^s$ 次幂至多为 $2^{-R_{\mathrm{tr}}}$。另一方面，按 $\deg d=j$ 对截断主项应用仿射支撑 Gowers 输运及定理~\ref{thm:main-applications}(D)，得到 $U^s$ 范数的 $2^s$ 次幂至多为 $O_s((\sum_{j\le R_{\mathrm{tr}}}\rho_s^j)^{2^s}/n^2)$，其中 $\rho_s=2\cdot2^{-2(s+1)/2^s}$。当 $s=3$ 时 $\rho_3=1$，取 $R_{\mathrm{tr}}=2\lfloor\log_2 n\rfloor$。当 $s\ge4$ 时 $\rho_s^{2^s}=2^{2^s-2s-2}$，取 $R_{\mathrm{tr}}=\lfloor2\lfloor\log_2 n\rfloor/(2^s-2s-1)\rfloor$。平衡主项和尾项即得所述各阶界。
+\end{itemize}
+\end{proof}
+
+% ============================================================================
+\section{\texorpdfstring{$\Ftwo[T]$ 上 $\mu$ 的四项定量应用}{F2[T] 上 mu 的四项定量应用}}
+\label{sec:applications}
+
+本节在 $A_2 := \Ftwo[T]$ 上依次证明定理~\ref{thm:main-applications}(A)--(D)，仍记 $f_{\bfh}(F) = \prod_{i=1}^L \mu(F + h_i)$ 与 $f_{\bfh, n}(x) = f_{\bfh}(T^n + x)$。
+
+\subsection{短区间与各向异性 Frobenius 盒（定理~\ref{thm:main-applications}(A)）}
+\label{sec:app-short-int}
+
+记
+\[
+I_{\bfh}(A, B; H_0, H_1) \;:=\; \E_{F_1 \in B + V_{H_1}} \left|\E_{F_0 \in A + V_{H_0}} f_{\bfh}(F_0^2 + T F_1^2)\right|.
+\]
+在 Frobenius 拆分下，以 $F_* = A^2 + T B^2$ 为中心的短区间 $F_* + V_{H_{\mathrm{int}}}$ 双射到 $(A + V_{\lceil H_{\mathrm{int}}/2 \rceil}) \times\allowbreak (B + V_{\lfloor H_{\mathrm{int}}/2 \rfloor})$，故绝对区间均值以 $I_{\bfh}$ 为上界。
+
+\begin{proof}[定理~\ref{thm:main-applications}(A) 的证明]
+置 $n=2m+1$。若一个素因子的次数至少为 $m_{\mathrm{box}}$，平衡盒上的范数核子群即退化为零，因为 $N$ 的值次数严格小于 $m_{\mathrm{box}}$。因此须在外层区间中计数这样的素因子。若 $e\le H_1$，次数为 $e$ 的首一因子在 $B+V_{H_1}$ 中施加概率为 $2^{-e}$ 的整除条件。若 $e>H_1$，对每个因子分别用“至多一个代表”后求和会失去所需节省。改写 $F_1+v_i=aP$ 后，固定次数为 $m-e$ 的首一补因子 $a$。当 $\deg a\le H_1$ 时，$F_1$ 的同余条件将 $P$ 限制在维数 $H_1-\deg a$ 的仿射区间内。即使 $P$ 的次数超过原区间宽度，仍可在长的素变量区间上计数。
+
+对两个不同移位，写 $F_1+v_i=A_iP_i$ 并令 $g=\gcd(A_1,A_2)$。则 $g\mid v_1+v_2$，且令 $w_i=A_i/g$ 后，方程化为 $w_1P_1+w_2P_2=(v_1+v_2)/g$。由 $(w_1,w_2)=1$，从一个特解 $(\alpha_0,\beta_0)$ 出发，所有解都形如 $(\alpha_0+w_2U,\beta_0+w_1U)$。参数 $U$ 由余下的次数和区间条件限制。对于本原形式，整除斜率的素因子使该形式无根，整除行列式的素因子可能使两个根重合。故筛法将这些局部因子分别处理。若一个形式恒被某素因子整除，而值又要求为素，则其素值只能是该因子乘以单位。短盒估计中分别处理这些情形。
+
+在各向同性情形，$H_0=\lceil(n-\Delta)/2\rceil$、$H_1=\lfloor(n-\Delta)/2\rfloor$，且 $6\Delta\le n$。Part25a2IsotropicShortInterval 的归一化短盒估计给出 $O_{\bfh}((\Delta+1)/n)$。在各向异性范围，内盒取满且 $H_1-m/2\ge\delta m$，中间两大素因子所对应的补因子区间可在 $\gg_\delta m$ 的维数下筛选，Part25a3AnisotropicThreeFourths 的相应估计给出 $O_{\bfh,\delta}(n^{-1})$。两条估计的外层归一化均为 $2^{-H_1}$，每个内和归一化为 $2^{-H_0}$，与 $I_{\bfh}$ 一致。形式化声明为 {\upshape\path{thm_isotropic_short_interval_chowla}} 与 {\upshape\path{thm_anisotropic_short_interval_chowla}}。
+\end{proof}
+
+\subsection{任意有界次数 ANF Sarnak 与加性多项式相位（定理~\ref{thm:main-applications}(B)）}
+\label{sec:app-anf-sarnak}
+
+\begin{proof}[定理~\ref{thm:main-applications}(B) 的证明]
+记 $D=\dANF$，在每个纤维上分别取上确界。沿 Frobenius 仿射映射拉回相位不增加 $D$。每箱仍用三步差分消去局部因子。若 $k=3t+1$，则在最后完成前插入 $e=\max(0,D-(3t+2))$ 次自由差分，使 $k+e+1\ge D$。原先分给每箱的三个方向仍可用于消去该箱因子。末步的相位已化为常数符号，剩余类计数以 $k+e$ 个外层方向作同样处理。
+
+在此使用 Part25b3BExtraRegimeBounds 中额外差分的次数窗口平均估计 {\upshape\path{unified_regime_L1_bound_extra}}。在次数为 $d$ 的首一导数切片上，若 $[0,1]$ 中取值的函数在每一容许分解下均受额外差分的 VdC 界控制，且 $20LK_{\mathrm{eff}}\le m$、$m/2\le b\le d+1\le m+1$、$d+1-b\le2K_{\mathrm{eff}}$，则该函数平均为 $O_{\bfh}(K_{\mathrm{eff}}2^D/m)$。$D$ 同时进入素因子次数阈值与开根次数。在非平凡范围令 $R=m/2^D$。当次数预算容许时，数值估计使用 $2^{-j_0}\le R^{-8\cdot2^{6L+2+D}}$，并以 $2^{-1/2^{6L+2+D}}$ 为公比对次数间隙项求和，代价为 $O_L(2^D)$。小素因子尾项由不同小素因子的乘积整除次数至多为 $d$ 的多项式的计数来控制。若 $R$ 有界，则用平凡上界一即可。子盒内的界对该纤维上的所有相位一致，故可用于纤维内上确界。
+
+奇次数用全内盒，取 $b=m+1$、$d=m$、$K_{\mathrm{eff}}=1$。偶次数的浅切片取 $d=m-\kappa$、$b=m-2\kappa+1$、$K_{\mathrm{eff}}=\kappa$。切片权重为 $2^{-\kappa}$，而 $\sum_{\kappa\ge1}\kappa2^{-\kappa}=2$。深切片与零导数的权重之和指数小。由此得到 $W_{\bfh}(n,D)\ll_{\bfh}2^D/n$。
+
+对多项式 $P(Z) = \sum_{j=0}^b c_j Z^j \in A_2[Z]$，二进制展开 $j = \sum_{u \in S(j)} 2^u$ 使 $\ell(P(F))$ 的 ANF 次数至多为 $\max(1, \max_{j \le b} |S(j)|)$，由 $|S(j)| = w \implies j \ge 2^w - 1$ 得 $2^{\dANF} \le 2(b+1)$，证毕。
+\end{proof}
+
+\subsection{\texorpdfstring{算术级数与 Level-$1$ BDH 二阶矩（定理~\ref{thm:main-applications}(C)）}{算术级数与 Level-1 BDH 二阶矩}}
+\label{sec:app-ap-bdh}
+
+写 $a=a_0^2+Ta_1^2$。模 $S^2$ 的同余等价于 $S\mid F_0-a_0$ 与 $S\mid F_1-a_1$。在此条件下，模 $M_{\mathrm{sf}}$ 的剩余条件为
+\[
+\frac{F_0-a_0}{S}+\sqrt T\,\frac{F_1-a_1}{S}\equiv0\pmod{M_{\mathrm{sf}}}.
+\]
+这里平方根在无平方商环中唯一，故固定 $F_1$ 后余下条件指定 $F_0\bmod J$。
+
+\begin{proof}[定理~\ref{thm:main-applications}(C) 的证明]
+\emph{逐点 AP 界。} 置 $m=\lfloor n/2\rfloor$。归一化均值至多为一，故可将 $m<100L\deg J$ 吸收入常数。固定相容的 $F_1$ 后，内盒须满足 $F_0\bmod J$ 的条件，其范数方向满足 $J\mid N(\delta)$。对与 $J$ 互素的 $Q_*$ 作完成时，若某方向两坐标均模 $Q_*$ 为零，则其范数被 $JQ_*^2$ 整除。因此在 $\deg J+2\deg Q_*\ge b$ 时方向必为零。当 $\deg J\le b$ 时，受导子约束的范数盒大小为 $2^{b-\deg J}$。这给出 AP 完成所需的归一化与单射。AP 切片计数按级数测度控制平方全、光滑与大素因子贡献。Part25c2PointwiseAPChowla 中 {\upshape\path{thm_ap_char2_chowla_pointwise}} 将外层纤维绝对和除以 $2^{n-\deg M}$ 后给出 $O_{\bfh}((\deg J+1)/n)$。
+
+\emph{移动移位与 Level-$1$ BDH。} 采用 Part25c3UniformShiftAndBDH 的一致 Walsh 估计 {\upshape\path{lem_uniform_large_shift_walsh_linfty}}，其常数仅依赖移位数。不同移位的次数可达 $n-1$，因此必须将其差的素因子纳入随移位变化的例外项计数。二阶矩展开会用到这一一致性。把加性特征从 $V_n$ 移到 $T^n+V_n$ 只改变常数符号。故对 $L\ge1$、$k_0\ge0$、$n\ge1$ 及两两不同、次数小于 $n$ 的 $u_1,\ldots,u_{L2^{k_0}}$，有
+\begin{equation}
+\label{eq:uniform-moving-shift}
+\left|\E_{F \in \M_n(\Ftwo)} (-1)^{\gamma(F)} \prod_{i=1}^{L 2^{k_0}} \mu(F + u_i)\right| \;\le\; \frac{C(L, k_0)}{n}
+\end{equation}
+（对一切加性特征 $\gamma$ 一致）。展开 $\cB_{\bfh}(n, R)$ 的平方并置 $U = F + F' \in V_n$（$M \mid U$）得
+\[
+\cB_{\bfh}(n, R) \;=\; 2^{R-n} \E_{F \in \M_n(\Ftwo)}[f_{\bfh}(F)^2] + 2^{-n} \sum_{0 \neq U \in V_n} \tau_R(U)\, \E_{F \in \M_n(\Ftwo)}\bigl[f_{\bfh}(F) f_{\bfh}(F + U)\bigr].
+\]
+对角项 $\le 2^{R-n}$；移位碰撞 $U = h_i + h_j$ 至多 $L^2$ 个值，贡献至多 $L^2 2^{R-n}$；其余非零 $U$ 由~\eqref{eq:uniform-moving-shift}（$k_0 = 1$）结合 $\sum_{U \in V_n} \tau_R(U) = 2^n$ 控制为 $\le C(L, 1)/n$，即证 $\cB_{\bfh}(n, R) \ll_{\bfh} 2^{R-n} + n^{-1}$。
+\end{proof}
+
+\subsection{\texorpdfstring{各阶 Gowers $U^s$ 一致性与广义 von Neumann 不等式（定理~\ref{thm:main-applications}(D)）}{各阶 Gowers Us 一致性与广义 von Neumann 不等式}}
+\label{sec:app-gowers}
+
+\begin{proof}[定理~\ref{thm:main-applications}(D) 的证明]
+对 $s \ge 2$，记 $k_0 := s - 2$。归纳立方约化把 $\|f_{\bfh, n}\|_{U^s(V_n)}^{2^s}$ 表为对 $u_1, \dots, u_{k_0} \in V_n$ 取 $\|\Delta_{u_1}\cdots\Delta_{u_{k_0}} f_{\bfh, n}\|_{U^2(V_n)}^4$ 的平均。当 $n > \max_i \deg h_i$ 时，移位碰撞概率至多 $L^2 2^{k_0} 2^{-n} \ll_{L,s} n^{-2}$，其余非碰撞元组由 Parseval 与~\eqref{eq:uniform-moving-shift} 给出 $\|\Delta_{\mathbf{u}} f_{\bfh,n}\|_{U^2}^4 \le C(L, k_0)^2/n^2$；开 $2^s$ 次根即得 $\|f_{\bfh, n}\|_{U^s(V_n)} \ll_{\bfh, s} n^{-1/2^{s-1}}$。
+
+对构型估计，设 $s\ge1$、$r=s+1$ 与 $N=n+D_\Psi$。取定理中的证书向量 $v_k$，再取固定 $M_{\mathrm{vec}}$ 使 $Y_k=v_k V_{n-M_{\mathrm{vec}}}\subset V_n^{d_{\mathrm{var}}}$。可设 $n>M_{\mathrm{vec}}$。沿 $Y_k$ 作 Cauchy--Schwarz 会消去所有满足 $\ell_i(v_k)=0$ 的因子。这些因子及此前各步产生的平移在 $Y_k$ 的陪集上为常数，绝对值至多为一。经 $r$ 步后，只剩指定因子的立方体乘积。
+
+经 $\ell_0$ 推前，基点均匀分布在仿射像 $b_0+\ell_0(V_n^{d_{\mathrm{var}}})$ 上，各方向独立均匀分布在 $W_k=\ell_0(Y_k)$ 上。因乘以 $\ell_0(v_k)\ne0$ 是单射，$\dim W_k=n-M_{\mathrm{vec}}$，且基点像包含 $W_k$ 的平移。因此各自在 $V_N$ 中的指数至多为 $2^{D_\Psi+M_{\mathrm{vec}}}$。将基点陪集及各方向子群的示性函数展开成加性特征，并按其密度归一化。方向特征 $\chi(h_k)$ 可写成 $\chi(x+h_k)\overline{\chi(x)}$，故所有权重都可放到立方体顶点上。Gowers--Cauchy--Schwarz 将每项控制为顶点函数的 $U^r$ 范数之积。$r\ge2$ 时乘加性特征保持该范数。开 $2^r$ 次根即得
+\[
+\left|\E_{y\in V_n^{d_{\mathrm{var}}}}\prod_{i<t} f_i(\Psi_{i,n}(y))\right|
+\le C_\Psi\,\bigl\|x\mapsto f_0(T^N+x)\bigr\|_{U^{s+1}(V_N)}
+\qquad (|f_i|\le1).
+\]
+取所有 $f_i=\mu$ 并对单移位在阶数 $s+1$ 应用上面的界，即得 $O_{\Psi,s}(n^{-1/2^s})$。有限个较小的 $n$ 吸收到常数中。
+\end{proof}
+
+% ============================================================================
+\section{开放问题与形式化验证}
+\label{sec:concluding}
+
+\subsection{开放问题}
+\label{sec:open-problems}
+
+本文的估计此后在若干方向得到推广。
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \emph{超越 $n^{-2}$ 的速率。} 定理~\ref{thm:main-exp2} 给出 $O_{q,\bfh}((\log n)^2/n^2)$ 的界。\href{https://doi.org/10.5281/zenodo.25032015}{Part III, v0.3.0} 的 Part32 和 Part34 给出特征~$2$ 下全空间 M\"obius 与 Liouville 相关的超多项式衰减。Part39x 进一步给出无扭曲全空间 M\"obius 相关的 $\exp(-c\sqrt n)$ 界，对充分大的 $n$ 和次数 $<n$ 的两两不同移位一致成立，其中 $c>0$ 只依赖于 $q$ 和移位数。进一步的目标是指数衰减 $q^{-cn}$。
+\item \emph{移动移位、Gowers 范数及有界次数相位。} 伴随形式化中的 \texttt{Part30b}、\texttt{Part30c} 给出一致移动移位估计与 $\Ftwo[T]$ 上 BDH 误差的指数~$2$ 升级。上述公开档案的 Part35 将移动移位 Walsh 界、高阶 Gowers 界、固定次数 ANF 估计和 BDH 二阶矩推广到任意特征~$2$ 有限域，误差项达到超多项式衰减。该处 ANF 估计的隐含常数是在固定相位次数后选定的。
+\item \emph{Liouville \(\lambda\) 的其余开放边界：} 对任意中心 \(F_*\) 建立 \(\lambda\) 的短区间 \(O((\Delta+1)/n)\) 与各向异性盒界（此时商集 \(\{G : d^2 G \in F_* + \mathrm{Box}\}\) 为空或为仿射 Frobenius 盒，需要一致商盒估计与平方因子尾界）、将定理~\ref{thm:main-liouville}(ii) 推广至移位乘积 \(L \ge 2\)、以及把 \(\lambda\)-BDH 非对角误差从 \(\sqrt{R+1}/(n+1)\) 锐化为 \(n^{-1}\) 均仍开放。
+\item \emph{特征~$2$ 孪生素数与强哥德巴赫猜想：} 在 \(\Ftwo[T]\) 上，一切 \(d \ge 2\) 次不可约多项式 \(P\) 均满足 \(T(T+1) \mid (P+1)\)，故 \(T^2 + T\) 为最小容许素移位；建立 \(\M_n(\Ftwo)\) 中孪生素数对 \((P, P + T^2 + T)\) 与偶数型倍数 \((T^2 + T) \mid F\) 上强哥德巴赫表法的渐近公式，仍超出现有无移位关联方法的范围。
+\end{enumerate}
+
+\subsection{形式化验证}
+\label{sec:formalization}
+
+本文主要定理的 Lean~4 形式化见伴随仓库 \href{https://github.com/CappuChira/fq-char2-full-chowla-collapse/tree/14025b636c5397ba9719350473e1b0e2361b17de}{fq-char2-full-chowla-collapse}（Lean~4.36.0，Mathlib commit \texttt{fc4f59e5}）。仓库中的公理检查文件对各主定理执行 \texttt{\#print axioms}，输出仅含 Lean 的三条标准公理 \texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}，未使用 \texttt{sorry}。表~\ref{tab:lean-map} 列出正文结论与形式化模块的对应关系。
+
+下面给出定理~\ref{thm:main-exp2}(i) 在 $q=2$ 时的两条形式化声明，略去证明。第一条控制纤维绝对和的平均，第二条控制全空间和的绝对值。
+\begin{leancode}
+noncomputable def muK (F : K[X]) : ℤ :=
+  if Squarefree F then
+    (-1 : ℤ) ^ (UniqueFactorizationMonoid.normalizedFactors F).card
+  else 0
+
+noncomputable def fullSpaceCorrK (K : Type*) [Field K] [Fintype K] [CharP K 2]
+    {L : ℕ} (h : Fin L → K[X]) (n : ℕ) : ℝ :=
+  letI : Fintype (MonicDegK K n) := fintypeMonicDegK K n
+  (1 / (qK K : ℝ) ^ n) *
+    ((∑ F : MonicDegK K n, ∏ i : Fin L, muK (F.1 + h i) : ℤ) : ℝ)
+
+theorem cor_exp2_fibreL1_F2 {L : ℕ} (hL : 1 ≤ L) (h : Fin L → (ZMod 2)[X])
+    (hh : Function.Injective h) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n →
+      fullSpaceFibreL1K (ZMod 2) h n ≤ C * (Real.log (n : ℝ)) ^ 2 / (n : ℝ) ^ 2
+
+\end{leancode}
+\begin{samepage}
+\begin{leancode}
+theorem cor_exp2_corr_F2 {L : ℕ} (hL : 1 ≤ L) (h : Fin L → (ZMod 2)[X])
+    (hh : Function.Injective h) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n →
+      |fullSpaceCorrK (ZMod 2) h n| ≤ C * (Real.log (n : ℝ)) ^ 2 / (n : ℝ) ^ 2
+\end{leancode}
+\end{samepage}
+这里 \texttt{fullSpaceFibreL1K} 按奇偶选择相应归一化的纤维平均。任意特征 $2$ 有限域上的纤维界由 {\upshape\path{Part29dQuadrantExp2AssemblyFq}} 的 {\upshape\path{thm_exp2_fibreL1_char2_chowla_Fq}} 给出，全空间有符号平均的推论是同模块中的 {\upshape\path{thm_exp2_corr_char2_chowla_Fq}}。它们分别对应~\eqref{eq:main-exp2} 中的两个不等式。
+
+以上内容对应仓库 commit \texttt{14025b636c5397ba9719350473e1b0e2361b17de}（2026 年 12 月 9 日的 \texttt{main} 分支）。复现方法：在仓库的 \texttt{lean/} 目录下依次运行
+\begin{leancode}
+lake --wfail build
+python -B -I verify_axioms.py
+\end{leancode}
+第一步以警告即报错的方式编译全部 135 个 \texttt{Part*} 模块；第二步扫描源文件中的 \texttt{sorry} 与 \texttt{admit}，并核对公理检查文件中 1487 条 \texttt{\#print axioms} 的输出。仓库记录了该提交的核验结果。上述两条命令可独立复核构建及依赖的公理集合。
+
+形式化与正文的对应有以下几点需要说明。第一，定理~\ref{thm:2s-chowla} 与推论~\ref{cor:rademacher} 目前只对 \(q = 2\)（即 \(\Ftwo[T]\)）形式化，\(q = 2^r\)（\(r \ge 2\)）的情形尚未形式化。第二，式~\eqref{eq:top-slice-exp1} 的形式化版本要求 \(\kappa \le m/(20L)\)，并对 \(F_1\) 的每个首项系数分别陈述。第三，定理~\ref{thm:main-applications}(B) 中加性多项式相位估计的 Lean 推论在引入~\(b\) 后才量化常数；其证明实际取统一 ANF 界常数的两倍，因此常数与~\(b\) 无关。第四，该 commit 还包含 \texttt{Part30b}、\texttt{Part30c} 两个模块，其结果未在本文陈述（见第~\ref{sec:open-problems} 节开放问题~(2)）。
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
+\caption{论文主要结论与 Lean~4.36 形式化模块（\texttt{Char2Chowla.Part*}）对应表。}
+\label{tab:lean-map}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{3.9cm}@{}}
+\toprule
+论文结论 & 对应 Lean~4.36 模块 & 覆盖范围 \\
+\midrule
+定理~\ref{thm:main-exp2}（第~\ref{sec:local-engine}--\ref{sec:exp2-assembly} 节） & \texttt{Part27a1}--\texttt{Part27b2D}, \texttt{Part29a}--\texttt{Part29d}, \texttt{Part30a} & 任意 \(\Fq[T]\)（\(q=2^r\)，\(r\ge 1\)） \\
+定理~\ref{thm:main-liouville}(i)（第~\ref{sec:liouville} 节） & \texttt{Part28a1}--\texttt{Part28c} & \(\Ftwo[T]\) 一般阶 \(\lambda\)-Chowla \\
+定理~\ref{thm:main-liouville}(ii)（第~\ref{sec:liouville} 节） & \texttt{Part26a}--\texttt{Part26p} & \(\Ftwo[T]\)；ANF/Walsh、逐点算术级数、BDH、Gowers 界 \\
+定理~\ref{thm:main-applications}（第~\ref{sec:applications} 节） & \texttt{Part25a1}--\texttt{Part25d3} & \(\Ftwo[T]\) 四项 \(\mu\) 应用 \\
+定理~\ref{thm:2s-chowla} 与推论~\ref{cor:rademacher}（第~\ref{sec:even-cosets} 节） & \texttt{Part23a1}--\texttt{Part23c2}（基础模块 \texttt{Part1}, \texttt{Part3}, \texttt{Part7}, \texttt{Part10}, \texttt{Part12}） & 仅 \(\Ftwo[T]\)（\(q = 2\)） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{AI 使用声明}
+本文的证明探索、Lean 形式化代码与文稿撰写使用了大语言模型辅助。第~\ref{sec:formalization} 小节所列的 Lean 陈述均经 Lean~4 内核检查，且仅依赖 \texttt{propext}、\texttt{Classical.choice} 与 \texttt{Quot.sound} 三条标准公理。作者对全文内容负责。
+
+\bibliographystyle{amsplain}
+\bibliography{refs_rev}
+
+\end{document}
