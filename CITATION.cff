@@ -50,3 +50,10 @@ references:
         given-names: "Haoyu"
     repository-code: "https://github.com/CappuChira/fq-char2-chowla-monodromy"
     url: "https://github.com/CappuChira/fq-char2-chowla-monodromy"
+  - type: software
+    title: "Elementary Super-Polynomial & Sub-Exponential Chowla Cancellation and Fixed-q=2 Type II / Binary-Goldbach Mobius Cancellation over F_{2^r}[T] (Lean 4.36 Formalization)"
+    authors:
+      - name: "Characteristic-2 Chowla Program (Part III)"
+    doi: "10.5281/zenodo.25012626"
+    repository-code: "https://github.com/429349613/fq-char2-superpoly-chowla"
+    url: "https://github.com/429349613/fq-char2-superpoly-chowla"

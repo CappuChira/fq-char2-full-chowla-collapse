@@ -2,15 +2,17 @@
 
 [![Part I · Main Elementary Engine (This Repo)](https://img.shields.io/badge/Part_I_%C2%B7_Main_Elementary_Engine-This_Repo-1f6feb?style=for-the-badge&logo=github)](https://github.com/CappuChira/fq-char2-full-chowla-collapse)
 [![Part II · Companion: Monodromy & 2-adic Spectrum](https://img.shields.io/badge/Part_II_%C2%B7_Monodromy_%26_2--adic_Spectrum-Companion_Repo-8957e5?style=for-the-badge&logo=github)](https://github.com/CappuChira/fq-char2-chowla-monodromy)
+[![Part III · Companion: Super-Poly, Sub-Exp & Type II](https://img.shields.io/badge/Part_III_%C2%B7_Super--Poly_%26_Sub--Exp-Companion_Repo-d29922?style=for-the-badge&logo=github)](https://github.com/429349613/fq-char2-superpoly-chowla)
 [![Char-3/9 Sibling · fq-char3-chowla-legendre](https://img.shields.io/badge/Char--3%2F9_Sibling-fq--char3--chowla--legendre-2da44e?style=for-the-badge&logo=github)](https://github.com/CappuChira/fq-char3-chowla-legendre)
 
 > [!IMPORTANT]
-> **Two-Repository Characteristic-2 Chowla Program (Part I ↔ Part II)**
+> **Three-Repository Characteristic-2 Chowla Program (Part I ↔ Part II & Part III)**
 >
 > | Repository | Role & Method | Unique Contributions | Lean 4.36 Scope |
 > | :--- | :--- | :--- | :--- |
 > | **Part I — [`fq-char2-full-chowla-collapse`](https://github.com/CappuChira/fq-char2-full-chowla-collapse) *(this repo)*** | Purely elementary Frobenius splitting + 3-step norm annihilation + $T$-duality (zero $\ell$-adic geometry) | Strongest global rates: all-order arbitrary-shift $\mu$-Chowla over every $\mathbb{F}_{2^r}[T]$ (`Parts 1–28c`: $O_{q,\mathbf{h}}(n^{-1})$; extended via `Part29a–30c` to $O_{q,\mathbf{h}}((\log n)^2/n^2)$, prime-fibre $L^1$, moving-shift Goldbach/BDH & Gowers $U^s$ doubling), complete general-$L$ $\lambda$-Chowla, and 4 Crown-Jewel applications | **135 `Part*.lean` modules, 1,487 `#print axioms` declarations** in `AxiomsCheck.lean` |
 > | **Part II — [`fq-char2-chowla-monodromy`](https://github.com/CappuChira/fq-char2-chowla-monodromy) *(companion repo)*** | Independent geometric monodromy & fine local $2$-adic spectral companion (branched from `v1.1.1`) | Independent theories **not in Part I**: universal compact-group Cartan coset fourth-moment gap $\tau_4(K,f) \ge 2$, exact higher-order $2$-adic Walsh calculus ($\bmod 2^{m+k+1}$), closed-form base-$4$ carry automata, Deligne/Laumon + order-$3$ complex reflection monodromy, $2s=4,6,8$ spectral invariants ($J_4, J_6$), and $\theta \in [2/3, 1)$ reversal-duality AP probes | **10 modules, 218 Lean 4.36 theorems** + 30+ Python probes |
+> | **Part III — [`fq-char2-superpoly-chowla`](https://github.com/429349613/fq-char2-superpoly-chowla) *(downstream companion, [Zenodo](https://doi.org/10.5281/zenodo.25012626))*** | Downstream Lake extension built on Part I (`Char2Chowla`, pinned `14025b63`): $d$-axis decoupling, pairwise-witness variance, and Frobenius-freezing bilinear Type II | Arbitrary-power $O((\ln n)^d/n^d)$ & super-polynomial $\exp(-c(\ln n)(\ln\ln n))$ $\mu$/$\lambda$-Chowla, moving-shift Walsh/Gowers/ANF/BDH over every $\mathbb{F}_{2^r}[T]$, sub-exponential $\exp(-c\sqrt{n})$ untwisted $\mu$-Chowla/Walsh/Gowers/BDH (`Part39*`), Frobenius rank--nullity & $K[T]/(P^2)$ obstructions, and fixed-$q=2$ linear-bandwidth Type II / shifted-semiprime / binary-Goldbach cancellation | **96 modules, 106 `#print axioms` headline theorems** (`v0.3.0`) + 5 Python suites |
 >
 > ```mermaid
 > flowchart LR
@@ -19,7 +21,9 @@
 >     P2["Part II: fq-char2-chowla-monodromy (Monodromy & 2-Adic Local Spectrum, 218 Theorems)"]
 >     F -->|"3-Step Annihilation + T-Duality (All Shifts, Exp 1 -> Exp 2)"| P1
 >     F -->|"Cartan tau4 >= 2 + Base-4 Automaton + Order-3 Reflections"| P2
+>     P3["Part III: fq-char2-superpoly-chowla (Super-Poly, Sub-Exp & Type II, 96 Lean Modules)"]
 >     P1 <-->|"Pinned v1.1.1 Base & Independent Geometric Cross-Checks"| P2
+>     P1 -->|"Lake Dependency (14025b63): d-Axis, exp(-c sqrt n) & Bilinear Type II"| P3
 > ```
 >
 > *Sibling odd-characteristic project:* [`fq-char3-chowla-legendre`](https://github.com/CappuChira/fq-char3-chowla-legendre) proves unconditional characteristic-3/9 Legendre–Möbius cancellation (`597` Lean 4.36 theorems).
@@ -77,7 +81,7 @@ Let $q = 2^r$ ($r \ge 1$, **including $q = 2$**), let $\mathcal{M}_n(\mathbb{F}_
 ## Honest Scope Boundaries & Open Gaps
 
 1. **Four explicit open gaps for the Liouville function $\lambda$ (Subsection 10.5):**
-   - *Arbitrary-center Frobenius-box short intervals / anisotropic boxes for $\lambda$*: `Part26p` proves exact density $2^{-2\deg d}$ for $d^2 \mid (u^2 + Tv^2)$ in $0$-centered boxes, whereas for an arbitrary center $F_*$ the quotient set $\{G : d^2 G \in F_* + \mathrm{Box}\}$ is a Frobenius box only when $d^2 \mid F_*$.
+   - *Arbitrary-center Frobenius-box short intervals / anisotropic boxes for $\lambda$*: `Part26p` proves exact density $2^{-2\deg d}$ for $d^2 \mid (u^2 + Tv^2)$ in $0$-centered boxes, whereas for an arbitrary center $F_*$ the quotient set $\{G : d^2 G \in F_* + \mathrm{Box}\}$ is empty or an affine Frobenius box, requiring uniform quotient-box estimates and a square-divisor tail bound.
    - *Shifted ($L \ge 2$) Crown Jewels B, C, D for $\lambda$*: `Part28*` proves full-space general-$L$ $\lambda$ Chowla, while `Part26*` certifies Crown Jewels B, C, D only for $L = 1$ (and combining `thm_liouville_poly_generalized_von_neumann` with `liouville_gowers_all_orders` into a standalone quantitative configuration corollary is not separately packaged in Lean).
    - *General $\mathbb{F}_{2^r}[T]$ ($r \ge 2$) Liouville $\lambda$ formalization*: `Part27*` covers every finite char-$2$ field for $\mu$, whereas `Part28*` currently targets $\mathbb{F}_2[T]$ (with $\mathbb{F}_4[T]$ cross-checked computationally in `verify_part9_liouville_lambda.py`).
    - *Sharpening the $\lambda$ BDH error to $O(2^{R-n} + 1/n)$*: `Part26o` controls the divisor weight $\tau_R(U)$ via Cauchy--Schwarz against $\|\lambda_n\|_{U^2}^4$, giving $O(2^{R-n} + \sqrt{R+1}/(n+1))$ rather than the $O(2^{R-n} + 1/n)$ proved for $\mu$ in `Part25c3`.
@@ -86,6 +90,8 @@ Let $q = 2^r$ ($r \ge 1$, **including $q = 2$**), let $\mathcal{M}_n(\mathbb{F}_
 4. **Chebotarev/Weil isolation**: Effective function-field Chebotarev enters *only* the limiting constants $c_d$ ($d \ge 2$) of the spectral comparison rate Theorem 1.2(ii); Theorems 1.1, 1.2(i), 1.3, 1.5, 1.6, Section 9, and Section 10 are completely elementary.
 
 **Companion Monodromy & $2$-Adic Local Spectral Repository (Part II):** The independent geometric monodromy route (Deligne/Laumon Fourier transform, order-$3$ complex reflection groups, universal Cartan coset fourth-moment gap $\tau_4(K,f) \ge 2$, exact higher-order $2$-adic Walsh calculus $\bmod 2^{m+k+1}$, closed-form base-$4$ carry automata, $2s=4,6,8$ spectral invariants $J_4, J_6$, and $\theta \in [2/3,1)$ reversal-duality AP probes) is maintained in [**Part II: `fq-char2-chowla-monodromy`**](https://github.com/CappuChira/fq-char2-chowla-monodromy) (`218` Lean 4.36 theorems + `30+` pure-Python probes).
+
+**Downstream Super-Polynomial, Sub-Exponential & Bilinear Type II Repository (Part III):** The downstream Lake extension built directly on `Char2Chowla` (arbitrary-power $O((\ln n)^d/n^d)$, super-polynomial $\exp(-c(\ln n)(\ln\ln n))$, and sub-exponential $\exp(-c\sqrt{n})$ cancellation across $\mathbb{F}_{2^r}[T]$, together with Frobenius obstructions and fixed-$q=2$ linear-bandwidth Type II / shifted-semiprime / binary-Goldbach cancellation) is maintained in [**Part III: `fq-char2-superpoly-chowla`**](https://github.com/429349613/fq-char2-superpoly-chowla) ([Zenodo Concept DOI `10.5281/zenodo.25012626`](https://doi.org/10.5281/zenodo.25012626), `96` Lean 4.36 modules, `106` audited headline theorems in `v0.3.0`, + `5` pure-Python suites).
 
 ---
 
@@ -111,9 +117,9 @@ Three levels of evidence are strictly separated (Section 11.1 of the manuscript)
 
 ---
 
-## Lean 4.36 Scope: 128 Modules, 1,438 Audited Headline Theorems
+## Lean 4.36 Scope: 135 Modules, 1,487 Audited Headline Theorems
 
-The `lean/Char2Chowla` project builds cleanly on `leanprover/lean4:v4.36.0` with `lake --wfail build` (zero errors, zero warnings) and passes `python -B -I lean/verify_axioms.py` across **128 `Part*.lean` modules (`Parts 1–28c`)** and **1,438 `#print axioms` checks** in `lean/Char2Chowla/AxiomsCheck.lean` (zero `sorry`, zero `admit`, zero `sorryAx`/`Lean.ofReduceBool`/`Lean.trustCompiler`; every declaration uses only a subset of `{propext, Classical.choice, Quot.sound}`):
+The `lean/Char2Chowla` project builds cleanly on `leanprover/lean4:v4.36.0` with `lake --wfail build` (zero errors, zero warnings) and passes `python -B -I lean/verify_axioms.py` across **135 `Part*.lean` modules (`Parts 1–30c`)** and **1,487 `#print axioms` checks** in `lean/Char2Chowla/AxiomsCheck.lean` (zero `sorry`, zero `admit`, zero `sorryAx`/`Lean.ofReduceBool`/`Lean.trustCompiler`; every declaration uses only a subset of `{propext, Classical.choice, Quot.sound}`):
 
 | Check `#` | Modules | Count | Certified Mathematical Scope |
 | ---: | :--- | ---: | :--- |
@@ -123,6 +129,7 @@ The `lean/Char2Chowla` project builds cleanly on `leanprover/lean4:v4.36.0` with
 | `1294–1332` | `Part27a1`–`Part27b2D` | 12 mods, 39 checks | **Complete arbitrary-shift $\mu$ Chowla over every finite char-$2$ field $K$** (`GaloisField 2 r`, all $r \ge 1$): pure char-$2$ Berlekamp--Dalén trace phases (zero mod-8 lifts), uniform-in-$q$ Rankin/Selberg/multi-fibre VdC, `thm_complete_char2_chowla_full_Fq` & `thm_complete_char2_chowla_corr_Fq` |
 | `1333–1409` | `Part26a`–`Part26p` | 16 mods, 77 checks | **One-point Liouville $\lambda$ Crown Jewels B, C, D & Frobenius-box square density** over $\mathbb{F}_2[T]$: square-divisor identity, bounded-ANF Sarnak (`Part26e`), additive classes & APs (`Part26g`), level-$1$ BDH $O(2^{R-n}+\sqrt{R+1}/(n+1))$ (`Part26n–o`), all-order Gowers $U^s$ (`Part26j–m`) + polynomial generalized von Neumann (`Part26f`), and exact density $2^{-2\deg d}$ (`Part26i, p`) |
 | `1410–1438` | `Part28a1`–`Part28c` | 5 mods, 29 checks | **Complete general $L \ge 1$ Liouville $\lambda$ Chowla over $\mathbb{F}_2[T]$**: CRT compatible-tuple degree budget & count (`Part28a1`), Quadratic-Dilation Gauge Invariance (`Part28b1–b2`), Global Dilated-Shift AP $\mu$ Chowla (`Part28b3`), and `thm_complete_char2_liouville_chowla_full` / `_corr` (`Part28c`) |
+| `1439–1487` | `Part29a`–`Part30c` | 7 mods, 49 checks | **Exponent-$2$ $T$-Dual Quadrant Assembly & Moving-Shift Doubling**: $O_{q,\mathbf{h}}((\log n)^2/n^2)$ full-space & fibrewise $L^1$ $\mu$-Chowla, prime-fibre $L^1$ $O((\log m)/m)$, uniform quadratic-ANF Sarnak, global Walsh $L^\infty$ & Gowers $U^2$ over every $\mathbb{F}_{2^r}[T]$ (`Part29a–30a`), plus uniform moving-shift exponent-$2$ Walsh/BDH/Gowers $U^s$ (`Part30b–30c`) |
 
 ---
 
