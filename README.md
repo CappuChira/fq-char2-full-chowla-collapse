@@ -24,9 +24,7 @@
 >
 > *Sibling odd-characteristic project:* [`fq-char3-chowla-legendre`](https://github.com/CappuChira/fq-char3-chowla-legendre) proves unconditional characteristic-3/9 Legendre–Möbius cancellation (`597` Lean 4.36 theorems).
 
-[Manuscript PDF](paper/main.pdf) · [LaTeX source](paper/main.tex) · [XiaoGuo v2.1 review](XIAOGUO_REVIEW.md) · [Part 29–30 notes](docs/PART29_30_EXP2_NOTES.md)
-
-**Paper I bilingual revision (R4)** · [English PDF](paper/paper-i-r4/en/main_en_rev.pdf) · [中文 PDF](paper/paper-i-r4/zh/main_zh_rev.pdf) · [Complete ZIP](paper/paper-i-r4/chowla-paper1-r4.zip) · [修订说明](paper/paper-i-r4/第四轮修订说明.md)
+[English PDF](paper/main.pdf) · [English LaTeX](paper/main.tex) · [中文 PDF](paper/main_zh.pdf) · [中文 LaTeX](paper/main_zh.tex) · [Part 29–30 notes](docs/PART29_30_EXP2_NOTES.md) · [XiaoGuo v2.1 review](XIAOGUO_REVIEW.md)
 
 Lean 4.36 unconditionally checks **1,438 headline theorems across 128 modules (`Parts 1–28c`)** — further extended by recent PRs `#1` and `#3` (`Part29a–Part30c`, [notes](docs/PART29_30_EXP2_NOTES.md)) to **135 `Part*.lean` modules and 1,487 `#print axioms` declarations** (adding the $T$-dual $O_{q,\mathbf{h}}((\log n)^2/n^2)$ exponent-2 breakthrough, prime-fibre $L^1$ averages, uniform moving-shift Goldbach/BDH, and all-order Gowers $U^s$ doubling) — with zero `sorry`, zero `admit`, and only the three standard axioms `[propext, Classical.choice, Quot.sound]`. Highlights include:
 
@@ -54,7 +52,7 @@ In odd characteristic, fixed-$q$ Chowla theorems require large fields (e.g. $q >
 4. **Four Crown-Jewel Consequences for $\mu$ (Section 9)**: Short intervals and anisotropic Frobenius boxes, bounded-ANF Boolean phases / Sarnak disjointness, pointwise arithmetic progressions and level-$1$ BDH variance, and all-order Gowers $U^s$ uniformity + polynomial generalized von Neumann (`Part25*`).
 5. **Quadratic-Dilation Gauge Invariance & General-$L$ Liouville $\lambda$ Chowla (Section 10)**: Expanding $\lambda(F) = \sum_{d^2 \mid F} \mu(F/d^2)$ over CRT-compatible tuples $\mathbf{d}$ with $\operatorname{lcm}_i d_i = D_{\mathrm{lcm}}$ produces quadratic dilations $(D_{\mathrm{lcm}}/d_i)^2$ whose distortion of the local Double-Frobenius phase has ANF degree $\le 2$ and vanishes identically under the existing three-step differencing engine with **zero extra Cauchy--Schwarz steps** (`Part28*`). Combined with one-point pullback/truncation arguments (`Part26*`), this resolves complete general-$L$ $\lambda$ Chowla and one-point $\lambda$ Crown Jewels B/C/D over $\mathbb{F}_2[T]$.
 
-**Polymath8-style Notation (Section 2).** Immediately after Section 1, [paper/main.tex](paper/main.tex) provides a dedicated **Notation and Conventions** section and three-column Master Table (modeled on Polymath8, `arXiv:1402.0811`) enforcing strict single-meaning symbol disambiguation throughout: $\kappa$ for slice codimension, $S_{\mathrm{sqf}}$ for the squarefull part of $F_1$, $H_0, H_1$ for Frobenius-box widths, $d_{\mathrm{ANF}}$ for Boolean ANF degree, $M$ and $R = \deg M$ for AP/BDH moduli, $D_{\mathrm{lcm}} = \operatorname{lcm}_i d_i$ for square-divisor lcms, and $T$ for the polynomial indeterminate in prose (`X` reserved for Lean names).
+**Bilingual Manuscript Structure (`paper/main.tex`, `paper/main_zh.tex`).** Written by **Haoyu Wang** and **Changlong Du** (`30` pages EN / `25` pages ZH), the manuscript places all main results (`Theorems 1.1–1.4` and `Corollary 1.5`, including the exponent-$2$ $O_{q,\mathbf{h}}((\log n)^2/n^2)$ theorem) up front in Section 1, followed immediately in Section 2 by a dedicated **Notation and Conventions** table enforcing strict single-meaning symbol disambiguation: $\kappa$ for slice codimension, $S_{\mathrm{sqf}}$ for the squarefull part of $F_1$, $H_0, H_1$ for Frobenius-box widths, $d_{\mathrm{ANF}}$ for Boolean ANF degree, $M$ and $R = \deg M$ for AP/BDH moduli, $D_{\mathrm{lcm}} = \operatorname{lcm}_i d_i$ for square-divisor lcms, $j_0, j_{\mathrm{top}}$ for prime-band cutoffs, and $T$ for the polynomial indeterminate in prose (`X` reserved for Lean names).
 
 ---
 
@@ -136,23 +134,29 @@ fq-char2-full-chowla-collapse/
 ├── XIAOGUO_REVIEW.md                            # XiaoGuo v2.1 dual-axis self-audit (C before L, V2+V3)
 ├── LICENSE
 ├── CITATION.cff
+├── .gitattributes
 ├── .gitignore
+├── docs/
+│   └── PART29_30_EXP2_NOTES.md                  # Technical notes on Part29a–Part30c exponent-2 upgrade
 ├── paper/
-│   ├── main.tex                                 # 78-page Polymath8-style master manuscript (Sections 1-11)
-│   ├── main.pdf                                 # Freshly compiled PDF (Tectonic / XeTeX + BibTeX, 0 errors, 0 overfulls)
-│   └── refs.bib                                 # Verified published & 2026 frontier references
+│   ├── main.tex                                 # 30-page English manuscript (Theorems 1.1–1.4, Cor. 1.5)
+│   ├── main.pdf                                 # Compiled English PDF (Tectonic / XeTeX + BibTeX, 0 warnings)
+│   ├── main_zh.tex                              # 25-page Chinese manuscript (exact theorem/label mirror)
+│   ├── main_zh.pdf                              # Compiled Chinese PDF (Tectonic + xeCJK + BibTeX, 0 warnings)
+│   └── refs.bib                                 # Verified published & 2026 frontier references (17 entries)
 ├── lean/
 │   ├── lean-toolchain                           # leanprover/lean4:v4.36.0
 │   ├── lakefile.toml                            # Lake project (Char2Chowla + AxiomsCheck)
-│   ├── Char2Chowla.lean                         # Root library import (128 Part*.lean modules)
-│   ├── verify_axioms.py                         # Release gate: compile + 1,438 #print axioms audit
+│   ├── Char2Chowla.lean                         # Root library import (135 Part*.lean modules)
+│   ├── verify_axioms.py                         # Release gate: compile + 1,487 #print axioms audit
 │   └── Char2Chowla/
 │       ├── Part1QuadraticCollapse.lean ... Part24b2CompleteChar2Chowla.lean   # 68 core modules (1,091 checks)
 │       ├── Part25a1AffineFibreSlicing.lean ... Part25d3PolyGenVonNeumann.lean # 27 Crown-Jewel mu modules (202 checks)
 │       ├── Part26aLiouvilleSquareDivisors.lean ... Part26pFrobeniusBoxSquareDivisors.lean # 16 lambda modules (77 checks)
 │       ├── Part27a1FrobSplitAndMobiusFq.lean ... Part27b2DCompleteChowlaFq.lean           # 12 general-Fq modules (39 checks)
 │       ├── Part28a1LiouvilleDecomp.lean ... Part28cCompleteLiouvilleChowla.lean           # 5 general-L lambda modules (29 checks)
-│       └── AxiomsCheck.lean                     # #print axioms audit on all 1,438 headline theorems
+│       ├── Part29aTDualLocalAndVdCFq.lean ... Part30cExp2BDHAndGowersUs.lean               # 7 exp-2 & moving-shift modules (49 checks)
+│       └── AxiomsCheck.lean                     # #print axioms audit on all 1,487 headline theorems
 └── python/
     ├── run_all_fast.py                          # Fast verification runner (13 suites, EXIT=0)
     ├── verify_part9_liouville_lambda.py         # Part 9: Liouville lambda suite (F_2 & F_4)
@@ -172,22 +176,24 @@ python -B -I python/verify_part9_liouville_lambda.py
 python -B -I python/verify_part10_general_f2r.py
 python -B -I python/verify_part11_global_liouville.py
 
-# 2. Lean 4.36.0 full build (128 modules) and 1,438-theorem axioms audit
+# 2. Lean 4.36.0 full build (135 Part modules) and 1,487-theorem axioms audit
 cd lean && lake --wfail build
 python -B -I verify_axioms.py
 
 # Or against an external built Mathlib Lake project:
 python -B -I lean/verify_axioms.py --mathlib-project <path-to-built-lake-project>
 
-# 3. Compile LaTeX manuscript (Tectonic or pdflatex + bibtex)
+# 3. Compile LaTeX manuscripts (English & Chinese)
 cd paper && tectonic main.tex
 # or: pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
+tectonic main_zh.tex   # Chinese xeCJK build (requires SimSun/SimHei/KaiTi/FangSong fonts)
 ```
 
 ## Contact
 
-- **Author:** HY Wang (Northeast Agricultural University, NEAU)
-- **Email:** `mianyuanchaofanhenhaochi@neau.edu.cn`
+- **Authors:**
+  - **Haoyu Wang** (Northeast Agricultural University, NEAU) — `mianyuanchaofanhenhaochi@neau.edu.cn`
+  - **Changlong Du** (Independent Researcher, ORCID: [`0000-0002-2506-2270`](https://orcid.org/0000-0002-2506-2270)) — `duchanglong666@gmail.com`
 
 ## License
 

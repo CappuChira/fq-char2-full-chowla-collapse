@@ -1,53 +1,52 @@
 cff-version: 1.2.0
-title: "Elementary Full-Space Fixed-q Chowla Cancellation over F_{2^r}[T] via Frobenius-Split Quadratic Collapse and Double-Frobenius L^1-Plancherel"
+title: "Chowla Correlations of the Mobius and Liouville Functions in F_q[T] over Finite Fields of Characteristic 2"
 message: "If you use this manuscript, pure-Python verification suite, or Lean 4.36 formalization, please cite this package."
 type: software
 authors:
   - family-names: "Wang"
-    given-names: "HY"
+    given-names: "Haoyu"
     affiliation: "Northeast Agricultural University (NEAU)"
     email: "mianyuanchaofanhenhaochi@neau.edu.cn"
+  - family-names: "Du"
+    given-names: "Changlong"
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0000-0002-2506-2270"
+    email: "duchanglong666@gmail.com"
 license: MIT
-version: "1.2.1"
-date-released: "2026-12-05"
+version: "2.0.0"
+date-released: "2026-12-10"
 keywords:
   - Chowla conjecture
   - function fields
   - characteristic two
   - Mobius function
+  - Liouville function
   - Frobenius splitting
   - Witt vectors
   - Walsh-Hadamard transform
   - Dickson theorem
+  - Gowers uniformity
   - Lean 4
   - formal verification
 abstract: >-
-  Self-contained manuscript, pure-stdlib Python verification suite, and a Lean 4.36
-  formalization of characteristic-2 Chowla cancellation. The manuscript proves
-  unconditional fixed-q Chowla cancellation over F_q[T] for every q = 2^r down to q = 2
-  by purely elementary methods (with no l-adic cohomology or Weil-Deligne bounds for
-  binary Chowla). Over the full space of monic polynomials M_n(F_q) (all even and odd
-  n -> infinity), we establish full-space binary Chowla at explicit polynomial rate
-  O_{q, h, eps}(n^(-4/9 + eps)) for every pure even shift h = h_0^2, every pure odd
-  shift h = T h_1^2, and every affine translate h(T + c) thereof (covering all nonzero
-  shifts of degree <= 1), as well as full-space 4-point parallelogram Chowla at rate
-  O_{q, h, eps}(n^(-65/108 + eps)) (unconditionally O(n^(-1/2 + eps)) modulo the local
-  L^infinity bound of Section 5.3) and 2^d-point hypercube Chowla at rate
-  O_{q, V, eps}(n^(-(1 - c_d) + eps)) with c_2 = 43/108 and c_3 = 39299/139968.
-  On derivative-bounded Frobenius-split families F_{m, floor(theta m)}(F_q) for every
-  theta in (1/2, 1), we establish all even-order 2s-point Chowla correlations at
-  exponential rate O(m^(C_s) q^(-min(theta - 1/2, (1 - theta)/2) m)) down to q = 2, all
-  2r-th Rademacher moments, and exact 2^(-(L-1)) antipodal sign-pattern equidistribution
-  on simultaneously squarefree tuples. Lean 4.36 verifies 730 headline theorems across
-  Parts 1-18a (0 sorry, standard axioms), including unconditional hcos-free Theorem 1.3(i)
-  and unconditional even-degree F_2[T] Theorem 1.1 at the full-modulus Parseval n^(-1/3 + eps)
-  rate (Part 18a); the upgraded 4/9 exponent, odd-degree/odd-shift/general-q branches, and
-  hypercube bounds are proved in the manuscript and cross-checked in python/.
+  Self-contained bilingual manuscript (English and Chinese), pure-stdlib Python
+  verification suites, and a Lean 4.36 formalization (135 Part modules, 1,487
+  audited headline declarations, zero sorry, standard axioms) proving
+  unconditional fixed-q Chowla cancellation over F_{2^r}[T] down to q = 2 by
+  purely elementary methods (zero l-adic cohomology or Weil-Deligne bounds).
+  Main results include full-space and fibrewise L^1 Mobius Chowla correlations at
+  rate O_{q,h}((log n)^2 / n^2) for every q = 2^r, every order L >= 1, and every
+  tuple of pairwise distinct shifts; prime-fibre L^1 cancellation O_{q,h}((log m)/m);
+  uniform quadratic-ANF Sarnak, global Walsh L^infty, and Gowers U^2 = O((log n)/n)
+  bounds; complete general-L Liouville lambda Chowla over F_2[T] at rate O_h(1/n);
+  exponential saving on derivative-bounded cosets; and quantitative applications to
+  short intervals, bounded-ANF Sarnak, pointwise arithmetic progressions, level-1 BDH
+  variance, and all-order Gowers U^s uniformity.
 references:
   - type: software
     title: "Full-Space Characteristic-2 Chowla Cancellation for Generic Four-Point and Higher-Order Square-Shift Tuples via 2-Adic Base-4 Automata, Normal-Surface Order-3 Reflection Theory, and a Universal Cartan-Coset Fourth-Moment Gap"
     authors:
       - family-names: "Wang"
-        given-names: "HY"
+        given-names: "Haoyu"
     repository-code: "https://github.com/CappuChira/fq-char2-chowla-monodromy"
     url: "https://github.com/CappuChira/fq-char2-chowla-monodromy"
