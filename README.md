@@ -56,7 +56,7 @@ In odd characteristic, fixed-$q$ Chowla theorems are proved under large-field hy
 4. **Square-Dilation Invariance & General-$L$ Liouville $\lambda$ Chowla (Section 7, Theorem 1.2)**: Expanding $\lambda(F) = \sum_{d^2 \mid F} \mu(F/d^2)$ over CRT-compatible tuples $\mathbf{d}$ with $\operatorname{lcm}_i d_i = D_{\mathrm{lcm}}$ produces quadratic dilations $(D_{\mathrm{lcm}}/d_i)^2$ whose local distortion has ANF degree $\le 2$ and vanishes identically under the existing three-step differencing engine with zero extra Cauchy--Schwarz steps (`Part28*`). Combined with one-point pullback/truncation arguments (`Part26*`), this proves general-$L$ $\lambda$ Chowla and one-point $\lambda$ Sarnak, AP/BDH, and Gowers bounds over $\mathbb{F}_2[T]$.
 5. **Four Quantitative Applications for $\mu$ over $\mathbb{F}_2[T]$ (Section 8, Theorem 1.3)**: Short intervals and anisotropic Frobenius boxes, bounded-ANF Boolean phases / Sarnak disjointness and additive polynomial phases, pointwise arithmetic progressions and level-$1$ BDH variance, and all-order Gowers $U^s$ uniformity + polynomial-coefficient generalized von Neumann (`Part25*`).
 
-**Bilingual Manuscript Structure (`paper/main.tex`, `paper/main_zh.tex`).** Written by **Haoyu Wang** and **Changlong Du** (`30` pages EN / `25` pages ZH), the manuscript places all main results (`Theorems 1.1–1.4` and `Corollary 1.5`, including the exponent-$2$ $O_{q,\mathbf{h}}((\log n)^2/n^2)$ theorem) up front in Section 1, followed immediately in Section 2 by a dedicated **Notation and Conventions** table enforcing strict single-meaning symbol disambiguation: $\kappa$ for slice codimension, $S_{\mathrm{sqf}}$ for the squarefull part of $F_1$, $H_0, H_1$ for Frobenius-box widths, $d_{\mathrm{ANF}}$ for Boolean ANF degree, $M$ and $R = \deg M$ for AP/BDH moduli, $D_{\mathrm{lcm}} = \operatorname{lcm}_i d_i$ for square-divisor lcms, $j_0, j_{\mathrm{top}}$ for prime-band cutoffs, and $T$ for the polynomial indeterminate in prose (`X` reserved for Lean names).
+**Bilingual Manuscript Structure (`paper/main.tex`, `paper/main_zh.tex`).** Written by **Haoyu Wang**, **Changlong Du**, and **Xidan Song** (`31` pages EN / `26` pages ZH), the manuscript places all main results (`Theorems 1.1–1.4` and `Corollary 1.5`, including the exponent-$2$ $O_{q,\mathbf{h}}((\log n)^2/n^2)$ theorem) up front in Section 1, followed immediately in Section 2 by a dedicated **Notation and Conventions** table enforcing strict single-meaning symbol disambiguation: $\kappa$ for slice codimension, $S_{\mathrm{sqf}}$ for the squarefull part of $F_1$, $H_0, H_1$ for Frobenius-box widths, $d_{\mathrm{ANF}}$ for Boolean ANF degree, $M$ and $R = \deg M$ for AP/BDH moduli, $D_{\mathrm{lcm}} = \operatorname{lcm}_i d_i$ for square-divisor lcms, $j_0, j_{\mathrm{top}}$ for prime-band cutoffs, and $T$ for the polynomial indeterminate in prose (`X` reserved for Lean names).
 
 ---
 
@@ -198,8 +198,9 @@ tectonic main_zh.tex   # Chinese xeCJK build (requires SimSun/SimHei/KaiTi/FangS
 ## Contact
 
 - **Authors:**
-  - **Haoyu Wang** (Northeast Agricultural University, NEAU) — `mianyuanchaofanhenhaochi@neau.edu.cn`
+  - **Haoyu Wang** (Northeast Agricultural University, NEAU, ORCID: [`0009-0004-8109-1764`](https://orcid.org/0009-0004-8109-1764)) — `mianyuanchaofanhenhaochi@neau.edu.cn`
   - **Changlong Du** (Independent Researcher, ORCID: [`0000-0002-2506-2270`](https://orcid.org/0000-0002-2506-2270)) — `duchanglong666@gmail.com`
+  - **Xidan Song** *(Corresponding author)* (School of Computer Science, Wuhan University, ORCID: [`0000-0003-2612-6296`](https://orcid.org/0000-0003-2612-6296)) — `liuqingdamafen@whu.edu.cn`
 
 ## License
 

@@ -23,7 +23,7 @@
 \DefineVerbatimEnvironment{leancode}{Verbatim}{fontsize=\small,frame=single,framesep=2mm}
 \setlength{\emergencystretch}{2em}
 \usepackage{xurl}
-\usepackage[unicode,hidelinks,pdfauthor={Haoyu Wang and Changlong Du},pdfcreator={}]{hyperref}
+\usepackage[unicode,hidelinks,pdfauthor={Haoyu Wang, Changlong Du, and Xidan Song},pdfcreator={}]{hyperref}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
@@ -71,18 +71,22 @@
 \title[Chowla correlations over function fields of characteristic $2$]{Chowla Correlations of the M\"obius and Liouville Functions in $\mathbb{F}_q[T]$ over Finite Fields of Characteristic $2$}
 
 \author[Haoyu Wang]{Haoyu Wang}
-\address{Northeast Agricultural University (NEAU)}
+\address{Northeast Agricultural University (NEAU) \textup{(ORCID: \texttt{0009-0004-8109-1764})}}
 \email{mianyuanchaofanhenhaochi@neau.edu.cn}
 
-\author[C.~Du]{Changlong Du}
+\author[Changlong Du]{Changlong Du}
 \address{Independent Researcher \textup{(ORCID: \texttt{0000-0002-2506-2270})}}
 \email{duchanglong666@gmail.com}
+
+\author[Xidan Song]{Xidan Song}
+\address{Corresponding author: Xidan Song. School of Computer Science, Wuhan University \textup{(ORCID: \texttt{0000-0003-2612-6296})}}
+\email{liuqingdamafen@whu.edu.cn}
 
 \subjclass[2020]{11T55, 11N37, 11T06, 11L07, 11T23}
 \keywords{Chowla conjecture, M\"obius function, Liouville function, function fields, characteristic two, Frobenius splitting, Witt vectors, Walsh--Hadamard transform, Dickson theorem, Gowers uniformity, Lean~4}
 
 \begin{document}
-\hypersetup{pdftitle={Chowla Correlations of the Möbius and Liouville Functions in F\_q[T] over Finite Fields of Characteristic 2}}
+\hypersetup{pdftitle={Chowla Correlations of the M\"obius and Liouville Functions in F\_q[T] over Finite Fields of Characteristic 2}}
 \ifdefined\XeTeXrevision\special{pdf:docinfo << /Producer () >>}\fi
 
 \begin{abstract}
@@ -1214,6 +1218,9 @@ Theorem~\ref{thm:2s-chowla} and Cor.~\ref{cor:rademacher} (\S\ref{sec:even-coset
 \bottomrule
 \end{tabular}
 \end{table}
+
+\section*{Acknowledgements}
+The authors are deeply grateful to Anon Chihaya for inspiring discussions and crucial guidance on the overall direction of this work, to YN~Wang for generous financial and computational support and for steady guidance throughout the project, to Jingshuo Zhang for organizational support and for facilitating this collaboration, and to Zihao Shen for insightful mathematical suggestions at several key stages of the work. We also gratefully acknowledge the Goldbach Open Conjecture Platform and the Zhihu AI4S Community (\url{https://www.goldbach.tech/}) for fostering an active research environment and collaborative verification infrastructure, and we thank the developers and maintainers of Lean~4 and Mathlib.
 
 \section*{AI Usage Statement}
 Large language models were used to assist with the exploration of the proofs, the Lean formalization code, and the writing of the manuscript. The Lean statements listed in Subsection~\ref{sec:formalization} have all been checked by the Lean~4 kernel and depend only on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The authors are responsible for the entire content of the paper.

@@ -6,15 +6,21 @@ authors:
   - family-names: "Wang"
     given-names: "Haoyu"
     affiliation: "Northeast Agricultural University (NEAU)"
+    orcid: "https://orcid.org/0009-0004-8109-1764"
     email: "mianyuanchaofanhenhaochi@neau.edu.cn"
   - family-names: "Du"
     given-names: "Changlong"
     affiliation: "Independent Researcher"
     orcid: "https://orcid.org/0000-0002-2506-2270"
     email: "duchanglong666@gmail.com"
+  - family-names: "Song"
+    given-names: "Xidan"
+    affiliation: "School of Computer Science, Wuhan University"
+    orcid: "https://orcid.org/0000-0003-2612-6296"
+    email: "liuqingdamafen@whu.edu.cn"
 license: MIT
 version: "2.0.1"
-date-released: "2026-12-10"
+date-released: "2026-12-11"
 keywords:
   - Chowla conjecture
   - function fields

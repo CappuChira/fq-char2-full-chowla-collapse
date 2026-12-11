@@ -31,7 +31,7 @@
 \usepackage{microtype}
 \usepackage{xurl}
 \setlength{\emergencystretch}{2em}
-\usepackage[unicode,hidelinks,pdfauthor={Haoyu Wang and Changlong Du},pdfcreator={}]{hyperref}
+\usepackage[unicode,hidelinks,pdfauthor={Haoyu Wang, Changlong Du, and Xidan Song},pdfcreator={}]{hyperref}
 
 \renewcommand{\abstractname}{摘要}
 \renewcommand{\proofname}{证明}
@@ -111,12 +111,16 @@
 \title[特征 $2$ 函数域上的 Chowla 相关性]{特征 $2$ 有限域上 $\mathbb{F}_q[T]$ 中 M\"obius 函数与 Liouville 函数的 Chowla 相关性}
 
 \author[Haoyu Wang]{Haoyu Wang}
-\address{Northeast Agricultural University (NEAU)}
+\address{Northeast Agricultural University (NEAU) \textup{(ORCID: \texttt{0009-0004-8109-1764})}}
 \email{mianyuanchaofanhenhaochi@neau.edu.cn}
 
-\author[C.~Du]{Changlong Du}
+\author[Changlong Du]{Changlong Du}
 \address{Independent Researcher \textup{(ORCID: \texttt{0000-0002-2506-2270})}}
 \email{duchanglong666@gmail.com}
+
+\author[Xidan Song]{Xidan Song}
+\address{Corresponding author: Xidan Song. School of Computer Science, Wuhan University \textup{(ORCID: \texttt{0000-0003-2612-6296})}}
+\email{liuqingdamafen@whu.edu.cn}
 
 \subjclass[2020]{11T55, 11N37, 11T06, 11L07, 11T23}
 \keywords{Chowla 猜想，M\"obius 函数，Liouville 函数，函数域，特征 $2$，Frobenius 拆分，Witt 向量，Walsh--Hadamard 变换，Dickson 定理，Gowers 一致性，Lean~4}
@@ -1209,6 +1213,9 @@ python -B -I verify_axioms.py
 \bottomrule
 \end{tabular}
 \end{table}
+
+\section*{致谢}
+作者衷心感谢 Anon Chihaya 在本研究总体方向与核心思路上给予的启发与关键指导，感谢 YN~Wang 在整个研究过程中慷慨提供的经费与算力支持以及方向指引，感谢 Jingshuo Zhang 在组织协调与促成本次合作方面提供的支持，感谢 Zihao Shen 在研究若干关键节点提出的富有洞察力的数学建议。同时感谢哥德巴赫开放猜想平台与知乎 AI4S 社区（\url{https://www.goldbach.tech/}）提供的活跃学术交流环境与协作验证基础设施，并感谢 Lean~4 与 Mathlib 的开发者与维护者。
 
 \section*{AI 使用声明}
 本文的证明探索、Lean 形式化代码与文稿撰写使用了大语言模型辅助。第~\ref{sec:formalization} 小节所列的 Lean 陈述均经 Lean~4 内核检查，且仅依赖 \texttt{propext}、\texttt{Classical.choice} 与 \texttt{Quot.sound} 三条标准公理。作者对全文内容负责。
